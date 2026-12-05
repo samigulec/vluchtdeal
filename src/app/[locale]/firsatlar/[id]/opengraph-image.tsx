@@ -6,6 +6,7 @@ import { formatPrice, toTry } from "@/lib/currency";
 import { getRates } from "@/lib/currency-server";
 import { getPublishedDeal } from "@/lib/deal-store";
 import { formatDayWithWeekday, formatRange } from "@/lib/dates";
+import { airlineCodeFrom } from "@/lib/airlines";
 import { asLocale, intlLocale } from "@/lib/intl";
 import { renderFallbackBrandCard, renderSpotlightDealCard } from "@/lib/og-deal-card";
 import { airlineName } from "@/lib/providers/travelpayouts";
@@ -100,6 +101,7 @@ export default async function DealOgImage({
     fromCode: deal.origin,
     toCode: deal.destination,
     directBadge: stopsPart || tripLabel,
+    airlineCode: airlineCodeFrom(deal.airline),
     priceText,
     priceSubtext: `${tripLabel} · ${t("perPerson")}`,
     normalPriceText: normalText,

@@ -193,6 +193,43 @@ const BASE_CSS = `
   .display { font-family: 'Fredoka', 'Nunito', sans-serif; }
 `;
 
+const AIRLINE_CODES = {
+  ryanair: "FR",
+  transavia: "HV",
+  klm: "KL",
+  "turkish airlines": "TK",
+  pegasus: "PC",
+  sunexpress: "XQ",
+  corendon: "XC",
+  "corendon airlines": "XC",
+  "corendon dutch airlines": "CD",
+  easyjet: "U2",
+  vueling: "VY",
+  "wizz air": "W6",
+  ajet: "VF",
+  lufthansa: "LH",
+  eurowings: "EW",
+  "air france": "AF",
+  iberia: "IB",
+  "british airways": "BA",
+  "tap air portugal": "TP",
+  "tui fly": "OR",
+  "brussels airlines": "SN",
+  aegean: "A3",
+  "ita airways": "AZ",
+  "royal air maroc": "AT",
+};
+
+function airlineLogoUrl(airlineName) {
+  const key = String(airlineName || "").split(" / ")[0].trim().toLowerCase();
+  if (!key) return "";
+  if (AIRLINE_CODES[key]) return `https://pics.avs.io/al_square/96/96/${AIRLINE_CODES[key]}.png`;
+  for (const [name, code] of Object.entries(AIRLINE_CODES)) {
+    if (key.startsWith(name) || name.startsWith(key)) return `https://pics.avs.io/al_square/96/96/${code}.png`;
+  }
+  return "";
+}
+
 function buildTop3Html(deals, pirpirSvg) {
   const seenNote = deals.find((d) => d.seenDate)?.seenDate;
   const seenText = seenNote ? `Prijzen gespot op ${fmtDateNl(seenNote)} · kunnen snel wijzigen` : "Live prijzen uit onze vluchtscanner · kunnen snel wijzigen";
@@ -204,15 +241,20 @@ function buildTop3Html(deals, pirpirSvg) {
     .map((d, idx) => {
       const stopsText = d.stops === 0 ? "Direct" : `${d.stops} overstap`;
       const leadAirline = d.airlines ? d.airlines.split(" / ")[0] : "";
+      const logoUrl = airlineLogoUrl(leadAirline);
       const metaParts = [fmtDateRangeNl(d.date, d.returnDate), `${d.nights} dagen`, stopsText, leadAirline].filter(Boolean);
       const rankColors = ["#FF5A36", "#2563EB", "#0EA5E9"];
       const rankBg = rankColors[idx] || "#2563EB";
+      const logoImg = logoUrl
+        ? `<img src="${logoUrl}" alt="" style="width:34px;height:34px;border-radius:8px;object-fit:contain;background:#fff;border:1.5px solid #E2E8F0;padding:3px;vertical-align:middle;" />`
+        : "";
       return `
         <div class="deal-card">
           <div class="deal-left">
             <div class="deal-top-row">
               <span class="rank-pill" style="background:${rankBg};">#${idx + 1}</span>
               <span class="iata-pill">Vanaf ${esc(d.hub)} · ${esc(stopsText)}</span>
+              ${logoImg}
             </div>
             <div class="route-title display">${esc(d.hubLabel)} → ${esc(d.destLabel)}</div>
             <div class="meta-line">${esc(metaParts.join(" · "))}</div>
@@ -674,7 +716,10 @@ function buildSpotlightHtml(deal, pirpirSvg) {
       </div>
       <div class="detail-box">
         <div class="detail-label">Vlucht</div>
-        <div class="detail-value">${esc(stopsText)} · ${esc(airlineText)}</div>
+        <div class="detail-value" style="display:flex;align-items:center;gap:14px;">
+          ${airlineLogoUrl(airlineText) ? `<img src="${airlineLogoUrl(airlineText)}" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:contain;background:#fff;border:1.5px solid #E2E8F0;padding:4px;flex-shrink:0;" />` : ""}
+          <span>${esc(stopsText)} · ${esc(airlineText)}</span>
+        </div>
       </div>
     </div>
   </div>

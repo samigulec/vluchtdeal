@@ -14,6 +14,7 @@ export type SpotlightCardProps = {
   fromCode?: string;
   toCode?: string;
   directBadge?: string;
+  airlineCode?: string;
   priceText: string;
   pricePrefix?: string;
   priceSubtext: string;
@@ -101,8 +102,43 @@ function TicketIconSvg() {
  * Sol taraf: beyaz biniş kartı gövdesi (Kalkış ── ✈ ── Varış + büyük tarih/uçuş bilgisi).
  * Sağ taraf: koyu lacivert kopçalı fiyat bölümü (dev beyaz fiyat + indirim rozeti + mercan CTA).
  */
+const airlineLogoCache = new Map<string, string>();
+
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+/** Aviasales resmi kare havayolu logosunu (96×96 PNG) data URI olarak yükler; hata/zaman aşımında null döner. */
+async function loadAirlineLogoDataUri(code?: string): Promise<string | null> {
+  const clean = (code ?? "").trim().toUpperCase();
+  if (!/^[A-Z0-9]{2}$/.test(clean)) return null;
+  const cached = airlineLogoCache.get(clean);
+  if (cached) return cached;
+  try {
+    const res = await fetch(`https://pics.avs.io/al_square/96/96/${clean}.png`, {
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const ct = res.headers.get("content-type") ?? "";
+    if (!ct.includes("image/png")) return null;
+    const buf = await res.arrayBuffer();
+    if (buf.byteLength < 200) return null;
+    const uri = `data:image/png;base64,${arrayBufferToBase64(buf)}`;
+    airlineLogoCache.set(clean, uri);
+    return uri;
+  } catch {
+    return null;
+  }
+}
+
 export async function renderSpotlightDealCard(props: SpotlightCardProps): Promise<ImageResponse> {
-  const fonts = await loadOgFonts();
+  const [fonts, airlineLogoSrc] = await Promise.all([
+    loadOgFonts(),
+    loadAirlineLogoDataUri(props.airlineCode),
+  ]);
 
   const longestCity = Math.max(props.fromCity.length, props.toCity.length);
   const cityFontSize = longestCity > 15 ? 34 : longestCity > 11 ? 40 : longestCity > 8 ? 48 : 54;
@@ -337,14 +373,19 @@ export async function renderSpotlightDealCard(props: SpotlightCardProps): Promis
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
-                          width: "44px",
-                          height: "44px",
+                          width: "48px",
+                          height: "48px",
                           borderRadius: "14px",
                           background: "#FFFFFF",
                           border: "1.5px solid #DCE8FA",
+                          overflow: "hidden",
                         }}
                       >
-                        <TicketIconSvg />
+                        {airlineLogoSrc ? (
+                          <img src={airlineLogoSrc} width={36} height={36} alt="" style={{ width: "36px", height: "36px", objectFit: "contain" }} />
+                        ) : (
+                          <TicketIconSvg />
+                        )}
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
                         <div style={{ display: "flex", fontSize: 14, fontWeight: 800, color: "#64748B", letterSpacing: "0.06em", textTransform: "uppercase" }}>

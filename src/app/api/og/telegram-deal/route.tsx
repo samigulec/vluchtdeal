@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { brand } from "@/config/brand";
+import { airlineCodeFrom } from "@/lib/airlines";
 import { renderSpotlightDealCard, signTelegramCardQuery } from "@/lib/og-deal-card";
 
 // Günlük otomatik Telegram gönderileri için imzalı 1200×630 biniş kartı PNG'si.
@@ -49,6 +50,7 @@ export async function GET(req: NextRequest) {
     toLabel: "BESTEMMING",
     fromCode: hub || undefined,
     directBadge,
+    airlineCode: airlineCodeFrom(airlineOnly),
     priceText: price,
     priceSubtext: "Retour p.p.",
     nightsText: nights || undefined,
