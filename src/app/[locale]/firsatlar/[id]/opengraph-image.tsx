@@ -108,6 +108,7 @@ export default async function DealOgImage({
             <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
               <div
                 style={{
+                  display: "flex",
                   background: "#F5F8FD",
                   color: "#56607A",
                   borderRadius: "999px",
@@ -116,11 +117,12 @@ export default async function DealOgImage({
                   fontWeight: 800,
                 }}
               >
-                {deal.return_date ? t("roundTrip") : t("oneWay")} · {deal.origin} → {deal.destination}
+                {`${deal.return_date ? t("roundTrip") : t("oneWay")} · ${deal.origin} → ${deal.destination}`}
               </div>
               {pct > 0 && (
                 <div
                   style={{
+                    display: "flex",
                     background: "#E4F4EA",
                     color: "#2E7A4D",
                     borderRadius: "999px",
@@ -136,21 +138,21 @@ export default async function DealOgImage({
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
-            <div style={{ fontSize: 64, fontWeight: 800, lineHeight: 1.08 }}>
-              {fromCity} → {toCity}
+            <div style={{ display: "flex", fontSize: 64, fontWeight: 800, lineHeight: 1.08 }}>
+              {`${fromCity} → ${toCity}`}
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: "24px" }}>
-              <div style={{ fontSize: 82, fontWeight: 800, color: "#FF5A36", lineHeight: 1 }}>{priceText}</div>
-              <div style={{ fontSize: 28, fontWeight: 700, color: "#56607A" }}>{t("perPerson")}</div>
-              <div style={{ fontSize: 28, fontWeight: 700, color: "#56607A", textDecoration: "line-through" }}>
+              <div style={{ display: "flex", fontSize: 82, fontWeight: 800, color: "#FF5A36", lineHeight: 1 }}>{priceText}</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: "#56607A" }}>{t("perPerson")}</div>
+              <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: "#56607A", textDecoration: "line-through" }}>
                 {normalText}
               </div>
             </div>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 24, fontWeight: 700, color: "#56607A" }}>
-            <div>{datesText}{seenText ? ` · ${seenText}` : ""}</div>
-            <div style={{ color: "#2F5BD3", fontWeight: 800 }}>{brand.domain}</div>
+            <div style={{ display: "flex" }}>{seenText ? `${datesText} · ${seenText}` : datesText}</div>
+            <div style={{ display: "flex", color: "#2F5BD3", fontWeight: 800 }}>{brand.domain}</div>
           </div>
         </div>
       </div>
