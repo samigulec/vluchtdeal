@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { brand } from "@/config/brand";
 import { renderSpotlightDealCard, signTelegramCardQuery } from "@/lib/og-deal-card";
 
-// Günlük otomatik Telegram gönderileri için imzalı 1200×630 Spotlight PNG kartı.
+// Günlük otomatik Telegram gönderileri için imzalı 1200×630 biniş kartı PNG'si.
 // CRON_SECRET ile HMAC imzası doğrulanır; sahte fiyatlı görsel üretimini engeller.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,20 +34,29 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 403 });
   }
 
+  // "Direct · Ryanair" → direkt rozeti + havayolu ayır
+  const [firstPart, secondPart] = flight.split(" · ");
+  const directBadge = firstPart || "Retour";
+  const airlineOnly = secondPart || flight || "Retour";
+
   return renderSpotlightDealCard({
     badgeText: "Vluchtdeal van de dag",
-    originChip: hub ? `Vanaf ${hub} · Retour` : "Retour",
+    originChip: "Retour p.p.",
     seenText: seen || undefined,
     fromCity: from,
     toCity: to,
+    fromLabel: "VERTREK",
+    toLabel: "BESTEMMING",
+    fromCode: hub || undefined,
+    directBadge,
     priceText: price,
     priceSubtext: "Retour p.p.",
     nightsText: nights || undefined,
     infoLeftLabel: dates ? "Reisdata" : undefined,
     infoLeftValue: dates || undefined,
-    infoRightLabel: flight ? "Vlucht" : undefined,
-    infoRightValue: flight || undefined,
-    footerText: "Volg @vluchtdealnl voor elke deal · Gratis Telegram-kanaal",
+    infoRightLabel: "Maatschappij",
+    infoRightValue: airlineOnly,
+    footerText: "Gratis dagelijkse vluchtdeals · Telegram @vluchtdealnl",
     domainText: brand.domain,
   });
 }

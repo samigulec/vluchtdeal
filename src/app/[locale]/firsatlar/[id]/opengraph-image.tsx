@@ -17,27 +17,33 @@ export const contentType = "image/png";
 const COPY = {
   nl: {
     badge: "Vluchtdeal gespot",
+    fromLabel: "VERTREK",
+    toLabel: "BESTEMMING",
     datesLabel: "Reisdata",
-    flightLabel: "Vlucht",
+    flightLabel: "Maatschappij",
     direct: "Direct",
     stops: (n: number) => `${n} overstap`,
-    footer: "Volg @vluchtdealnl voor elke deal · Gratis Telegram-kanaal",
+    footer: "Gratis dagelijkse vluchtdeals · Telegram @vluchtdealnl",
   },
   tr: {
     badge: "Uçuş fırsatı",
+    fromLabel: "KALKIŞ",
+    toLabel: "VARIŞ",
     datesLabel: "Tarihler",
-    flightLabel: "Uçuş",
+    flightLabel: "Havayolu",
     direct: "Direkt",
     stops: (n: number) => `${n} aktarma`,
-    footer: "Günlük ucuz biletler: Telegram @vluchtdealnl",
+    footer: "Günlük ucuz biletler · Telegram @vluchtdealnl",
   },
   en: {
     badge: "Flight deal spotted",
+    fromLabel: "DEPARTURE",
+    toLabel: "DESTINATION",
     datesLabel: "Travel dates",
-    flightLabel: "Flight",
+    flightLabel: "Airline",
     direct: "Direct",
     stops: (n: number) => `${n} stop`,
-    footer: "Follow @vluchtdealnl for daily deals · Free Telegram channel",
+    footer: "Free daily flight deals · Telegram @vluchtdealnl",
   },
 } as const;
 
@@ -81,22 +87,27 @@ export default async function DealOgImage({
 
   const stopsPart = deal.transfers === 0 ? c.direct : typeof deal.transfers === "number" ? c.stops(deal.transfers) : "";
   const airlineDisplay = deal.airline ? airlineName(deal.airline) : "";
-  const flightDetails = [stopsPart, airlineDisplay].filter(Boolean).join(" · ") || (deal.return_date ? t("roundTrip") : t("oneWay"));
+  const tripLabel = deal.return_date ? t("roundTrip") : t("oneWay");
 
   return renderSpotlightDealCard({
     badgeText: c.badge,
-    originChip: `${deal.return_date ? t("roundTrip") : t("oneWay")} · ${deal.origin} → ${deal.destination}`,
+    originChip: tripLabel,
     seenText,
     fromCity,
     toCity,
+    fromLabel: c.fromLabel,
+    toLabel: c.toLabel,
+    fromCode: deal.origin,
+    toCode: deal.destination,
+    directBadge: stopsPart || tripLabel,
     priceText,
-    priceSubtext: t("perPerson"),
+    priceSubtext: `${tripLabel} · ${t("perPerson")}`,
     normalPriceText: normalText,
     saveBadgeText: pct > 0 ? t("saveBadge", { pct }) : undefined,
     infoLeftLabel: c.datesLabel,
     infoLeftValue: datesText,
     infoRightLabel: c.flightLabel,
-    infoRightValue: flightDetails,
+    infoRightValue: airlineDisplay || tripLabel,
     footerText: c.footer,
     domainText: brand.domain,
   });

@@ -16,28 +16,34 @@ export const contentType = "image/png";
 
 const COPY = {
   nl: {
-    badge: "Vliegtickets vergelijken",
+    badge: "Vliegtickets",
+    fromLabel: "VERTREK",
+    toLabel: "BESTEMMING",
     fromPrefix: "Vanaf",
-    routeLabel: "Route",
+    routeLabel: "Luchthavens",
     infoLabel: "Vergelijken",
-    infoValue: "Gratis · Geen extra kosten",
-    footer: "Volg @vluchtdealnl voor dagelijkse vluchtdeals",
+    infoValue: "Geen extra kosten",
+    footer: "Gratis dagelijkse vluchtdeals · Telegram @vluchtdealnl",
   },
   tr: {
-    badge: "Uçak bileti karşılaştır",
+    badge: "Uçak bileti",
+    fromLabel: "KALKIŞ",
+    toLabel: "VARIŞ",
     fromPrefix: "Başlangıç",
-    routeLabel: "Rota",
+    routeLabel: "Havalimanları",
     infoLabel: "Karşılaştırma",
     infoValue: "Ücretsiz · Ek ücret yok",
-    footer: "Günlük ucuz biletler: Telegram @vluchtdealnl",
+    footer: "Günlük ucuz biletler · Telegram @vluchtdealnl",
   },
   en: {
-    badge: "Compare flight deals",
+    badge: "Flight deals",
+    fromLabel: "DEPARTURE",
+    toLabel: "DESTINATION",
     fromPrefix: "From",
-    routeLabel: "Route",
+    routeLabel: "Airports",
     infoLabel: "Compare",
     infoValue: "Free · No extra fees",
-    footer: "Follow @vluchtdealnl for daily flight deals",
+    footer: "Free daily flight deals · Telegram @vluchtdealnl",
   },
 } as const;
 
@@ -73,16 +79,20 @@ export default async function RouteOgImage({
   const hasPrice = route.minPrice !== null;
   const priceText = hasPrice ? formatPrice(route.minPrice!, cur, loc, rates) : t("noPriceHero");
   const seenText = route.live && route.latestSeenAt ? t("seenOn", { date: formatDayShort(route.latestSeenAt, loc) }) : undefined;
-
   const roundTrip = tc("roundTrip");
   const roundTripCap = roundTrip.charAt(0).toUpperCase() + roundTrip.slice(1);
 
   return renderSpotlightDealCard({
     badgeText: c.badge,
-    originChip: `${roundTripCap} · ${route.from.tpCode} → ${route.to.tpCode}`,
+    originChip: roundTripCap,
     seenText,
     fromCity,
     toCity,
+    fromLabel: c.fromLabel,
+    toLabel: c.toLabel,
+    fromCode: route.from.tpCode,
+    toCode: route.to.tpCode,
+    directBadge: roundTripCap,
     pricePrefix: hasPrice ? c.fromPrefix : undefined,
     priceText,
     priceSubtext: hasPrice ? roundTripCap : brand.domain,

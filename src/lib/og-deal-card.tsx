@@ -9,6 +9,11 @@ export type SpotlightCardProps = {
   seenText?: string;
   fromCity: string;
   toCity: string;
+  fromLabel?: string;
+  toLabel?: string;
+  fromCode?: string;
+  toCode?: string;
+  directBadge?: string;
   priceText: string;
   pricePrefix?: string;
   priceSubtext: string;
@@ -34,9 +39,9 @@ export async function loadOgFonts() {
   ];
 }
 
-function PirpirMascotSvg() {
+function PirpirMascotSvg({ width = 54, height = 38 }: { width?: number; height?: number }) {
   return (
-    <svg width="58" height="41" viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
+    <svg width={width} height={height} viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg">
       <path d="M70 52 L 95 18 L 118 22 L 108 54 Z" fill="#9CC3FF" stroke="#1E2A44" strokeWidth="5" strokeLinejoin="round" />
       <path d="M34 58 L 20 26 L 40 26 L 58 52 Z" fill="#FF8A65" stroke="#1E2A44" strokeWidth="5" strokeLinejoin="round" />
       <rect x="24" y="46" width="146" height="56" rx="28" fill="#FFFFFF" stroke="#1E2A44" strokeWidth="5" />
@@ -55,14 +60,61 @@ function PirpirMascotSvg() {
   );
 }
 
-/** Satori uyumlu (her div'de display: flex) koyu lacivert Spotlight fırsat/rota OG kartı (1200×630). */
+function PlaneIconSvg() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M21 12L14 14.5L9.5 20H7.5L10 13.8L5 14.2L3.5 16.5H2L3 12L2 7.5H3.5L5 9.8L10 10.2L7.5 4H9.5L14 9.5L21 12Z"
+        fill="#2563EB"
+      />
+    </svg>
+  );
+}
+
+function CalendarIconSvg() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="5" width="18" height="16" rx="3" stroke="#2563EB" strokeWidth="2.4" />
+      <path d="M3 10H21" stroke="#2563EB" strokeWidth="2.4" />
+      <path d="M8 3V7" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M16 3V7" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function TicketIconSvg() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M4 7C4 5.9 4.9 5 6 5H18C19.1 5 20 5.9 20 7V10C18.9 10 18 10.9 18 12C18 13.1 18.9 14 20 14V17C20 18.1 19.1 19 18 19H6C4.9 19 4 18.1 4 17V14C5.1 14 6 13.1 6 12C6 10.9 5.1 10 4 10V7Z"
+        stroke="#2563EB"
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      <path d="M10 12H14" stroke="#2563EB" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Satori uyumlu (tüm div'lerde display: flex) biniş kartı (boarding pass) tarzı 1200×630 Telegram & OG kartı.
+ * Sol taraf: beyaz biniş kartı gövdesi (Kalkış ── ✈ ── Varış + büyük tarih/uçuş bilgisi).
+ * Sağ taraf: koyu lacivert kopçalı fiyat bölümü (dev beyaz fiyat + indirim rozeti + mercan CTA).
+ */
 export async function renderSpotlightDealCard(props: SpotlightCardProps): Promise<ImageResponse> {
   const fonts = await loadOgFonts();
 
   const longestCity = Math.max(props.fromCity.length, props.toCity.length);
-  const routeFontSize = longestCity > 15 ? 44 : longestCity > 11 ? 52 : 58;
-  const priceFontSize = props.priceText.length > 7 ? 56 : props.priceText.length > 5 ? 72 : 90;
+  const cityFontSize = longestCity > 15 ? 34 : longestCity > 11 ? 40 : longestCity > 8 ? 48 : 54;
+  const priceFontSize = props.priceText.length > 7 ? 56 : props.priceText.length > 5 ? 74 : 108;
+
+  const fromLabel = props.fromLabel ?? "VERTREK";
+  const toLabel = props.toLabel ?? "BESTEMMING";
   const hasInfoRow = Boolean((props.infoLeftLabel && props.infoLeftValue) || (props.infoRightLabel && props.infoRightValue));
+
+  const outerBg = "#E5EFFC";
+  const leftWidth = 772;
+  const rightWidth = 380;
 
   return new ImageResponse(
     (
@@ -71,296 +123,413 @@ export async function renderSpotlightDealCard(props: SpotlightCardProps): Promis
           width: "100%",
           height: "100%",
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "34px 44px 30px 44px",
-          background: "linear-gradient(145deg, #0B1933 0%, #133066 52%, #0F172A 100%)",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "24px",
+          background: outerBg,
           fontFamily: "Nunito, sans-serif",
-          color: "#FFFFFF",
-          position: "relative",
+          color: "#0F172A",
         }}
       >
-        {/* Yumuşak dekoratif ışık daireleri */}
+        {/* Ana biniş kartı konteyneri */}
         <div
           style={{
-            position: "absolute",
-            top: "-110px",
-            right: "-90px",
-            width: "420px",
-            height: "420px",
-            borderRadius: "9999px",
-            background: "rgba(59, 130, 246, 0.20)",
+            width: "1152px",
+            height: "582px",
             display: "flex",
+            flexDirection: "row",
+            borderRadius: "36px",
+            overflow: "hidden",
+            position: "relative",
+            boxShadow: "0 20px 50px rgba(15, 23, 42, 0.16)",
+            border: "2px solid #CBD9EE",
           }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: "-120px",
-            left: "-80px",
-            width: "360px",
-            height: "360px",
-            borderRadius: "9999px",
-            background: "rgba(255, 90, 54, 0.16)",
-            display: "flex",
-          }}
-        />
+        >
+          {/* SOL TARAF: Beyaz biniş kartı */}
+          <div
+            style={{
+              width: `${leftWidth}px`,
+              height: "100%",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              background: "#FFFFFF",
+              padding: "36px 44px 34px 44px",
+            }}
+          >
+            {/* Üst şerit: Marka + Fırsat rozeti */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
+                <PirpirMascotSvg width={56} height={39} />
+                <div style={{ display: "flex", alignItems: "baseline", fontSize: 34, fontWeight: 800, letterSpacing: "-0.02em" }}>
+                  <span style={{ color: "#0F172A" }}>vluchtdeal</span>
+                  <span style={{ color: "#FF5A36" }}>.nl</span>
+                </div>
+              </div>
 
-        {/* Üst marka çubuğu */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  background: "#FFF1EC",
+                  color: "#D93814",
+                  border: "2px solid #FFD2C6",
+                  borderRadius: "999px",
+                  padding: "8px 20px",
+                  fontSize: 17,
+                  fontWeight: 800,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                }}
+              >
+                {props.badgeText}
+              </div>
+            </div>
+
+            {/* Orta ana rota bölümü: Kalkış ─── ✈ ─── Varış */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                width: "100%",
+                paddingTop: "10px",
+                paddingBottom: "10px",
+                gap: "18px",
+              }}
+            >
+              {/* Kalkış */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px", maxWidth: "265px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span style={{ fontSize: 16, fontWeight: 800, color: "#64748B", letterSpacing: "0.08em" }}>{fromLabel}</span>
+                  {props.fromCode ? (
+                    <span
+                      style={{
+                        background: "#EFF6FF",
+                        color: "#1D4ED8",
+                        fontSize: 16,
+                        fontWeight: 800,
+                        padding: "2px 10px",
+                        borderRadius: "999px",
+                      }}
+                    >
+                      {props.fromCode}
+                    </span>
+                  ) : null}
+                </div>
+                <div style={{ display: "flex", fontSize: cityFontSize, fontWeight: 800, color: "#0F172A", lineHeight: 1.08 }}>
+                  {props.fromCity}
+                </div>
+              </div>
+
+              {/* Orta uçuş çizgisi + uçak + direkt rozeti */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flex: 1, gap: "10px" }}>
+                <div style={{ display: "flex", alignItems: "center", width: "100%", gap: "8px" }}>
+                  <div style={{ display: "flex", width: "10px", height: "10px", borderRadius: "9999px", background: "#2563EB" }} />
+                  <div style={{ display: "flex", flex: 1, height: "0px", borderTop: "3px dashed #93C5FD" }} />
+                  <PlaneIconSvg />
+                  <div style={{ display: "flex", flex: 1, height: "0px", borderTop: "3px dashed #93C5FD" }} />
+                  <div style={{ display: "flex", width: "10px", height: "10px", borderRadius: "9999px", background: "#FF5A36" }} />
+                </div>
+                {props.directBadge ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      background: "#EFF6FF",
+                      color: "#1D4ED8",
+                      borderRadius: "999px",
+                      padding: "5px 16px",
+                      fontSize: 17,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {props.directBadge}
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Varış */}
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px", maxWidth: "265px" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  {props.toCode ? (
+                    <span
+                      style={{
+                        background: "#FFF1EC",
+                        color: "#D93814",
+                        fontSize: 16,
+                        fontWeight: 800,
+                        padding: "2px 10px",
+                        borderRadius: "999px",
+                      }}
+                    >
+                      {props.toCode}
+                    </span>
+                  ) : null}
+                  <span style={{ fontSize: 16, fontWeight: 800, color: "#64748B", letterSpacing: "0.08em" }}>{toLabel}</span>
+                </div>
+                <div style={{ display: "flex", fontSize: cityFontSize, fontWeight: 800, color: "#0F172A", lineHeight: 1.08, textAlign: "right" }}>
+                  {props.toCity}
+                </div>
+              </div>
+            </div>
+
+            {/* Alt bilgi kutuları: Tarih ve Uçuş/Havayolu */}
+            <div style={{ display: "flex", flexDirection: "column", gap: "18px", width: "100%" }}>
+              {hasInfoRow ? (
+                <div style={{ display: "flex", flexDirection: "row", gap: "16px", width: "100%" }}>
+                  {props.infoLeftLabel && props.infoLeftValue ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: "14px",
+                        flex: 1,
+                        background: "#F4F8FF",
+                        border: "2px solid #DCE8FA",
+                        borderRadius: "22px",
+                        padding: "16px 20px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "44px",
+                          height: "44px",
+                          borderRadius: "14px",
+                          background: "#FFFFFF",
+                          border: "1.5px solid #DCE8FA",
+                        }}
+                      >
+                        <CalendarIconSvg />
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                        <div style={{ display: "flex", fontSize: 14, fontWeight: 800, color: "#64748B", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                          {props.infoLeftLabel}
+                        </div>
+                        <div style={{ display: "flex", fontSize: props.infoLeftValue.length > 16 ? 19 : 23, fontWeight: 800, color: "#0F172A" }}>
+                          {props.infoLeftValue}
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {props.infoRightLabel && props.infoRightValue ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: "14px",
+                        flex: 1,
+                        background: "#F4F8FF",
+                        border: "2px solid #DCE8FA",
+                        borderRadius: "22px",
+                        padding: "16px 20px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "44px",
+                          height: "44px",
+                          borderRadius: "14px",
+                          background: "#FFFFFF",
+                          border: "1.5px solid #DCE8FA",
+                        }}
+                      >
+                        <TicketIconSvg />
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                        <div style={{ display: "flex", fontSize: 14, fontWeight: 800, color: "#64748B", letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                          {props.infoRightLabel}
+                        </div>
+                        <div style={{ display: "flex", fontSize: props.infoRightValue.length > 16 ? 19 : 23, fontWeight: 800, color: "#0F172A" }}>
+                          {props.infoRightValue}
+                        </div>
+                      </div>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {/* Alt açıklama satırı + görülme tarihi rozeti */}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: "2px", gap: "12px" }}>
+                <div style={{ display: "flex", fontSize: 18, fontWeight: 700, color: "#475569" }}>
+                  {props.footerText}
+                </div>
+                {props.seenText ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      background: "#ECFDF5",
+                      color: "#047857",
+                      borderRadius: "999px",
+                      padding: "6px 16px",
+                      fontSize: 16,
+                      fontWeight: 800,
+                    }}
+                  >
+                    {props.seenText}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </div>
+
+          {/* SAĞ TARAF: Koyu lacivert biniş kartı fiyat koçanı */}
+          <div
+            style={{
+              width: `${rightWidth}px`,
+              height: "100%",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "space-between",
+              background: "linear-gradient(165deg, #0E2247 0%, #163774 58%, #0C1B38 100%)",
+              color: "#FFFFFF",
+              padding: "40px 34px 36px 34px",
+              borderLeft: "4px dashed rgba(255, 255, 255, 0.28)",
+            }}
+          >
+            {/* Üst rozet: İndirim veya Retour etiketi */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "40px" }}>
+              {props.saveBadgeText ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    background: "#22C55E",
+                    color: "#052E16",
+                    borderRadius: "999px",
+                    padding: "8px 22px",
+                    fontSize: 21,
+                    fontWeight: 800,
+                  }}
+                >
+                  {props.saveBadgeText}
+                </div>
+              ) : (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    background: "rgba(255, 255, 255, 0.14)",
+                    color: "#DBEAFE",
+                    borderRadius: "999px",
+                    padding: "8px 22px",
+                    fontSize: 19,
+                    fontWeight: 800,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {props.originChip}
+                </div>
+              )}
+            </div>
+
+            {/* Orta dev fiyat */}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+              {props.pricePrefix ? (
+                <div style={{ display: "flex", fontSize: 21, fontWeight: 800, color: "#93C5FD", letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                  {props.pricePrefix}
+                </div>
+              ) : null}
+
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: priceFontSize,
+                  fontWeight: 800,
+                  lineHeight: 0.96,
+                  color: "#FFFFFF",
+                  letterSpacing: "-0.03em",
+                }}
+              >
+                {props.priceText}
+              </div>
+
+              <div style={{ display: "flex", fontSize: 25, fontWeight: 800, color: "#DBEAFE", marginTop: "4px" }}>
+                {props.priceSubtext}
+              </div>
+
+              {props.normalPriceText ? (
+                <div style={{ display: "flex", fontSize: 21, fontWeight: 700, color: "#93C5FD", textDecoration: "line-through", marginTop: "2px" }}>
+                  {props.normalPriceText}
+                </div>
+              ) : props.nightsText ? (
+                <div
+                  style={{
+                    display: "flex",
+                    background: "rgba(255, 255, 255, 0.12)",
+                    color: "#E0F2FE",
+                    borderRadius: "999px",
+                    padding: "6px 18px",
+                    fontSize: 19,
+                    fontWeight: 800,
+                    marginTop: "6px",
+                  }}
+                >
+                  {props.nightsText}
+                </div>
+              ) : null}
+            </div>
+
+            {/* Alt parlak mercan CTA düğmesi */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: "76px",
-                height: "58px",
-                borderRadius: "18px",
-                background: "rgba(255, 255, 255, 0.12)",
-                border: "2px solid rgba(255, 255, 255, 0.24)",
-              }}
-            >
-              <PirpirMascotSvg />
-            </div>
-            <div style={{ display: "flex", alignItems: "baseline", fontSize: 38, fontWeight: 800, letterSpacing: "-0.02em" }}>
-              <span style={{ color: "#FFFFFF" }}>vluchtdeal</span>
-              <span style={{ color: "#FF785A" }}>.nl</span>
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              background: "#FF5A36",
-              color: "#FFFFFF",
-              borderRadius: "999px",
-              padding: "10px 26px",
-              fontSize: 20,
-              fontWeight: 800,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-            }}
-          >
-            {props.badgeText}
-          </div>
-        </div>
-
-        {/* Orta beyaz fırsat kartı */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            alignItems: "stretch",
-            justifyContent: "space-between",
-            gap: "30px",
-            background: "#FFFFFF",
-            color: "#0F172A",
-            borderRadius: "34px",
-            padding: "34px 38px",
-            width: "100%",
-            boxShadow: "0 26px 60px rgba(0, 0, 0, 0.35)",
-          }}
-        >
-          {/* Sol: rota ve tarih/uçuş bilgisi */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              flex: 1,
-              gap: "20px",
-            }}
-          >
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  background: "#EFF6FF",
-                  color: "#1D4ED8",
-                  borderRadius: "999px",
-                  padding: "8px 20px",
-                  fontSize: 20,
-                  fontWeight: 800,
-                }}
-              >
-                {props.originChip}
-              </div>
-              {props.seenText ? (
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    background: "#ECFDF5",
-                    color: "#047857",
-                    borderRadius: "999px",
-                    padding: "8px 18px",
-                    fontSize: 19,
-                    fontWeight: 800,
-                  }}
-                >
-                  {props.seenText}
-                </div>
-              ) : null}
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-              <div style={{ display: "flex", alignItems: "center", fontSize: routeFontSize, fontWeight: 800, lineHeight: 1.06, color: "#0F172A" }}>
-                <span>{props.fromCity}</span>
-                <span style={{ color: "#2563EB", marginLeft: "14px" }}>→</span>
-              </div>
-              <div style={{ display: "flex", fontSize: routeFontSize, fontWeight: 800, lineHeight: 1.06, color: "#0F172A" }}>
-                {props.toCity}
-              </div>
-            </div>
-
-            {hasInfoRow ? (
-              <div style={{ display: "flex", flexDirection: "row", gap: "14px", width: "100%" }}>
-                {props.infoLeftLabel && props.infoLeftValue ? (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      flex: 1,
-                      background: "#F8FAFC",
-                      border: "2px solid #E2E8F0",
-                      borderRadius: "20px",
-                      padding: "14px 18px",
-                      gap: "4px",
-                    }}
-                  >
-                    <div style={{ display: "flex", fontSize: 15, fontWeight: 800, color: "#64748B", letterSpacing: "0.05em", textTransform: "uppercase" }}>
-                      {props.infoLeftLabel}
-                    </div>
-                    <div style={{ display: "flex", fontSize: 22, fontWeight: 800, color: "#0F172A" }}>
-                      {props.infoLeftValue}
-                    </div>
-                  </div>
-                ) : null}
-                {props.infoRightLabel && props.infoRightValue ? (
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      flex: 1,
-                      background: "#F8FAFC",
-                      border: "2px solid #E2E8F0",
-                      borderRadius: "20px",
-                      padding: "14px 18px",
-                      gap: "4px",
-                    }}
-                  >
-                    <div style={{ display: "flex", fontSize: 15, fontWeight: 800, color: "#64748B", letterSpacing: "0.05em", textTransform: "uppercase" }}>
-                      {props.infoRightLabel}
-                    </div>
-                    <div style={{ display: "flex", fontSize: 22, fontWeight: 800, color: "#0F172A" }}>
-                      {props.infoRightValue}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-
-          {/* Sağ: mercan fiyat kutusu */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "330px",
-              background: "linear-gradient(145deg, #FFF3EF 0%, #FFE2DA 100%)",
-              border: "3px solid #FFCEC2",
-              borderRadius: "28px",
-              padding: "26px 24px",
-              gap: "10px",
-            }}
-          >
-            {props.saveBadgeText ? (
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  background: "#16A34A",
-                  color: "#FFFFFF",
-                  borderRadius: "999px",
-                  padding: "6px 18px",
-                  fontSize: 20,
-                  fontWeight: 800,
-                }}
-              >
-                {props.saveBadgeText}
-              </div>
-            ) : null}
-
-            {props.pricePrefix ? (
-              <div style={{ display: "flex", fontSize: 20, fontWeight: 800, color: "#9A3412", textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                {props.pricePrefix}
-              </div>
-            ) : null}
-
-            <div
-              style={{
-                display: "flex",
-                fontSize: priceFontSize,
+                width: "100%",
+                background: "#FF5A36",
+                color: "#FFFFFF",
+                borderRadius: "20px",
+                padding: "16px 24px",
+                fontSize: 24,
                 fontWeight: 800,
-                lineHeight: 1,
-                color: "#FF5A36",
-                letterSpacing: "-0.03em",
+                boxShadow: "0 12px 26px rgba(255, 90, 54, 0.42)",
               }}
             >
-              {props.priceText}
+              {`${props.domainText}  →`}
             </div>
-
-            <div style={{ display: "flex", fontSize: 24, fontWeight: 800, color: "#0F172A" }}>
-              {props.priceSubtext}
-            </div>
-
-            {props.normalPriceText ? (
-              <div style={{ display: "flex", fontSize: 20, fontWeight: 700, color: "#64748B", textDecoration: "line-through" }}>
-                {props.normalPriceText}
-              </div>
-            ) : props.nightsText ? (
-              <div style={{ display: "flex", fontSize: 20, fontWeight: 700, color: "#64748B" }}>
-                {props.nightsText}
-              </div>
-            ) : null}
           </div>
-        </div>
 
-        {/* Alt çubuk */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-            background: "rgba(255, 255, 255, 0.10)",
-            border: "2px solid rgba(255, 255, 255, 0.20)",
-            borderRadius: "22px",
-            padding: "14px 26px",
-          }}
-        >
-          <div style={{ display: "flex", fontSize: 21, fontWeight: 700, color: "#DBEAFE" }}>
-            {props.footerText}
-          </div>
+          {/* Üst ve alt biniş kartı kopça çentikleri */}
           <div
             style={{
+              position: "absolute",
+              top: "-20px",
+              left: `${leftWidth - 20}px`,
+              width: "40px",
+              height: "40px",
+              borderRadius: "9999px",
+              background: outerBg,
+              border: "2px solid #CBD9EE",
               display: "flex",
-              alignItems: "center",
-              background: "#FFFFFF",
-              color: "#0F172A",
-              borderRadius: "14px",
-              padding: "8px 20px",
-              fontSize: 20,
-              fontWeight: 800,
             }}
-          >
-            {props.domainText}
-          </div>
+          />
+          <div
+            style={{
+              position: "absolute",
+              bottom: "-20px",
+              left: `${leftWidth - 20}px`,
+              width: "40px",
+              height: "40px",
+              borderRadius: "9999px",
+              background: outerBg,
+              border: "2px solid #CBD9EE",
+              display: "flex",
+            }}
+          />
         </div>
       </div>
     ),
@@ -399,7 +568,7 @@ export async function renderFallbackBrandCard(): Promise<ImageResponse> {
             border: "2px solid rgba(255, 255, 255, 0.24)",
           }}
         >
-          <PirpirMascotSvg />
+          <PirpirMascotSvg width={68} height={48} />
         </div>
         <div style={{ display: "flex", alignItems: "baseline", fontSize: 68, fontWeight: 800, letterSpacing: "-0.02em" }}>
           <span style={{ color: "#FFFFFF" }}>vluchtdeal</span>
