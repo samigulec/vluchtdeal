@@ -66,7 +66,9 @@ export async function GET(req: NextRequest) {
   }
 
   const rates = await getRates();
-  const minDate = addDays(todayIso(), 7);
+  const today = todayIso();
+  const minDate = addDays(today, 7);
+  const minSeenDate = addDays(today, -2);
   const candidates: Candidate[] = [];
 
   for (const hub of HUBS) {
@@ -79,6 +81,9 @@ export async function GET(req: NextRequest) {
       const destCode = DEST_CODES[destId];
       if (!destCode || !deal || !deal.price || !deal.date || !deal.returnDate) continue;
       if (deal.date < minDate || deal.returnDate <= deal.date) continue;
+      if (deal.seenDate && deal.seenDate < minSeenDate) continue;
+      const firstAirline = deal.airlines?.find((a) => a && a.toUpperCase() !== "MW");
+      if (!firstAirline) continue;
       const priceEur = Math.round(convert(deal.price, "EUR", rates));
       if (priceEur < 35 || priceEur > 350) continue;
 
@@ -93,15 +98,19 @@ export async function GET(req: NextRequest) {
         returnDate: deal.returnDate,
         seenDate: deal.seenDate,
         stops: deal.stops ?? 0,
-        airline: deal.airlines?.[0],
+        airline: firstAirline,
         routeSlugs: routeLinks[destId],
       });
     }
   }
 
+  // Direkt uçuşları önceliklendir; yoksa aktarmalılara geç
+  const directCandidates = candidates.filter((c) => c.stops === 0);
+  const pool = directCandidates.length ? directCandidates : candidates;
+
   // Her destinasyonun en ucuz kalkışını al, ardından fiyata göre sırala
   const byDest = new Map<string, Candidate>();
-  for (const c of candidates) {
+  for (const c of pool) {
     const prev = byDest.get(c.destId);
     if (!prev || c.priceEur < prev.priceEur) byDest.set(c.destId, c);
   }

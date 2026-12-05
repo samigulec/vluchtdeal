@@ -12,6 +12,7 @@ type AdminDealItem = DealRow & {
   originCity: string;
   destinationCity: string;
   airlineLabel: string | null;
+  checkHref: string;
   priceTry: number;
   medianTry: number;
 };
@@ -189,6 +190,14 @@ export function AdminDealsTable({ initial }: { initial: AdminDealItem[] }) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={d.checkHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center rounded-pill border-2 border-solid border-line bg-white px-4 font-display text-[14px] font-semibold text-ink no-underline hover:border-primary"
+                  >
+                    Canlı kontrol ↗
+                  </a>
                   {d.status !== "published" && (
                     <button
                       type="button"

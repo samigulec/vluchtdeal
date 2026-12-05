@@ -165,8 +165,9 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       mk(8, 120), // aday 2
       mk(9, 130), // aday 3
       mk(10, 140), // 4. ucuz -> max 3 sınırı nedeniyle dışarıda
-      mk(11, 100, "2027-01-01T10:00:00Z"), // 9 gün önce görülmüş -> reddedilmeli
+      mk(11, 100, "2027-01-01T10:00:00Z"), // eski seen_at -> reddedilmeli
       mk(12, 160), // %80 -> %75 eşiğinin üstünde -> reddedilmeli
+      { ...mk(13, 95), airline: "MW" }, // çoklu-havayolu (MW) hayalet fiyat -> reddedilmeli
     ];
 
     const picked = pickDealCandidates("AMS", "IST", items, today);

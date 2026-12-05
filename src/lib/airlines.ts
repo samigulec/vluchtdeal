@@ -79,6 +79,13 @@ export const AIRLINES: Record<string, string> = {
   WK: "Edelweiss",
   "2L": "Helvetic",
   "6E": "IndiGo",
+  QS: "Smartwings",
+  DL: "Delta",
+  UA: "United",
+  AA: "American Airlines",
+  AC: "Air Canada",
+  TS: "Air Transat",
+  FI: "Icelandair",
 };
 
 export const airlineName = (code: string): string => AIRLINES[code.toUpperCase()] ?? code;

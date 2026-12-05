@@ -15,8 +15,8 @@ import { getRates, serverCurrency } from "@/lib/currency-server";
 import { getPublishedDeal } from "@/lib/deal-store";
 import { formatDayWithWeekday, formatRange } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
+import { knownAirlineName } from "@/lib/airlines";
 import { goHref } from "@/lib/outbound";
-import { airlineName } from "@/lib/providers/travelpayouts";
 import { alternatesFor, socialMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -153,7 +153,7 @@ export default async function DealDetailPage({
                     <span className="text-sm font-bold text-muted">
                       {[
                         d.return_date ? t("roundTrip") : t("oneWay"),
-                        d.airline ? airlineName(d.airline) : null,
+                        d.airline ? knownAirlineName(d.airline) ?? null : null,
                         stops,
                         d.seen_at ? t("seenOn", { date: formatDayWithWeekday(d.seen_at, loc) }) : null,
                       ]

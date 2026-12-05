@@ -6,10 +6,9 @@ import { formatPrice, toTry } from "@/lib/currency";
 import { getRates } from "@/lib/currency-server";
 import { getPublishedDeal } from "@/lib/deal-store";
 import { formatDayWithWeekday, formatRange } from "@/lib/dates";
-import { airlineCodeFrom } from "@/lib/airlines";
+import { airlineCodeFrom, knownAirlineName } from "@/lib/airlines";
 import { asLocale, intlLocale } from "@/lib/intl";
 import { renderFallbackBrandCard, renderSpotlightDealCard } from "@/lib/og-deal-card";
-import { airlineName } from "@/lib/providers/travelpayouts";
 
 export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
@@ -22,6 +21,7 @@ const COPY = {
     toLabel: "BESTEMMING",
     datesLabel: "Reisdata",
     flightLabel: "Maatschappij",
+    multiAirlines: "Meerdere airlines",
     direct: "Direct",
     stops: (n: number) => `${n} overstap`,
     footer: "Gratis dagelijkse vluchtdeals · Telegram @vluchtdealnl",
@@ -32,6 +32,7 @@ const COPY = {
     toLabel: "VARIŞ",
     datesLabel: "Tarihler",
     flightLabel: "Havayolu",
+    multiAirlines: "Çoklu havayolu",
     direct: "Direkt",
     stops: (n: number) => `${n} aktarma`,
     footer: "Günlük ucuz biletler · Telegram @vluchtdealnl",
@@ -42,6 +43,7 @@ const COPY = {
     toLabel: "DESTINATION",
     datesLabel: "Travel dates",
     flightLabel: "Airline",
+    multiAirlines: "Multiple airlines",
     direct: "Direct",
     stops: (n: number) => `${n} stop`,
     footer: "Free daily flight deals · Telegram @vluchtdealnl",
@@ -87,7 +89,7 @@ export default async function DealOgImage({
   const seenText = deal.seen_at ? t("seenOn", { date: formatDayWithWeekday(deal.seen_at, loc) }) : undefined;
 
   const stopsPart = deal.transfers === 0 ? c.direct : typeof deal.transfers === "number" ? c.stops(deal.transfers) : "";
-  const airlineDisplay = deal.airline ? airlineName(deal.airline) : "";
+  const airlineDisplay = deal.airline ? knownAirlineName(deal.airline) : undefined;
   const tripLabel = deal.return_date ? t("roundTrip") : t("oneWay");
 
   return renderSpotlightDealCard({
@@ -109,7 +111,7 @@ export default async function DealOgImage({
     infoLeftLabel: c.datesLabel,
     infoLeftValue: datesText,
     infoRightLabel: c.flightLabel,
-    infoRightValue: airlineDisplay || tripLabel,
+    infoRightValue: airlineDisplay || c.multiAirlines,
     footerText: c.footer,
     domainText: brand.domain,
   });
