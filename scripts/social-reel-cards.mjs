@@ -1,0 +1,787 @@
+#!/usr/bin/env node
+// 9:16 dikey TikTok / Instagram Reels fırsat kartı üreteci.
+// Canlı vluchtdeal.nl API'sinden en ucuz gerçek gidiş-dönüş uçuşlarını çeker ve
+// doğrudan paylaşılabilir iki adet 1080×1920 PNG + Felemenkçe açıklama/hashtag üretir.
+//
+// Kullanım:
+//   npm run deals:reels
+//   OUT_DIR=/tmp/reels npm run deals:reels
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const BASE = (process.env.LIVE_URL || "https://www.vluchtdeal.nl").replace(/\/$/, "");
+const OUT_DIR = path.resolve(process.env.OUT_DIR || path.join(ROOT, "social-output"));
+
+const HUBS = [
+  { code: "AMS", label: "Amsterdam" },
+  { code: "EIN", label: "Eindhoven" },
+  { code: "RTM", label: "Rotterdam" },
+  { code: "DUS", label: "Düsseldorf" },
+];
+
+const CITY_NL = {
+  ist: "Istanbul",
+  ayt: "Antalya",
+  adb: "Izmir",
+  esb: "Ankara",
+  bjv: "Bodrum",
+  dlm: "Dalaman",
+  asr: "Kayseri",
+  gzt: "Gaziantep",
+  tzx: "Trabzon",
+  bcn: "Barcelona",
+  fco: "Rome",
+  lhr: "Londen",
+  cdg: "Parijs",
+  lis: "Lissabon",
+  dxb: "Dubai",
+  nyc: "New York",
+  agp: "Málaga",
+  alc: "Alicante",
+  pmi: "Palma de Mallorca",
+  fao: "Faro",
+  ath: "Athene",
+  rak: "Marrakech",
+  ndr: "Nador",
+  cur: "Curaçao",
+  vie: "Wenen",
+  mil: "Milaan",
+  mad: "Madrid",
+  ber: "Berlijn",
+  prg: "Praag",
+  bud: "Boedapest",
+  waw: "Warschau",
+  dub: "Dublin",
+  tfs: "Tenerife",
+  lpa: "Gran Canaria",
+  ibz: "Ibiza",
+};
+
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fmtDateNl(iso) {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return new Intl.DateTimeFormat("nl-NL", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  }).format(d);
+}
+
+function fmtDateRangeNl(departIso, returnIso) {
+  const d1 = new Date(`${departIso}T00:00:00Z`);
+  const d2 = new Date(`${returnIso}T00:00:00Z`);
+  if (d1.getUTCMonth() === d2.getUTCMonth() && d1.getUTCFullYear() === d2.getUTCFullYear()) {
+    return `${d1.getUTCDate()} – ${fmtDateNl(returnIso)}`;
+  }
+  return `${fmtDateNl(departIso)} – ${fmtDateNl(returnIso)}`;
+}
+
+function daysBetween(departIso, returnIso) {
+  const ms = new Date(`${returnIso}T00:00:00Z`).getTime() - new Date(`${departIso}T00:00:00Z`).getTime();
+  return Math.max(1, Math.round(ms / 86_400_000));
+}
+
+function findChromeExecutable() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser",
+  ].filter(Boolean);
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+async function fetchEurPerTry() {
+  try {
+    const res = await fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", {
+      signal: AbortSignal.timeout(8_000),
+    });
+    const xml = await res.text();
+    const m = xml.match(/currency=["']TRY["']\s+rate=["']([0-9.]+)["']/);
+    if (m && Number(m[1]) > 1) return 1 / Number(m[1]);
+  } catch {}
+  return 1 / 55.2;
+}
+
+async function fetchTopDeals() {
+  const eurPerTry = await fetchEurPerTry();
+  const candidates = [];
+
+  for (const hub of HUBS) {
+    const res = await fetch(`${BASE}/api/deals?from=${encodeURIComponent(hub.code)}`, {
+      signal: AbortSignal.timeout(15_000),
+    }).catch(() => null);
+    if (!res || !res.ok) continue;
+    const data = await res.json();
+    for (const [id, deal] of Object.entries(data.deals || {})) {
+      if (!deal || !deal.price || !deal.date || !deal.returnDate) continue;
+      const destLabel =
+        CITY_NL[id] ||
+        (data.routeLinks?.[id]?.nereye
+          ? data.routeLinks[id].nereye.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+          : null);
+      if (!destLabel) continue;
+
+      const priceEur = Math.round(deal.price * eurPerTry);
+      if (priceEur < 35 || priceEur > 350) continue;
+
+      const routeLink = data.routeLinks?.[id];
+      const url = routeLink
+        ? `${BASE}/vluchten/${routeLink.nereden}/${routeLink.nereye}`
+        : `${BASE}/`;
+
+      candidates.push({
+        hub: hub.code,
+        hubLabel: hub.label,
+        id,
+        destCode: id.toUpperCase(),
+        destLabel,
+        priceEur,
+        date: deal.date,
+        returnDate: deal.returnDate,
+        nights: daysBetween(deal.date, deal.returnDate),
+        seenDate: deal.seenDate || "",
+        stops: deal.stops ?? 0,
+        airlines: Array.isArray(deal.airlines) ? deal.airlines.slice(0, 2).join(" / ") : "",
+        url,
+      });
+    }
+  }
+
+  // Her varış şehri için en ucuz gerçek bileti seç
+  const bestByDest = new Map();
+  for (const c of candidates) {
+    const prev = bestByDest.get(c.id);
+    if (!prev || c.priceEur < prev.priceEur) bestByDest.set(c.id, c);
+  }
+
+  return [...bestByDest.values()].sort((a, b) => a.priceEur - b.priceEur).slice(0, 3);
+}
+
+const FONT_LINKS = `
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+`;
+
+const BASE_CSS = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+  .display { font-family: 'Fredoka', 'Nunito', sans-serif; }
+`;
+
+function buildTop3Html(deals, pirpirSvg) {
+  const seenNote = deals.find((d) => d.seenDate)?.seenDate;
+  const seenText = seenNote ? `Prijzen gespot op ${fmtDateNl(seenNote)} · kunnen snel wijzigen` : "Live prijzen uit onze vluchtscanner · kunnen snel wijzigen";
+
+  const allNlHubs = deals.every((d) => ["AMS", "EIN", "RTM"].includes(d.hub));
+  const originHeadline = allNlHubs ? "vanaf Nederland" : "vanaf NL & grensstreek";
+
+  const cardsHtml = deals
+    .map((d, idx) => {
+      const stopsText = d.stops === 0 ? "Direct" : `${d.stops} overstap`;
+      const leadAirline = d.airlines ? d.airlines.split(" / ")[0] : "";
+      const metaParts = [fmtDateRangeNl(d.date, d.returnDate), `${d.nights} dagen`, stopsText, leadAirline].filter(Boolean);
+      const rankColors = ["#FF5A36", "#2563EB", "#0EA5E9"];
+      const rankBg = rankColors[idx] || "#2563EB";
+      return `
+        <div class="deal-card">
+          <div class="deal-left">
+            <div class="deal-top-row">
+              <span class="rank-pill" style="background:${rankBg};">#${idx + 1}</span>
+              <span class="iata-pill">Vanaf ${esc(d.hub)} · ${esc(stopsText)}</span>
+            </div>
+            <div class="route-title display">${esc(d.hubLabel)} → ${esc(d.destLabel)}</div>
+            <div class="meta-line">${esc(metaParts.join(" · "))}</div>
+          </div>
+          <div class="deal-price-box">
+            <div class="price-tag display">€${d.priceEur}</div>
+            <div class="price-sub">retour p.p.</div>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  return `<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  ${FONT_LINKS}
+  <style>
+    ${BASE_CSS}
+    body {
+      background:
+        radial-gradient(circle at 86% 10%, rgba(56, 189, 248, 0.28) 0%, rgba(56, 189, 248, 0) 42%),
+        radial-gradient(circle at 14% 88%, rgba(255, 90, 54, 0.16) 0%, rgba(255, 90, 54, 0) 45%),
+        linear-gradient(180deg, #E8F3FF 0%, #F8FBFF 46%, #FFF7F2 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 155px 86px 235px 76px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 34px;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .mascot {
+      width: 96px;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mascot svg { width: 100%; height: 100%; }
+    .brand-name {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+    }
+    .brand-name span { color: #FF5A36; }
+    .live-badge {
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 14px 26px;
+      border-radius: 999px;
+    }
+    .hero-title {
+      font-size: 74px;
+      line-height: 1.07;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+      margin-bottom: 22px;
+    }
+    .hero-title .accent { color: #2563EB; }
+    .hero-sub {
+      font-size: 32px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 44px;
+    }
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .deal-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-radius: 36px;
+      padding: 36px 38px;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .deal-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .deal-top-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .rank-pill {
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 6px 18px;
+      border-radius: 999px;
+    }
+    .iata-pill {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 6px 18px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+    .route-title {
+      font-size: 45px;
+      font-weight: 700;
+      line-height: 1.12;
+      color: #0F172A;
+    }
+    .meta-line {
+      font-size: 26px;
+      font-weight: 700;
+      color: #64748B;
+    }
+    .deal-price-box {
+      background: #FFF4F1;
+      border: 2.5px solid #FFD6CC;
+      border-radius: 28px;
+      padding: 20px 28px;
+      text-align: center;
+      min-width: 192px;
+      flex-shrink: 0;
+    }
+    .price-tag {
+      font-size: 66px;
+      font-weight: 700;
+      line-height: 1;
+      color: #FF5A36;
+    }
+    .price-sub {
+      margin-top: 6px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #9A3412;
+    }
+    .footer-cta {
+      margin-top: 42px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 34px;
+      padding: 32px 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 22px 44px rgba(15, 23, 42, 0.22);
+    }
+    .cta-title {
+      font-size: 34px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+    .cta-sub {
+      font-size: 25px;
+      font-weight: 700;
+      color: #93C5FD;
+    }
+    .cta-pill {
+      background: #FF5A36;
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 18px 30px;
+      border-radius: 22px;
+      white-space: nowrap;
+    }
+    .disclaimer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #64748B;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="mascot">${pirpirSvg}</div>
+        <div class="brand-name display">vluchtdeal<span>.nl</span></div>
+      </div>
+      <div class="live-badge">Deze week gespot</div>
+    </div>
+
+    <h1 class="hero-title display">
+      3 goedkoopste <span class="accent">vliegtickets</span> ${esc(originHeadline)}
+    </h1>
+    <p class="hero-sub">Echte retourprijzen · direct vergeleken zonder extra kosten</p>
+
+    <div class="cards">
+      ${cardsHtml}
+    </div>
+  </div>
+
+  <div>
+    <div class="footer-cta">
+      <div>
+        <div class="cta-title display">Gratis dagelijkse vluchtdeals</div>
+        <div class="cta-sub">Telegram: @vluchtdealnl · vluchtdeal.nl</div>
+      </div>
+      <div class="cta-pill">Link in bio</div>
+    </div>
+    <div class="disclaimer">${esc(seenText)}</div>
+  </div>
+</body>
+</html>`;
+}
+
+function buildSpotlightHtml(deal, pirpirSvg) {
+  const stopsText = deal.stops === 0 ? "Directe vlucht" : `${deal.stops} overstap`;
+  const airlineText = deal.airlines || "Meerdere maatschappijen";
+  const seenText = deal.seenDate ? `Gezien op ${fmtDateNl(deal.seenDate)}` : "Vandaag gespot";
+
+  return `<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  ${FONT_LINKS}
+  <style>
+    ${BASE_CSS}
+    body {
+      background:
+        radial-gradient(circle at 80% 14%, rgba(96, 165, 250, 0.38) 0%, rgba(37, 99, 235, 0) 46%),
+        radial-gradient(circle at 18% 82%, rgba(255, 90, 54, 0.28) 0%, rgba(255, 90, 54, 0) 44%),
+        linear-gradient(170deg, #0B1933 0%, #102A5C 52%, #0F172A 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 165px 86px 245px 76px;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .mascot {
+      width: 100px;
+      height: 78px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-radius: 26px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mascot svg { width: 100%; height: 100%; }
+    .brand-name {
+      font-size: 46px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+    .brand-name span { color: #FF785A; }
+    .spot-pill {
+      background: #FF5A36;
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(255, 90, 54, 0.42);
+    }
+    .card {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-radius: 48px;
+      padding: 58px 52px;
+      box-shadow: 0 36px 80px rgba(0, 0, 0, 0.38);
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+    .iata-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .iata-chip {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      font-size: 30px;
+      font-weight: 900;
+      padding: 12px 26px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+    .seen-chip {
+      background: #ECFDF5;
+      color: #047857;
+      font-size: 25px;
+      font-weight: 800;
+      padding: 12px 24px;
+      border-radius: 999px;
+    }
+    .route-hero {
+      font-size: 82px;
+      line-height: 1.04;
+      font-weight: 700;
+      color: #0F172A;
+      letter-spacing: -0.02em;
+    }
+    .route-hero .arrow {
+      color: #2563EB;
+      display: inline-block;
+      margin: 0 10px;
+    }
+    .price-banner {
+      background: linear-gradient(135deg, #FFF3EF 0%, #FFE4DC 100%);
+      border: 3px solid #FFCEC2;
+      border-radius: 36px;
+      padding: 36px 40px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .price-big {
+      font-size: 132px;
+      line-height: 0.95;
+      font-weight: 700;
+      color: #FF5A36;
+    }
+    .price-meta {
+      text-align: right;
+    }
+    .price-label {
+      font-size: 38px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+    .price-note {
+      font-size: 26px;
+      font-weight: 700;
+      color: #64748B;
+      margin-top: 4px;
+    }
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .detail-box {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 26px;
+      padding: 24px 28px;
+    }
+    .detail-label {
+      font-size: 22px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748B;
+      margin-bottom: 8px;
+    }
+    .detail-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+    .bottom-cta {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.24);
+      border-radius: 34px;
+      padding: 34px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .cta-main {
+      font-size: 36px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+    .cta-sub {
+      font-size: 26px;
+      font-weight: 700;
+      color: #BFDBFE;
+    }
+    .cta-btn {
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 28px;
+      font-weight: 900;
+      padding: 18px 30px;
+      border-radius: 22px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="brand-left">
+      <div class="mascot">${pirpirSvg}</div>
+      <div class="brand-name display">vluchtdeal<span>.nl</span></div>
+    </div>
+    <div class="spot-pill">Vluchtdeal gespot</div>
+  </div>
+
+  <div class="card">
+    <div class="iata-row">
+      <div class="iata-chip">Vanaf ${esc(deal.hub)} · Retour</div>
+      <div class="seen-chip">${esc(seenText)}</div>
+    </div>
+
+    <div class="route-hero display">
+      ${esc(deal.hubLabel)}<span class="arrow">→</span><br />${esc(deal.destLabel)}
+    </div>
+
+    <div class="price-banner">
+      <div class="price-big display">€${deal.priceEur}</div>
+      <div class="price-meta">
+        <div class="price-label">Retour p.p.</div>
+        <div class="price-note">${deal.nights} dagen weg</div>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div class="detail-box">
+        <div class="detail-label">Reisdata</div>
+        <div class="detail-value">${esc(fmtDateRangeNl(deal.date, deal.returnDate))}</div>
+      </div>
+      <div class="detail-box">
+        <div class="detail-label">Vlucht</div>
+        <div class="detail-value">${esc(stopsText)} · ${esc(airlineText)}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-cta">
+    <div>
+      <div class="cta-main display">Volg @vluchtdealnl voor elke deal</div>
+      <div class="cta-sub">Gratis Telegram-kanaal · vluchtdeal.nl</div>
+    </div>
+    <div class="cta-btn">Link in bio</div>
+  </div>
+</body>
+</html>`;
+}
+
+function buildCaptions(deals) {
+  const lead = deals[0];
+  const top3Lines = deals
+    .map(
+      (d, idx) =>
+        `${idx + 1}. ${d.hubLabel} → ${d.destLabel}: €${d.priceEur} retour (${fmtDateRangeNl(d.date, d.returnDate)})`,
+    )
+    .join("\n");
+
+  const captionTop3 = [
+    "3 goedkoopste vliegtickets die we deze week vanaf Nederland spotten ✈️👇",
+    "",
+    top3Lines,
+    "",
+    "Alle prijzen zijn echte retourprijzen zonder extra boekingskosten. Prijzen kunnen snel veranderen — check de live prijs via de link in bio (vluchtdeal.nl) of krijg elke dag automatisch de scherpste deal in ons gratis Telegram-kanaal: t.me/vluchtdealnl 📲",
+    "",
+    "#vliegtickets #goedkoopvliegen #vluchtdeal #stedentrip #vakantietips #reizen #eindhovenairport #schiphol #rotterdamairport #citytrip",
+  ].join("\n");
+
+  const stopsLabel = lead.stops === 0 ? "direct" : `${lead.stops} overstap`;
+  const captionSpotlight = [
+    `✈️ Vluchtdeal gespot: ${lead.hubLabel} → ${lead.destLabel} voor €${lead.priceEur} retour!`,
+    "",
+    `📅 Data: ${fmtDateRangeNl(lead.date, lead.returnDate)} (${lead.nights} dagen)`,
+    `🛫 Vlucht: ${stopsLabel}${lead.airlines ? ` met ${lead.airlines}` : ""}`,
+    `🔗 Direct checken: ${lead.url}`,
+    "",
+    "Wil je zulke deals niet missen? Link in bio of word gratis lid van ons Telegram-kanaal @vluchtdealnl 🔔",
+    "",
+    `#vliegtickets #${lead.destLabel.toLowerCase().replace(/[^a-z0-9]/g, "")} #goedkoopvliegen #vluchtdeal #stedentrip #reistips #nederland`,
+  ].join("\n");
+
+  return { captionTop3, captionSpotlight };
+}
+
+async function main() {
+  const deals = await fetchTopDeals();
+  if (deals.length < 1) {
+    console.error("Güncel fırsat bulunamadı.");
+    process.exit(1);
+  }
+
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const pirpirSvg = fs.readFileSync(path.join(ROOT, "assets/characters/pirpir-mutlu.svg"), "utf8");
+
+  const spotlightIdx = Math.max(0, Math.min(deals.length - 1, Number(process.env.SPOTLIGHT_INDEX || 0)));
+  const spotlightDeal = deals[spotlightIdx];
+
+  const executablePath = findChromeExecutable();
+  const browser = await chromium.launch({
+    headless: true,
+    ...(executablePath ? { executablePath } : {}),
+  });
+
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+
+    // 1. Top 3 Reels / TikTok kartı
+    await page.setContent(buildTop3Html(deals, pirpirSvg), { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const top3Path = path.join(OUT_DIR, "reel-top3-deals.png");
+    await page.screenshot({ path: top3Path, type: "png" });
+
+    // 2. Tekli Spotlight Reels / TikTok kartı
+    await page.setContent(buildSpotlightHtml(spotlightDeal, pirpirSvg), { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const spotlightPath = path.join(OUT_DIR, "reel-spotlight-deal.png");
+    await page.screenshot({ path: spotlightPath, type: "png" });
+
+    const { captionTop3, captionSpotlight } = buildCaptions(deals);
+    const captionsFile = path.join(OUT_DIR, "captions.txt");
+    const captionsContent = [
+      "=== 1) TOP 3 REEL (reel-top3-deals.png) ===",
+      captionTop3,
+      "",
+      "=== 2) SPOTLIGHT REEL (reel-spotlight-deal.png) ===",
+      captionSpotlight,
+      "",
+    ].join("\n");
+    fs.writeFileSync(captionsFile, captionsContent, "utf8");
+
+    console.log(`\n✅ 2 adet 1080×1920 (9:16) dikey Reels/TikTok görseli üretildi:`);
+    console.log(`   - ${top3Path}`);
+    console.log(`   - ${spotlightPath}`);
+    console.log(`   - ${captionsFile}\n`);
+    console.log(captionsContent);
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((err) => {
+  console.error("Hata:", err);
+  process.exit(1);
+});

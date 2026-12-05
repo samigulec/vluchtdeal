@@ -5,6 +5,7 @@ import { isAffiliate } from "@/config/affiliate";
 import { AIRLINE_HUBS } from "@/data/airline-hubs";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
 import { COUNTRY_HUBS } from "@/data/country-hubs";
+import { GUIDES } from "@/data/guides";
 import { HOLIDAYS } from "@/data/holidays";
 import { pick } from "@/data/mock/routes";
 import { routeHref } from "@/lib/search";
@@ -33,7 +34,11 @@ export async function SiteFooter() {
         <nav aria-label={t("help")} className="flex flex-col gap-2">
           <span className="font-extrabold">{t("help")}</span>
           <Link href={{ pathname: "/", hash: "sss" }} className={link}>{t("helpCenter")}</Link>
-          <Link href={{ pathname: "/", hash: "sss-bags" }} className={link}>{t("baggage")}</Link>
+          {GUIDES.map((g) => (
+            <Link key={g.slug} href={{ pathname: "/rehber/[konu]", params: { konu: g.slug } }} className={link}>
+              {pick(g.badge, locale)}
+            </Link>
+          ))}
           <Link href={{ pathname: "/", hash: "sss-cancel" }} className={link}>{t("cancel")}</Link>
         </nav>
         <nav aria-label={t("popular")} className="flex flex-col gap-2">

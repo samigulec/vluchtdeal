@@ -493,8 +493,31 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
     await expect(page.getByRole("link", { name: "Auto huren" }).first()).toBeVisible();
 
+    // Evergreen Felemenkçe seyahat rehberleri (/gids/*)
+    for (const [slug, headingRe] of [
+      ["handbagage-regels", /Handbagage regels/i],
+      ["luchthavens-vergelijken", /Schiphol, Eindhoven, Rotterdam/i],
+      ["goedkoop-vliegen-tips", /Goedkope vliegtickets vinden/i],
+    ] as const) {
+      await page.goto(`/gids/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("h1")).toContainText(headingRe);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+      const guideLdTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+        els.map((el) => (JSON.parse(el.textContent || "{}") as { "@type"?: string })["@type"]),
+      );
+      expect(guideLdTypes).toContain("BreadcrumbList");
+      expect(guideLdTypes).toContain("Article");
+      expect(guideLdTypes).toContain("FAQPage");
+      await expect(page.getByTestId("telegram-cta")).toBeVisible();
+    }
+
     const sm = await (await request.get("/sitemap.xml")).text();
     expect(sm).toContain("/auto-huren");
+    expect(sm).toContain("/gids/handbagage-regels");
+    expect(sm).toContain("/gids/luchthavens-vergelijken");
+    expect(sm).toContain("/gids/goedkoop-vliegen-tips");
     expect(sm).toContain("/vanaf/eindhoven");
     expect(sm).toContain("/vanaf/dusseldorf");
     expect(sm).toContain("/bestemmingen/curacao");
