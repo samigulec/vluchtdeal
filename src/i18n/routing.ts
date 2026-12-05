@@ -46,6 +46,15 @@ export const routing = defineRouting({
     "/kosullar": { tr: "/kosullar", en: "/terms", nl: "/voorwaarden", de: "/agb", fr: "/conditions", es: "/condiciones", it: "/termini" },
     "/firsatlar": { tr: "/firsatlar", en: "/deals", nl: "/deals", de: "/angebote", fr: "/bons-plans", es: "/ofertas", it: "/offerte" },
     "/firsatlar/[id]": { tr: "/firsatlar/[id]", en: "/deals/[id]", nl: "/deals/[id]", de: "/angebote/[id]", fr: "/bons-plans/[id]", es: "/ofertas/[id]", it: "/offerte/[id]" },
+    "/arac-kiralama": {
+      tr: "/arac-kiralama",
+      en: "/car-rental",
+      nl: "/auto-huren",
+      de: "/mietwagen",
+      fr: "/location-voiture",
+      es: "/alquiler-coches",
+      it: "/noleggio-auto",
+    },
     "/tatiller/[sezon]": {
       tr: "/tatiller/[sezon]",
       en: "/holidays/[sezon]",

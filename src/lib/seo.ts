@@ -18,6 +18,7 @@ export const OG_LOCALE: Record<string, string> = {
 export type PublicHref =
   | "/"
   | "/firsatlar"
+  | "/arac-kiralama"
   | "/gizlilik"
   | "/kosullar"
   | { pathname: "/firsatlar/[id]"; params: { id: string } }

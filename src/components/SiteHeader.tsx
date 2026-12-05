@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 import { Link } from "@/i18n/navigation";
 import { Logo } from "./Logo";
 import { HeaderActions } from "./HeaderActions";
+import { ProductTabs } from "./ProductTabs";
 
 const widths = {
   page: "max-w-page",
@@ -23,9 +24,15 @@ export function SiteHeader({
   return (
     <header className={`mx-auto flex ${widths[width]} flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4 md:px-6 md:py-[22px]`}>
       <Logo />
+      <div className="hidden md:flex">
+        <ProductTabs />
+      </div>
       <div className="flex items-center gap-2">
         {children}
         <HeaderActions />
+      </div>
+      <div className="flex w-full pt-1 md:hidden">
+        <ProductTabs compact />
       </div>
     </header>
   );

@@ -106,3 +106,12 @@ export const carPartnerUrl = (vars: PartnerTemplateVars) =>
 /** İsteğe bağlı otel ortaklık bağlantısı (Booking / Agoda / Hotellook / Travelpayouts). Boşsa kart gizlenir. */
 export const hotelPartnerUrl = (vars: PartnerTemplateVars) =>
   resolvePartnerTemplate(readPartnerEnv("TP_HOTEL_URL", process.env.NEXT_PUBLIC_TP_HOTEL_URL), vars);
+
+/** İsteğe bağlı canlı araç kiralama arama widget betiği (Travelpayouts Localrent / DiscoverCars embed src). */
+export function carWidgetSrc(): string | null {
+  const raw =
+    (typeof window === "undefined" ? process.env.TP_CAR_WIDGET_SRC?.trim() : undefined) ||
+    process.env.NEXT_PUBLIC_TP_CAR_WIDGET_SRC?.trim() ||
+    "";
+  return /^https:\/\/(tpembd\.com|c\d+\.travelpayouts\.com|tpwgt\.com)\//i.test(raw) ? raw : null;
+}

@@ -484,7 +484,17 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       expect(redir.headers()["location"], `${oldPath} location`).toContain(expectedPath);
     }
 
+    // Auto huren (araç kiralama) sekmesi ve sayfası
+    await page.goto("/auto-huren", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/Auto huren/i);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+    await expect(page.getByRole("link", { name: "Auto huren" }).first()).toBeVisible();
+
     const sm = await (await request.get("/sitemap.xml")).text();
+    expect(sm).toContain("/auto-huren");
     expect(sm).toContain("/vanaf/eindhoven");
     expect(sm).toContain("/vanaf/dusseldorf");
     expect(sm).toContain("/bestemmingen/curacao");

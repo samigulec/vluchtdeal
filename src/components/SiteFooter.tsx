@@ -25,6 +25,9 @@ export async function SiteFooter() {
           <span className="font-extrabold">{brand.name}</span>
           <Link href={{ pathname: "/", hash: "sss" }} className={link}>{t("about")}</Link>
           <Link href="/firsatlar" className={link}>{t("popular")}</Link>
+          <Link href="/arac-kiralama" className={link}>
+            {locale === "tr" ? "Araç kiralama" : locale === "en" ? "Car rental" : locale === "de" ? "Mietwagen" : "Auto huren"}
+          </Link>
           <Link href="/gizlilik" className={link}>{t("privacy")}</Link>
         </nav>
         <nav aria-label={t("help")} className="flex flex-col gap-2">

@@ -11,6 +11,7 @@ import { getAllRouteSlugs } from "@/lib/route-data";
 type Href =
   | "/"
   | "/firsatlar"
+  | "/arac-kiralama"
   | "/gizlilik"
   | "/kosullar"
   | { pathname: "/tatiller/[sezon]"; params: { sezon: string } }
@@ -29,6 +30,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Href[] = [
     "/",
     "/firsatlar",
+    "/arac-kiralama",
     ...getAllAirportHubSlugs().map((havalimani) => ({ pathname: "/kalkis/[havalimani]" as const, params: { havalimani } })),
     ...getAllCountryHubSlugs().map((ulke) => ({ pathname: "/ulkeler/[ulke]" as const, params: { ulke } })),
     ...getAllAirlineHubSlugs().map((havayolu) => ({ pathname: "/havayollari/[havayolu]" as const, params: { havayolu } })),
