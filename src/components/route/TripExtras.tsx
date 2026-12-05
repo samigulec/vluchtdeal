@@ -1,7 +1,41 @@
-// Rota sayfalarında isteğe bağlı ortaklık ek hizmet kartları (havalimanı araç kiralama & otel).
-// Yalnızca NEXT_PUBLIC_TP_CAR_URL veya NEXT_PUBLIC_TP_HOTEL_URL tanımlıysa görünür; boşsa hiç çizilmez (ölü bağlantı yok).
+// Rota, ülke, havayolu ve arama sonuç sayfalarında isteğe bağlı ortaklık ek hizmet kartları (araç kiralama & otel).
+// Yalnızca TP_CAR_URL / NEXT_PUBLIC_TP_CAR_URL veya TP_HOTEL_URL / NEXT_PUBLIC_TP_HOTEL_URL tanımlıysa görünür.
 import { carPartnerUrl, hotelPartnerUrl, isAffiliate } from "@/config/affiliate";
+import { expandCode, findAirport } from "@/data/airports";
 import { pick, type L } from "@/data/mock/routes";
+
+/** Localrent'in gerçek araç ağı bulunan ülkeler (New York, Londra, Paris, Curaçao gibi kapsama dışı yerlerde kart gizlenir). */
+const LOCALRENT_COUNTRIES = new Set([
+  "TR", // Türkiye (Antalya, İstanbul, İzmir, Bodrum, Dalaman, Alanya...)
+  "ES", // İspanya (Málaga, Alicante, Mallorca, Ibiza, Valencia, Barselona...)
+  "PT", // Portekiz (Lizbon, Faro, Porto)
+  "GR", // Yunanistan (Atina, Girit, Rodos...)
+  "IT", // İtalya (Roma, Milano, Sicilya...)
+  "MA", // Fas (Marakeş, Kazablanka, Tanger, Nador)
+  "AE", // BAE (Dubai, Abu Dabi)
+  "CY", // Kıbrıs
+  "ME", // Karadağ
+  "HR", // Hırvatistan
+  "BG", // Bulgaristan
+  "GE", // Gürcistan
+  "AM", // Ermenistan
+  "AL", // Arnavutluk
+  "CZ", // Çekya
+  "TH", // Tayland
+]);
+
+function isCarPartnerSupported(carUrl: string | null, iata: string): boolean {
+  if (!carUrl) return false;
+  // Global sağlayıcılar (ör. DiscoverCars) tüm şehirlerde görünür; Localrent yalnızca desteklediği ülkelerde.
+  if (!/localrent/i.test(carUrl)) return true;
+  const code = iata.replace(/^city:/i, "").trim().toUpperCase();
+  const candidates = [...new Set([code, ...expandCode(iata, 1), ...expandCode(`city:${code}`, 1)])];
+  for (const c of candidates) {
+    const ap = findAirport(c);
+    if (ap?.country) return LOCALRENT_COUNTRIES.has(ap.country.toUpperCase());
+  }
+  return false;
+}
 
 const COPY = {
   title: {
@@ -94,7 +128,8 @@ export function TripExtras({
   compact?: boolean;
 }) {
   if (!isAffiliate()) return null;
-  const carUrl = carPartnerUrl({ city, iata, checkin, checkout, locale });
+  const rawCarUrl = carPartnerUrl({ city, iata, checkin, checkout, locale });
+  const carUrl = isCarPartnerSupported(rawCarUrl, iata) ? rawCarUrl : null;
   const hotelUrl = hotelPartnerUrl({ city, iata, checkin, checkout, locale });
   if (!carUrl && !hotelUrl) return null;
 
