@@ -1,5 +1,6 @@
 // Rota, ülke, havayolu ve arama sonuç sayfalarında isteğe bağlı ortaklık ek hizmet kartları (araç kiralama & otel).
 // Yalnızca TP_CAR_URL / NEXT_PUBLIC_TP_CAR_URL veya TP_HOTEL_URL / NEXT_PUBLIC_TP_HOTEL_URL tanımlıysa görünür.
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { carPartnerUrl, hotelPartnerUrl, isAffiliate } from "@/config/affiliate";
 import { expandCode, findAirport } from "@/data/airports";
 import { pick, type L } from "@/data/mock/routes";
@@ -146,10 +147,12 @@ export function TripExtras({
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {hotelUrl && (
-          <a
+          <TrackedExternalLink
             href={hotelUrl}
             target="_blank"
             rel="sponsored noopener noreferrer"
+            eventName="hotel_click"
+            eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
             className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
           >
             <div className="flex flex-col gap-1">
@@ -157,13 +160,21 @@ export function TripExtras({
               <span className="text-sm font-semibold text-muted">{pick(COPY.hotelDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.hotelCta, locale)}</span>
-          </a>
+          </TrackedExternalLink>
         )}
         {carUrl && (
-          <a
+          <TrackedExternalLink
             href={carUrl}
             target="_blank"
             rel="sponsored noopener noreferrer"
+            eventName="car_rental_click"
+            eventParams={{
+              destination: iata,
+              city,
+              placement: compact ? "search_results" : "content_page",
+              partner: /localrent/i.test(carUrl) ? "localrent" : "partner",
+              locale,
+            }}
             className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
           >
             <div className="flex flex-col gap-1">
@@ -171,7 +182,7 @@ export function TripExtras({
               <span className="text-sm font-semibold text-muted">{pick(COPY.carDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.carCta, locale)}</span>
-          </a>
+          </TrackedExternalLink>
         )}
       </div>
     </section>

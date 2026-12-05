@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { CarWidget } from "@/components/cars/CarWidget";
 import { carPartnerUrl, carWidgetSrc } from "@/config/affiliate";
 import { cityByCode, countryName } from "@/data/airports";
@@ -203,14 +204,16 @@ export default async function CarRentalPage({ params }: { params: Promise<{ loca
             <CarWidget src={widgetSrc} />
           ) : mainCarUrl ? (
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <a
+              <TrackedExternalLink
                 href={mainCarUrl}
                 target="_blank"
                 rel="sponsored noopener noreferrer"
+                eventName="car_rental_click"
+                eventParams={{ destination: "ALL", placement: "car_page_hero", partner: /localrent/i.test(mainCarUrl) ? "localrent" : "partner", locale }}
                 className="inline-flex min-h-[52px] items-center justify-center rounded-pill bg-primary px-7 font-display text-lg font-semibold text-white no-underline shadow-search transition-colors hover:bg-primary-dark"
               >
                 {pick(COPY.ctaPrimary, locale)}
-              </a>
+              </TrackedExternalLink>
             </div>
           ) : null}
 
@@ -243,14 +246,16 @@ export default async function CarRentalPage({ params }: { params: Promise<{ loca
 
                   <div className="flex flex-wrap items-center gap-2">
                     {carHref ? (
-                      <a
+                      <TrackedExternalLink
                         href={carHref}
                         target="_blank"
                         rel="sponsored noopener noreferrer"
+                        eventName="car_rental_click"
+                        eventParams={{ destination: d.iata, city, placement: "car_page_card", partner: /localrent/i.test(carHref) ? "localrent" : "partner", locale }}
                         className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-pill bg-primary px-3.5 text-sm font-extrabold text-white no-underline hover:bg-primary-dark"
                       >
                         {pick(COPY.ctaCardCar, locale)}
-                      </a>
+                      </TrackedExternalLink>
                     ) : null}
                     {flightSlugs && (
                       <Link

@@ -153,11 +153,11 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     await expect(page.locator("h1")).toContainText(/Ankara/i);
     await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(1);
 
-    // Rehberi olmayan katalog rota sayfası (Eindhoven → Faro): açılır ama havalimanı/ipucu uydurmaz (bölümler gizli)
+    // Zengin rehberli Algarve rota sayfası (Eindhoven → Faro): havalimanı ve ipucu bölümleri görünür
     await page.goto("/tr/ucuslar/eindhoven/faro", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toContainText(/Faro/i);
-    await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: /için ipuçları/i })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: /için ipuçları/i })).toHaveCount(1);
 
     // Ana sayfadaki Popüler rotalar iç bağlantıları Hollandaca rota sayfalarına gider
     await page.goto("/", { waitUntil: "networkidle" });

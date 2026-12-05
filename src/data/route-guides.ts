@@ -298,7 +298,7 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
         facts: [
           { tr: "Şehir merkezine taksi ve belediye otobüsüyle 15 dk", en: "15 min to the centre by taxi or city bus", nl: "15 min naar het centrum per taxi of stadsbus", de: "15 Min. ins Zentrum per Taxi oder Stadtbus", fr: "15 min du centre en taxi ou bus municipal", es: "15 min al centro en taxi o autobús urbano", it: "15 min dal centro in taxi o autobus" },
           { tr: "Kapadokya (Göreme/Ürgüp) araçla yaklaşık 1 saat, Erciyes Kayak Merkezi 35 dk", en: "Cappadocia ~1 h by car; Mount Erciyes ski resort 35 min", nl: "Cappadocië ~1 uur rijden; skigebied Erciyes 35 min", de: "Kappadokien ~1 Std. mit dem Auto; Skigebiet Erciyes 35 Min.", fr: "Cappadoce à ~1 h en voiture ; station de ski d'Erciyes à 35 min", es: "Capadocia a ~1 h en coche; estación de Erciyes a 35 min", it: "Cappadocia a ~1 ora in auto; piste di Erciyes a 35 min" },
-          { tr: "Yaz sezonunda Amsterdam, Rotterdam ve Düsseldorf'tan direkt seferler bulunur", en: "Summer direct flights operate from Amsterdam, Rotterdam and Düsseldorf", nl: "In de zomer zijn er directe vluchten vanaf Amsterdam, Rotterdam en Düsseldorf", de: "Im Sommer Direktflüge ab Amsterdam, Rotterdam und Düsseldorf", fr: "Vols directs en été depuis Amsterdam, Rotterdam et Düsseldorf", es: "Vuelos directos en verano desde Ámsterdam, Róterdam y Düsseldorf", it: "Voli diretti in estate da Amsterdam, Rotterdam e Düsseldorf" },
+          { tr: "SunExpress, Pegasus ve Corendon ile yazın Amsterdam, Rotterdam ve Düsseldorf'tan direkt; yıl boyu İstanbul aktarmalı uçuşlar", en: "Direct summer flights with SunExpress, Pegasus and Corendon from Amsterdam, Rotterdam and Düsseldorf; year-round connections via Istanbul", nl: "In de zomer directe vluchten met SunExpress, Pegasus en Corendon vanaf Amsterdam, Rotterdam en Düsseldorf; het hele jaar door via Istanbul", de: "Im Sommer Direktflüge mit SunExpress, Pegasus und Corendon ab Amsterdam, Rotterdam und Düsseldorf; ganzjährig über Istanbul", fr: "Vols directs en été avec SunExpress, Pegasus et Corendon depuis Amsterdam, Rotterdam et Düsseldorf ; toute l'année via Istanbul", es: "Vuelos directos en verano con SunExpress, Pegasus y Corendon desde Ámsterdam, Róterdam y Düsseldorf; todo el año vía Estambul", it: "Voli diretti in estate con SunExpress, Pegasus e Corendon da Amsterdam, Rotterdam e Düsseldorf; tutto l'anno via Istanbul" },
         ],
       },
     ],
@@ -571,6 +571,7 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
           { tr: "Plaça de Catalunya'ya yaklaşık 15 km", en: "About 15 km to Plaça de Catalunya", nl: "Ongeveer 15 km naar Plaça de Catalunya", de: "Etwa 15 km bis zur Plaça de Catalunya", fr: "Environ 15 km jusqu'à la Plaça de Catalunya", es: "Unos 15 km hasta la Plaza de Cataluña", it: "Circa 15 km da Plaça de Catalunya" },
           { tr: "Aerobús ekspres otobüsü ve L9 Sud metrosu ile merkeze ulaşım", en: "Aerobús express and L9 Sud metro go straight into town", nl: "Aerobús en metro L9 Sud brengen je direct naar de stad", de: "Aerobús-Express und Metro L9 Sud fahren direkt in die Stadt", fr: "Aerobús express et métro L9 Sud directs vers le centre", es: "Aerobús exprés y metro L9 Sud directos al centro", it: "Aerobús espresso e metro L9 Sud diretti in centro" },
           { tr: "Terminal 1 ve Terminal 2 arasında ücretsiz otobüs çalışır", en: "Free shuttle bus connects Terminal 1 and Terminal 2", nl: "Gratis pendelbus tussen Terminal 1 en Terminal 2", de: "Kostenloser Shuttlebus zwischen Terminal 1 und Terminal 2", fr: "Navette gratuite entre le Terminal 1 et le Terminal 2", es: "Autobús gratuito entre la Terminal 1 y la Terminal 2", it: "Navetta gratuita tra il Terminal 1 e il Terminal 2" },
+          { tr: "Amsterdam, Eindhoven ve Rotterdam'dan Transavia, Vueling, KLM ve Ryanair ile günde çok sayıda direkt sefer", en: "Frequent daily direct flights from Amsterdam, Eindhoven and Rotterdam with Transavia, Vueling, KLM and Ryanair", nl: "Dagelijks directe vluchten vanaf Amsterdam, Eindhoven en Rotterdam met Transavia, Vueling, KLM en Ryanair", de: "Tägliche Direktflüge ab Amsterdam, Eindhoven und Rotterdam mit Transavia, Vueling, KLM und Ryanair", fr: "Vols directs quotidiens depuis Amsterdam, Eindhoven et Rotterdam avec Transavia, Vueling, KLM et Ryanair", es: "Vuelos directos diarios desde Ámsterdam, Eindhoven y Róterdam con Transavia, Vueling, KLM y Ryanair", it: "Voli diretti giornalieri da Amsterdam, Eindhoven e Rotterdam con Transavia, Vueling, KLM e Ryanair" },
         ],
       },
     ],
@@ -640,6 +641,7 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
           { tr: "Şehir merkezine sadece 7 km uzaklıkta", en: "Just 7 km from central Lisbon", nl: "Slechts 7 km van het centrum van Lissabon", de: "Nur 7 km vom Zentrum Lissabons entfernt", fr: "À seulement 7 km du centre de Lisbonne", es: "A solo 7 km del centro de Lisboa", it: "A soli 7 km dal centro di Lisbona" },
           { tr: "Kırmızı metro hattı (Linha Vermelha) doğrudan terminalden kalkar", en: "Red metro line (Linha Vermelha) departs right from Terminal 1", nl: "Rode metrolijn (Linha Vermelha) vertrekt direct bij Terminal 1", de: "Rote Metrolinie (Linha Vermelha) fährt direkt ab Terminal 1", fr: "La ligne rouge du métro (Linha Vermelha) part directement du Terminal 1", es: "La línea roja de metro (Linha Vermelha) sale de la Terminal 1", it: "La linea rossa della metro (Linha Vermelha) parte dal Terminal 1" },
           { tr: "Terminal 2 (ekonomik seferler) ile T1 arasında ücretsiz servis var", en: "Free shuttle links Terminal 2 (budget airlines) with Terminal 1", nl: "Gratis pendelbus tussen Terminal 2 en Terminal 1", de: "Kostenloser Shuttle zwischen Terminal 2 und Terminal 1", fr: "Navette gratuite entre le Terminal 2 et le Terminal 1", es: "Lanzadera gratuita entre la Terminal 2 y la Terminal 1", it: "Navetta gratuita tra il Terminal 2 e il Terminal 1" },
+          { tr: "Amsterdam, Eindhoven ve Rotterdam'dan Transavia, KLM, TAP ve Ryanair ile direkt şehir turu uçuşları", en: "Direct city-break flights from Amsterdam, Eindhoven and Rotterdam with Transavia, KLM, TAP and Ryanair", nl: "Directe stedentrip-vluchten vanaf Amsterdam, Eindhoven en Rotterdam met Transavia, KLM, TAP en Ryanair", de: "Direkte Städtetrip-Flüge ab Amsterdam, Eindhoven und Rotterdam mit Transavia, KLM, TAP und Ryanair", fr: "Vols directs city-trip depuis Amsterdam, Eindhoven et Rotterdam avec Transavia, KLM, TAP et Ryanair", es: "Vuelos directos de escapada desde Ámsterdam, Eindhoven y Róterdam con Transavia, KLM, TAP y Ryanair", it: "Voli diretti per city break da Amsterdam, Eindhoven e Rotterdam con Transavia, KLM, TAP e Ryanair" },
         ],
       },
     ],
@@ -1125,6 +1127,35 @@ export const CITY_GUIDES: Record<string, CityGuide> = {
     tips: [BAG_TIP, PASSPORT_TIP],
     others: ["AYT", "DLM", "BJV", "IST"],
   },
+
+  FAO: {
+    illustration: "lizbon",
+    heroBg: "#FFE8B8",
+    airportsShort: "FAO",
+    airports: [
+      {
+        code: "FAO",
+        name: { tr: "Faro Havalimanı (Algarve)", en: "Faro Airport (Algarve)", nl: "Luchthaven Faro (Algarve)", de: "Flughafen Faro (Algarve)", fr: "Aéroport de Faro (Algarve)", es: "Aeropuerto de Faro (Algarve)", it: "Aeroporto di Faro (Algarve)" },
+        side: { tr: "Faro merkeze 4 km · Algarve kapısı", en: "4 km to Faro centre · Algarve gateway", nl: "4 km van Faro centrum · poort naar de Algarve", de: "4 km bis Faro Zentrum · Tor zur Algarve", fr: "À 4 km du centre de Faro · porte de l'Algarve", es: "A 4 km del centro de Faro · puerta del Algarve", it: "A 4 km dal centro di Faro · porta dell'Algarve" },
+        tone: "ink",
+        facts: [
+          { tr: "16 numaralı otobüsle Faro merkezine ve tren istasyonuna yaklaşık 15–20 dk", en: "Bus 16 reaches Faro city centre and train station in ~15–20 min", nl: "Buslijn 16 rijdt in ~15–20 minuten naar het centrum en treinstation van Faro", de: "Buslinie 16 fährt in ~15–20 Min. ins Zentrum und zum Bahnhof von Faro", fr: "Le bus 16 rejoint le centre et la gare de Faro en ~15–20 min", es: "El autobús 16 llega al centro y la estación de Faro en ~15–20 min", it: "L'autobus 16 raggiunge il centro e la stazione di Faro in ~15–20 min" },
+          { tr: "Albufeira, Vilamoura ve Lagos plajlarına araçla 30–60 dakika mesafede", en: "30–60 min drive to Albufeira, Vilamoura, Portimão and Lagos beaches", nl: "30–60 minuten rijden naar Albufeira, Vilamoura, Portimão en Lagos", de: "30–60 Min. Fahrt nach Albufeira, Vilamoura, Portimão und Lagos", fr: "30 à 60 min en voiture d'Albufeira, Vilamoura, Portimão et Lagos", es: "A 30–60 min en coche de Albufeira, Vilamoura, Portimão y Lagos", it: "30–60 min in auto da Albufeira, Vilamoura, Portimão e Lagos" },
+          { tr: "Amsterdam, Rotterdam ve Eindhoven'dan Transavia ve Ryanair ile sık direkt uçuşlar", en: "Frequent direct flights from Amsterdam, Rotterdam and Eindhoven with Transavia and Ryanair", nl: "Veel directe vluchten vanaf Rotterdam, Eindhoven en Amsterdam met Transavia en Ryanair", de: "Viele Direktflüge ab Rotterdam, Eindhoven und Amsterdam mit Transavia und Ryanair", fr: "Nombreux vols directs depuis Rotterdam, Eindhoven et Amsterdam avec Transavia et Ryanair", es: "Vuelos directos frecuentes desde Róterdam, Eindhoven y Ámsterdam con Transavia y Ryanair", it: "Voli diretti frequenti da Rotterdam, Eindhoven e Amsterdam con Transavia e Ryanair" },
+        ],
+      },
+    ],
+    tips: [
+      {
+        character: "gunes",
+        role: { tr: "Güneş · Algarve ipucu", en: "Güneş · Algarve tip", nl: "Güneş · Algarve-tip", de: "Güneş · Algarve-Tipp", fr: "Güneş · conseil Algarve", es: "Güneş · consejo Algarve", it: "Güneş · consiglio Algarve" },
+        quote: { tr: "“Nisan–Haziran ve Eylül–Ekim'de Algarve hem güneşli hem de yaz pikine göre çok daha uygun fiyatlı.”", en: "“April–June and September–October bring warm Algarve sunshine at much calmer fares.”", nl: "“In april–juni en september–oktober is de Algarve heerlijk zonnig én veel voordeliger dan in juli–augustus.”", de: "“April–Juni und September–Oktober bieten viel Sonne an der Algarve zu deutlich günstigeren Preisen.”", fr: "“D'avril à juin et en septembre–octobre, l'Algarve est ensoleillée et bien plus abordable.”", es: "“De abril a junio y en septiembre–octubre el Algarve es soleado y mucho más económico.”", it: "“Aprile–giugno e settembre–ottobre offrono sole in Algarve a tariffe molto più basse.”" },
+      },
+      BAG_TIP,
+      PASSPORT_TIP,
+    ],
+    others: ["LIS", "AGP", "SVQ", "BCN"],
+  },
 };
 
 export const CITY_HERO_ART: Record<string, { illustration: HeroArtKey; heroBg: string }> = {
@@ -1167,6 +1198,7 @@ export const CITY_HERO_ART: Record<string, { illustration: HeroArtKey; heroBg: s
   TNG: { illustration: "dubai", heroBg: "#FFE8B8" },
   CMN: { illustration: "dubai", heroBg: "#FFE8B8" },
   GZP: { illustration: "antalya", heroBg: "#BFE3FF" },
+  FAO: { illustration: "lizbon", heroBg: "#FFE8B8" },
 };
 
 export function heroArtForDestination(code: string): { illustration: HeroArtKey; heroBg: string } {

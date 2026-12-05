@@ -11,6 +11,7 @@ import {
 import type { CategoryId, PopularDestination } from "@/data/mock/home";
 import type { Deal, DealMap, RouteFactMap, RouteLinkMap } from "@/lib/deals";
 import { coreCityByCode, countryName, expandMetro, findCoreAirport } from "@/data/airports-core";
+import { trackEvent } from "@/lib/analytics";
 import { isAffiliate } from "@/config/affiliate";
 import { searchHref } from "@/lib/search";
 import { formatDayShort, formatRangeShort, minsParts } from "@/lib/dates";
@@ -228,6 +229,11 @@ export function PopularFlights({
               href={href}
               data-card-id={d.id}
               onClick={() => {
+                trackEvent("deal_card_click", {
+                  origin: fromCodes[0] ?? "AMS",
+                  destination: d.code,
+                  category: cat,
+                });
                 if (deal && !deal.dealId) {
                   try {
                     window.sessionStorage.setItem(
