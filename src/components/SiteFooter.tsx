@@ -21,6 +21,7 @@ export async function SiteFooter() {
         <div className="flex flex-col gap-[10px]">
           <Wordmark className="text-[26px]" />
           <span className="text-muted">{t("tagline")}</span>
+          <SocialLinks className="mt-2" />
         </div>
         <nav aria-label={t("company")} className="flex flex-col gap-2">
           <span className="font-extrabold">{brand.name}</span>
@@ -87,6 +88,7 @@ export async function SimpleFooter() {
     <footer className="bg-field">
       <div className="mx-auto flex max-w-page flex-wrap justify-between gap-3 px-4 pb-10 pt-7 md:px-6 text-sm text-muted">
         <span>© {brand.name}</span>
+        <SocialLinks compact />
         <span className="flex gap-5">
           <Link href={{ pathname: "/", hash: "sss" }} className="text-muted">{t("footer.help")}</Link>
           <Link href="/gizlilik" className="text-muted">{t("footer.privacy")}</Link>
@@ -95,6 +97,54 @@ export async function SimpleFooter() {
       </div>
       <AffiliateDisclosure />
     </footer>
+  );
+}
+
+function SocialIcon({ id }: { id: (typeof brand.socials)[number]["id"] }) {
+  if (id === "telegram") {
+    return (
+      <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M21.9 4.6c.3-1.2-.5-1.8-1.5-1.4L2.6 10.1c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 10.6-6.7c.5-.3 1-.1.6.2L9.6 14.3l-.3 4.8c.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l2.8-14.5Z" />
+      </svg>
+    );
+  }
+  if (id === "instagram") {
+    return (
+      <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  return (
+    <svg aria-hidden width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M16.6 5.8A4.8 4.8 0 0 1 15.4 3h-3.1v12.4a2.6 2.6 0 1 1-1.9-2.5V9.7a5.7 5.7 0 1 0 5 5.7V9.1a7.9 7.9 0 0 0 4.6 1.5V7.5a4.8 4.8 0 0 1-3.4-1.7Z" />
+    </svg>
+  );
+}
+
+function SocialLinks({ className = "", compact = false }: { className?: string; compact?: boolean }) {
+  return (
+    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+      {brand.socials.map((s) => (
+        <a
+          key={s.id}
+          href={s.url}
+          target="_blank"
+          rel="noopener noreferrer me"
+          aria-label={`${s.label} (${s.handle})`}
+          className={
+            compact
+              ? "inline-flex items-center gap-1.5 text-sm font-bold text-muted no-underline transition-colors hover:text-primary"
+              : "inline-flex items-center gap-1.5 rounded-pill border border-solid border-line bg-white px-3 py-1.5 text-[13px] font-extrabold text-ink no-underline transition-colors hover:border-primary hover:text-primary"
+          }
+        >
+          <SocialIcon id={s.id} />
+          <span>{s.label}</span>
+        </a>
+      ))}
+    </div>
   );
 }
 

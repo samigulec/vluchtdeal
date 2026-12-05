@@ -4,7 +4,7 @@ import { setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { TelegramCta } from "@/components/TelegramCta";
-import { brand } from "@/config/brand";
+import { BRAND_SAME_AS, brand } from "@/config/brand";
 import { AIRLINE_HUBS } from "@/data/airline-hubs";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
 import { COUNTRY_HUBS } from "@/data/country-hubs";
@@ -77,7 +77,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
     headline: pick(spec.h1, locale),
     description: pick(spec.metaDescription, locale),
     dateModified: spec.updatedAt,
-    publisher: { "@type": "Organization", name: brand.name, url: homeUrl },
+    publisher: { "@type": "Organization", name: brand.name, url: homeUrl, sameAs: BRAND_SAME_AS },
     mainEntityOfPage: pageUrl,
   };
   const faqLd = {

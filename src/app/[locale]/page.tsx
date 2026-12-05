@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
-import { alternatesFor } from "@/lib/seo";
+import { BRAND_SAME_AS, brand, siteUrl } from "@/config/brand";
+import { alternatesFor, safeJsonLd } from "@/lib/seo";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { HomeView } from "@/components/home/HomeView";
 import { CharacterTips } from "@/components/home/CharacterTips";
@@ -38,8 +39,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const routeLinks = popularRouteLinks(market.from);
   const routeDates = getRouteDates(market.routes).catch(() => ({}));
   const live = dataMode() === "live";
+  const base = siteUrl();
+  const orgSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: brand.name,
+    url: base,
+    logo: `${base}/og/home-nl.png`,
+    sameAs: BRAND_SAME_AS,
+  };
   return (
     <div className="min-h-screen w-full bg-white pb-[84px] md:pb-0">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(orgSchema) }} />
       <HomeHeader />
       <main>
         <HomeView

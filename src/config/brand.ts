@@ -5,7 +5,15 @@ export const brand = {
   tagline: "vluchtdeal.nl",
   /** Ana alan adı (eski flypirpir.nl Vercel'de buraya yönlendirilir) */
   domain: "vluchtdeal.nl",
+  /** Resmi sosyal medya hesapları (altbilgi ve Organization sameAs şeması için tek kaynak) */
+  socials: [
+    { id: "telegram", label: "Telegram", handle: "@vluchtdealnl", url: "https://t.me/vluchtdealnl" },
+    { id: "instagram", label: "Instagram", handle: "@vluchtdealnl", url: "https://www.instagram.com/vluchtdealnl" },
+    { id: "tiktok", label: "TikTok", handle: "@vluchtdeal", url: "https://www.tiktok.com/@vluchtdeal" },
+  ],
 } as const;
+
+export const BRAND_SAME_AS: string[] = brand.socials.map((s) => s.url);
 
 /** Metinlerdeki {brand} yer tutucusunu marka adıyla değiştirir (yasal metinler gibi çeviri dışı içerik için). */
 export const withBrand = (s: string) => s.replaceAll("{brand}", brand.name);
