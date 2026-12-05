@@ -107,6 +107,33 @@ function findChromeExecutable() {
   return undefined;
 }
 
+const DEST_SEARCH_CODES = {
+  ist: "city:IST",
+  ayt: "AYT",
+  adb: "ADB",
+  esb: "ESB",
+  bjv: "BJV",
+  dlm: "DLM",
+  asr: "ASR",
+  gzt: "GZT",
+  tzx: "TZX",
+  fco: "city:ROM",
+  bcn: "BCN",
+  lhr: "city:LON",
+  cdg: "city:PAR",
+  lis: "LIS",
+  dxb: "DXB",
+  nyc: "city:NYC",
+  agp: "AGP",
+  alc: "ALC",
+  pmi: "PMI",
+  fao: "FAO",
+  ath: "ATH",
+  rak: "RAK",
+  ndr: "NDR",
+  cur: "CUR",
+};
+
 async function fetchEurPerTry() {
   try {
     const res = await fetch("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml", {
@@ -116,12 +143,13 @@ async function fetchEurPerTry() {
     const m = xml.match(/currency=["']TRY["']\s+rate=["']([0-9.]+)["']/);
     if (m && Number(m[1]) > 1) return 1 / Number(m[1]);
   } catch {}
-  return 1 / 55.2;
+  return 1 / 50.5;
 }
 
-async function fetchTopDeals() {
+async function fetchDirectCandidates() {
   const eurPerTry = await fetchEurPerTry();
   const candidates = [];
+  const maxDateIso = new Date(Date.now() + 180 * 86_400_000).toISOString().slice(0, 10);
 
   for (const hub of HUBS) {
     const res = await fetch(`${BASE}/api/deals?from=${encodeURIComponent(hub.code)}`, {
@@ -130,7 +158,10 @@ async function fetchTopDeals() {
     if (!res || !res.ok) continue;
     const data = await res.json();
     for (const [id, deal] of Object.entries(data.deals || {})) {
+      // Yalnızca DİREKT (stops === 0) ve gerçek havayollu uçuşları al (17 saatlik aktarmalı uçuşlar asla Reels kartına girmez)
       if (!deal || !deal.price || !deal.date || !deal.returnDate) continue;
+      if ((deal.stops ?? 0) !== 0) continue;
+      if (deal.date > maxDateIso) continue;
       const destLabel =
         CITY_NL[id] ||
         (data.routeLinks?.[id]?.nereye
@@ -139,7 +170,10 @@ async function fetchTopDeals() {
       if (!destLabel) continue;
 
       const priceEur = Math.round(deal.price * eurPerTry);
-      if (priceEur < 35 || priceEur > 350) continue;
+      if (priceEur < 25 || priceEur > 220) continue;
+
+      const airlines = Array.isArray(deal.airlines) ? deal.airlines.filter((a) => a && a.toUpperCase() !== "MW") : [];
+      if (!airlines.length) continue;
 
       const routeLink = data.routeLinks?.[id];
       const url = routeLink
@@ -150,6 +184,7 @@ async function fetchTopDeals() {
         hub: hub.code,
         hubLabel: hub.label,
         id,
+        searchCode: DEST_SEARCH_CODES[id] || id.toUpperCase(),
         destCode: id.toUpperCase(),
         destLabel,
         priceEur,
@@ -157,21 +192,111 @@ async function fetchTopDeals() {
         returnDate: deal.returnDate,
         nights: daysBetween(deal.date, deal.returnDate),
         seenDate: deal.seenDate || "",
-        stops: deal.stops ?? 0,
-        airlines: Array.isArray(deal.airlines) ? deal.airlines.slice(0, 2).join(" / ") : "",
+        stops: 0,
+        airlines: airlines.slice(0, 2).join(" / "),
         url,
       });
     }
   }
 
-  // Her varış şehri için en ucuz gerçek bileti seç
+  // Her varış şehri için en ucuz direkt bileti seç, canlı doğrulama için ilk 6 adayı döndür
   const bestByDest = new Map();
   for (const c of candidates) {
     const prev = bestByDest.get(c.id);
     if (!prev || c.priceEur < prev.priceEur) bestByDest.set(c.id, c);
   }
 
-  return [...bestByDest.values()].sort((a, b) => a.priceEur - b.priceEur).slice(0, 3);
+  return [...bestByDest.values()].sort((a, b) => a.priceEur - b.priceEur).slice(0, 6);
+}
+
+/** Canlı vluchtdeal.nl/zoeken (White Label) sayfasından gerçek direkt EUR fiyatını okur. */
+async function verifyLiveDirectDeal(browser, cand) {
+  const ctx = await browser.newContext({
+    locale: "nl-NL",
+    viewport: { width: 1366, height: 900 },
+    userAgent:
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  });
+  await ctx.route(
+    /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net/,
+    (route) => route.abort(),
+  );
+  const page = await ctx.newPage();
+  try {
+    const qs = new URLSearchParams({
+      from: cand.hub,
+      to: cand.searchCode,
+      date: cand.date,
+      return: cand.returnDate,
+      adults: "1",
+      direct: "1",
+    });
+    const url = `${BASE}/zoeken?${qs.toString()}`;
+    await page.addInitScript(
+      ({ to, date }) => {
+        try {
+          window.sessionStorage.setItem(
+            "vd.initialSort",
+            JSON.stringify({ to: to.replace(/^city:/i, "").toUpperCase(), date, mode: "cheap", at: Date.now() }),
+          );
+        } catch {}
+      },
+      { to: cand.searchCode, date: cand.date },
+    );
+
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 25_000 });
+    const start = Date.now();
+    let cards = 0;
+    while (Date.now() - start < 20_000) {
+      cards = await page
+        .evaluate(() => document.getElementById("tpwl-tickets")?.shadowRoot?.querySelectorAll('[data-role="flight-card"]').length ?? 0)
+        .catch(() => 0);
+      if (cards > 0) break;
+      await page.waitForTimeout(500);
+    }
+    if (cards === 0) return null;
+    await page.waitForTimeout(3500);
+
+    const live = await page.evaluate(() => {
+      const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
+      if (!sr) return null;
+      const soft = sr.querySelector('[data-testid="soft-tickets-notice"], [class*="SoftTicketsNotice-module__root___"]');
+      if (soft) return null;
+
+      // Sol sütunda "Direct € XX" filtresi varsa gerçek direkt en ucuz fiyatı doğrudan oradan doğrula
+      const text = sr.textContent || "";
+      const directFilterMatch = text.match(/Direct\s*€\s*([\d\s.]+)/i);
+      const directFilterNum = directFilterMatch ? Number(directFilterMatch[1].replace(/[^\d]/g, "")) : null;
+
+      // Direkt kartların en ucuz fiyatını oku
+      const cardEls = [...sr.querySelectorAll('[data-role="flight-card"]')];
+      let bestNum = Infinity;
+      for (const card of cardEls) {
+        const el =
+          card.querySelector('[data-testid^="flight-card-price"]') ??
+          card.querySelector('[class*="FlightCard-module__cardLeftPrice___"]');
+        const raw = (el?.textContent ?? "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/\u00a0/g, " ").trim();
+        const num = Number(raw.replace(/[^\d]/g, ""));
+        if (num > 0 && num < bestNum) bestNum = num;
+      }
+
+      const finalNum = directFilterNum && directFilterNum >= 20 ? directFilterNum : bestNum;
+      if (!Number.isFinite(finalNum) || finalNum < 20 || finalNum > 300) return null;
+      return { priceEur: finalNum };
+    });
+
+    if (!live) return null;
+    return {
+      ...cand,
+      priceEur: live.priceEur,
+      seenDate: new Date().toISOString().slice(0, 10),
+      liveVerified: true,
+    };
+  } catch {
+    return null;
+  } finally {
+    await ctx.close();
+  }
 }
 
 const FONT_LINKS = `
@@ -771,19 +896,57 @@ function buildCaptions(deals) {
 }
 
 async function main() {
-  const deals = await fetchTopDeals();
-  if (deals.length < 1) {
-    console.error("Güncel fırsat bulunamadı.");
+  const candidates = await fetchDirectCandidates();
+  if (candidates.length < 1) {
+    console.error("Güncel direkt fırsat adayı bulunamadı.");
     process.exit(1);
   }
 
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const pirpirSvg = fs.readFileSync(path.join(ROOT, "assets/characters/pirpir-mutlu.svg"), "utf8");
 
+  const executablePath = findChromeExecutable();
+  const skipLive = process.env.SKIP_LIVE_CHECK === "1";
+
+  // Canlı White Label doğrulaması için gerçek Chrome penceresi (ekran dışında; headless White Label bot filtresini tetikleyebiliyor)
+  const verifyBrowser = skipLive
+    ? null
+    : await chromium.launch({
+        headless: false,
+        args: ["--window-position=-2400,-2400"],
+        ...(executablePath ? { executablePath } : {}),
+      });
+
+  let deals = [];
+  try {
+    if (verifyBrowser) {
+      console.log(`🔍 ${candidates.length} direkt fırsat vluchtdeal.nl/zoeken üzerinde canlı doğrulanıyor...`);
+      for (const cand of candidates) {
+        const checked = await verifyLiveDirectDeal(verifyBrowser, cand);
+        if (checked) {
+          console.log(`   ✓ ${checked.hubLabel} → ${checked.destLabel} (${checked.date}..${checked.returnDate}): canlı €${checked.priceEur} direct`);
+          deals.push(checked);
+        } else {
+          console.log(`   ✗ ${cand.hubLabel} → ${cand.destLabel}: canlı direkt fiyat doğrulanamadı, atlandı`);
+        }
+        if (deals.length >= 4) break;
+      }
+      deals = deals.sort((a, b) => a.priceEur - b.priceEur).slice(0, 3);
+    } else {
+      deals = candidates.slice(0, 3);
+    }
+  } finally {
+    if (verifyBrowser) await verifyBrowser.close();
+  }
+
+  if (!deals.length) {
+    console.error("Canlı doğrulamadan geçen direkt fırsat bulunamadı.");
+    process.exit(1);
+  }
+
   const spotlightIdx = Math.max(0, Math.min(deals.length - 1, Number(process.env.SPOTLIGHT_INDEX || 0)));
   const spotlightDeal = deals[spotlightIdx];
 
-  const executablePath = findChromeExecutable();
   const browser = await chromium.launch({
     headless: true,
     ...(executablePath ? { executablePath } : {}),
