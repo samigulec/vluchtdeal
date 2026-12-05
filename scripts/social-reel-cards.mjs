@@ -255,9 +255,9 @@ async function verifyLiveDirectDeal(browser, cand) {
       await page.waitForTimeout(500);
     }
     if (cards === 0) return null;
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(6000);
 
-    const live = await page.evaluate(() => {
+    const live = await page.evaluate((knownNames) => {
       const sr = document.getElementById("tpwl-tickets")?.shadowRoot;
       if (!sr) return null;
       const soft = sr.querySelector('[data-testid="soft-tickets-notice"], [class*="SoftTicketsNotice-module__root___"]');
@@ -268,27 +268,51 @@ async function verifyLiveDirectDeal(browser, cand) {
       const directFilterMatch = text.match(/Direct\s*€\s*([\d\s.]+)/i);
       const directFilterNum = directFilterMatch ? Number(directFilterMatch[1].replace(/[^\d]/g, "")) : null;
 
-      // Direkt kartların en ucuz fiyatını oku
+      // Direkt kartların en ucuz fiyatını ve havayolu kodunu/adını oku
       const cardEls = [...sr.querySelectorAll('[data-role="flight-card"]')];
       let bestNum = Infinity;
+      let bestAirlineCode = "";
+      let bestAirlineName = "";
       for (const card of cardEls) {
         const el =
           card.querySelector('[data-testid^="flight-card-price"]') ??
           card.querySelector('[class*="FlightCard-module__cardLeftPrice___"]');
         const raw = (el?.textContent ?? "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/\u00a0/g, " ").trim();
         const num = Number(raw.replace(/[^\d]/g, ""));
-        if (num > 0 && num < bestNum) bestNum = num;
+        if (num > 0 && num < bestNum) {
+          bestNum = num;
+          bestAirlineCode = "";
+          bestAirlineName = "";
+          const imgs = [...card.querySelectorAll("img")];
+          for (const img of imgs) {
+            const src = img.getAttribute("src") || "";
+            const m = src.match(/\/([A-Z0-9]{2})(?:@\dx)?\.png/i);
+            if (m) {
+              bestAirlineCode = m[1].toUpperCase();
+              break;
+            }
+          }
+          const cardLower = (card.textContent || "").toLowerCase();
+          for (const name of knownNames) {
+            if (cardLower.includes(name.toLowerCase())) {
+              bestAirlineName = name;
+              break;
+            }
+          }
+        }
       }
 
       const finalNum = directFilterNum && directFilterNum >= 20 ? directFilterNum : bestNum;
       if (!Number.isFinite(finalNum) || finalNum < 20 || finalNum > 300) return null;
-      return { priceEur: finalNum };
-    });
+      return { priceEur: finalNum, airlineCode: bestAirlineCode, airlineName: bestAirlineName };
+    }, Object.values(CODE_TO_AIRLINE));
 
     if (!live) return null;
+    const liveAirline = live.airlineName || (live.airlineCode && CODE_TO_AIRLINE[live.airlineCode]) || cand.airlines;
     return {
       ...cand,
       priceEur: live.priceEur,
+      airlines: liveAirline,
       seenDate: new Date().toISOString().slice(0, 10),
       liveVerified: true,
     };
@@ -317,6 +341,32 @@ const BASE_CSS = `
   }
   .display { font-family: 'Fredoka', 'Nunito', sans-serif; }
 `;
+
+const CODE_TO_AIRLINE = {
+  FR: "Ryanair",
+  HV: "Transavia",
+  KL: "KLM",
+  TK: "Turkish Airlines",
+  PC: "Pegasus",
+  XQ: "SunExpress",
+  XC: "Corendon Airlines",
+  CD: "Corendon Dutch Airlines",
+  U2: "easyJet",
+  VY: "Vueling",
+  W6: "Wizz Air",
+  VF: "AJet",
+  LH: "Lufthansa",
+  EW: "Eurowings",
+  AF: "Air France",
+  IB: "Iberia",
+  BA: "British Airways",
+  TP: "TAP Air Portugal",
+  OR: "TUI fly",
+  SN: "Brussels Airlines",
+  A3: "Aegean",
+  AZ: "ITA Airways",
+  AT: "Royal Air Maroc",
+};
 
 const AIRLINE_CODES = {
   ryanair: "FR",
