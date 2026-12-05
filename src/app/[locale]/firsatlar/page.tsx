@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TelegramCta } from "@/components/TelegramCta";
 import { Bulut } from "@/components/characters";
 import { DealNormalPrice, DealPrice } from "@/components/deals/DealPrice";
 import { Link } from "@/i18n/navigation";
@@ -241,6 +242,7 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
           </ul>
         )}
 
+        <TelegramCta locale={locale} placement="deals" compact />
         <p className="m-0 rounded-[20px] bg-field px-5 py-4 text-sm font-semibold text-muted">{t("priceNote")}</p>
       </main>
       <SiteFooter />

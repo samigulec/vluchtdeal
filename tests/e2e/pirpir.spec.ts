@@ -24,6 +24,7 @@ test.describe("Ana sayfalar ve gezinme", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "nl");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("#populer")).toBeVisible();
+    await expect(page.locator('[data-testid="telegram-cta"] a[href="https://t.me/vluchtdealnl"]')).toBeVisible();
 
     // Kategori filtresi (NL): Turkije / Europa / Zon & zee / Stedentrips / Alles
     for (const label of ["Turkije", "Europa", "Zon & zee", "Stedentrips", "Alles"]) {
@@ -219,7 +220,7 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
   });
 
   test("/api/cron/* anahtarsız 401 döner", async ({ request }) => {
-    for (const path of ["/api/cron/price-alerts", "/api/cron/deals", "/api/cron/refresh-prices"]) {
+    for (const path of ["/api/cron/price-alerts", "/api/cron/deals", "/api/cron/refresh-prices", "/api/cron/telegram-daily"]) {
       const res = await request.get(path);
       expect(res.status(), `${path} durum kodu`).toBe(401);
     }

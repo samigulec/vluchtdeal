@@ -5,6 +5,7 @@ import { default as handler } from "./.open-next/worker.js";
 const CRON_PATHS: Record<string, string> = {
   "0 5 * * *": "/api/cron/price-alerts",
   "0 6 * * *": "/api/cron/deals",
+  "30 16 * * *": "/api/cron/telegram-daily",
 };
 
 export default {

@@ -33,6 +33,7 @@ import { MonthlyPrices } from "@/components/route/MonthlyPrices";
 import { AirlineBaggageTable } from "@/components/route/AirlineBaggageTable";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
 import { TripExtras } from "@/components/route/TripExtras";
+import { TelegramCta } from "@/components/TelegramCta";
 import { cityByCode, countryName, findAirport } from "@/data/airports";
 import type { HeroArtKey } from "@/data/route-guides";
 import { Link } from "@/i18n/navigation";
@@ -211,6 +212,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
         {toCountry === "TR" && <AirlineBaggageTable locale={locale} />}
         <RouteTips route={route} />
         <TripExtras city={n.to} iata={route.to.tpCode} locale={locale} />
+        <TelegramCta locale={locale} placement="route" compact />
         <OtherCities route={route} />
       </main>
 

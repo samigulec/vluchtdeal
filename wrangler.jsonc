@@ -15,9 +15,9 @@
   "kv_namespaces": [
     { "binding": "NEXT_INC_CACHE_KV", "id": "a92f463464f14cfa9b16321bdb67e6aa" }
   ],
-  // Eski vercel.json cron'ları (UTC): 05:00 fiyat alarmları, 06:00 fırsat taraması
+  // Zamanlanmış görevler (UTC): 05:00 fiyat alarmları, 06:00 fırsat taraması, 16:30 (17:30 CET) günlük Telegram fırsatı
   "triggers": {
-    "crons": ["0 5 * * *", "0 6 * * *"]
+    "crons": ["0 5 * * *", "0 6 * * *", "30 16 * * *"]
   },
   // Variabelen uit het dashboard (bijv. ADMIN_EMAILS) niet wissen bij deploy
   "keep_vars": true,

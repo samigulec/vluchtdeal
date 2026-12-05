@@ -8,6 +8,7 @@ import { CharacterTips } from "@/components/home/CharacterTips";
 import { PopularRoutes } from "@/components/home/PopularRoutes";
 import { Steps } from "@/components/home/Steps";
 import { PriceAlert } from "@/components/home/PriceAlert";
+import { TelegramCta } from "@/components/TelegramCta";
 import { accountsEnabled } from "@/config/affiliate";
 import { Faq } from "@/components/home/Faq";
 import { MobileNav } from "@/components/home/MobileNav";
@@ -57,8 +58,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <RoutesWithDates routes={market.routes} dates={routeDates} />
         </Suspense>
         <Steps />
-        {/* Fiyat alarmı hesapla birlikte kapalı (kullanıcı kararı); NEXT_PUBLIC_ACCOUNTS=1 ile geri gelir */}
-        {accountsEnabled() && <PriceAlert defaultFrom={market.from} />}
+        {/* Fiyat alarmı kapalıyken ücretsiz Telegram fırsat kanalı kartı gösterilir */}
+        {accountsEnabled() ? <PriceAlert defaultFrom={market.from} /> : <TelegramCta locale={locale} placement="home" />}
         <Faq />
       </main>
       <SiteFooter />
