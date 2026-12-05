@@ -518,6 +518,13 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(sm).toContain("/gids/handbagage-regels");
     expect(sm).toContain("/gids/luchthavens-vergelijken");
     expect(sm).toContain("/gids/goedkoop-vliegen-tips");
+
+    // Telegram Spotlight OG kartı imzasız / hatalı imzalı istekleri reddeder
+    const ogMissing = await request.get("/api/og/telegram-deal");
+    expect(ogMissing.status()).toBe(400);
+    const routeOg = await request.get("/nl/ucuslar/eindhoven/barcelona/opengraph-image");
+    expect(routeOg.status()).toBe(200);
+    expect(routeOg.headers()["content-type"]).toContain("image/png");
     expect(sm).toContain("/vanaf/eindhoven");
     expect(sm).toContain("/vanaf/dusseldorf");
     expect(sm).toContain("/bestemmingen/curacao");

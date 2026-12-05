@@ -6,6 +6,7 @@ import { getRates } from "@/lib/currency-server";
 import { formatDayShort, formatRange } from "@/lib/dates";
 import { getDestinationDealsWithMeta, popularRouteLinks } from "@/lib/deals";
 import { addDays, todayIso } from "@/lib/search";
+import { signTelegramCardQuery } from "@/lib/og-deal-card";
 import { isTelegramConfigured } from "@/lib/telegram";
 
 // Cloudflare Workers Cron her akşam 16:30 UTC (17:30 CET) çağırır. CRON_SECRET ile korunur.
@@ -117,19 +118,39 @@ export async function GET(req: NextRequest) {
   const pageUrl = picked.routeSlugs
     ? `${base}/vluchten/${picked.routeSlugs.nereden}/${picked.routeSlugs.nereye}`
     : `${base}/deals`;
-  const photoUrl = picked.routeSlugs
-    ? `${base}/nl/ucuslar/${picked.routeSlugs.nereden}/${picked.routeSlugs.nereye}/opengraph-image`
-    : `${base}/og/home-nl.png`;
 
   const stopsText = picked.stops === 0 ? "Direct" : `${picked.stops} overstap`;
   const airlinePart = picked.airline ? ` · ${picked.airline}` : "";
   const datesText = formatRange(picked.date, picked.returnDate, "nl-NL");
+  const seenText = picked.seenDate ? `Gezien op ${formatDayShort(picked.seenDate, "nl-NL")}` : "";
+  const nightsCount = Math.max(
+    1,
+    Math.round((new Date(`${picked.returnDate}T00:00:00Z`).getTime() - new Date(`${picked.date}T00:00:00Z`).getTime()) / 86_400_000),
+  );
+  const nightsText = `${nightsCount} dagen weg`;
+  const flightInfo = `${stopsText}${airlinePart}`;
+  const priceLabel = `€${picked.priceEur}`;
+
+  const canonical = `${picked.hubName}|${picked.destName}|${picked.hubCode}|${priceLabel}|${datesText}|${flightInfo}|${seenText}|${nightsText}`;
+  const sig = await signTelegramCardQuery(canonical, secret);
+  const cardParams = new URLSearchParams({
+    from: picked.hubName,
+    to: picked.destName,
+    hub: picked.hubCode,
+    price: priceLabel,
+    dates: datesText,
+    flight: flightInfo,
+    seen: seenText,
+    nights: nightsText,
+    sig,
+  });
+  const photoUrl = `${base}/api/og/telegram-deal?${cardParams.toString()}`;
 
   const caption = [
     `✈️ Vluchtdeal van de dag: ${picked.hubName} → ${picked.destName} (${picked.hubCode} → ${picked.destCode})`,
     `💶 Vanaf €${picked.priceEur} retour (${stopsText}${airlinePart})`,
     `📅 ${datesText}`,
-    picked.seenDate ? `🕒 Gezien op ${formatDayShort(picked.seenDate, "nl-NL")}` : null,
+    seenText ? `🕒 ${seenText}` : null,
     "",
     `👉 Bekijk actuele prijzen: ${pageUrl}`,
   ]
