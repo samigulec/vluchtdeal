@@ -459,29 +459,29 @@ function buildTop3Html(deals, pirpirSvg) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 155px 86px 235px 76px;
+      padding: 255px 142px 395px 66px;
     }
     .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 34px;
+      margin-bottom: 24px;
     }
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
     }
     .mascot {
-      width: 96px;
-      height: 76px;
+      width: 78px;
+      height: 62px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .mascot svg { width: 100%; height: 100%; }
     .brand-name {
-      font-size: 46px;
+      font-size: 38px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: #0F172A;
@@ -490,140 +490,140 @@ function buildTop3Html(deals, pirpirSvg) {
     .live-badge {
       background: #0F172A;
       color: #FFFFFF;
-      font-size: 23px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 14px 26px;
+      padding: 11px 22px;
       border-radius: 999px;
     }
     .hero-title {
-      font-size: 74px;
+      font-size: 60px;
       line-height: 1.07;
       font-weight: 700;
       color: #0F172A;
       letter-spacing: -0.02em;
-      margin-bottom: 22px;
+      margin-bottom: 14px;
     }
     .hero-title .accent { color: #2563EB; }
     .hero-sub {
-      font-size: 32px;
+      font-size: 27px;
       font-weight: 700;
       color: #475569;
-      margin-bottom: 44px;
+      margin-bottom: 28px;
     }
     .cards {
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 20px;
     }
     .deal-card {
       background: #FFFFFF;
       border: 3px solid #E2E8F0;
-      border-radius: 36px;
-      padding: 36px 38px;
-      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.08);
+      border-radius: 32px;
+      padding: 26px 30px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 18px;
     }
     .deal-left {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
       flex: 1;
     }
     .deal-top-row {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .rank-pill {
       color: #FFFFFF;
-      font-size: 24px;
+      font-size: 21px;
       font-weight: 900;
-      padding: 6px 18px;
+      padding: 5px 15px;
       border-radius: 999px;
     }
     .iata-pill {
       background: #EFF6FF;
       color: #1D4ED8;
-      font-size: 24px;
+      font-size: 21px;
       font-weight: 800;
-      padding: 6px 18px;
+      padding: 5px 15px;
       border-radius: 999px;
       letter-spacing: 0.03em;
     }
     .route-title {
-      font-size: 45px;
+      font-size: 38px;
       font-weight: 700;
       line-height: 1.12;
       color: #0F172A;
     }
     .meta-line {
-      font-size: 26px;
+      font-size: 23px;
       font-weight: 700;
       color: #64748B;
     }
     .deal-price-box {
       background: #FFF4F1;
       border: 2.5px solid #FFD6CC;
-      border-radius: 28px;
-      padding: 20px 28px;
+      border-radius: 24px;
+      padding: 16px 22px;
       text-align: center;
-      min-width: 192px;
+      min-width: 168px;
       flex-shrink: 0;
     }
     .price-tag {
-      font-size: 66px;
+      font-size: 56px;
       font-weight: 700;
       line-height: 1;
       color: #FF5A36;
     }
     .price-sub {
-      margin-top: 6px;
-      font-size: 22px;
+      margin-top: 5px;
+      font-size: 19px;
       font-weight: 800;
       color: #9A3412;
     }
     .footer-cta {
-      margin-top: 42px;
+      margin-top: 24px;
       background: #0F172A;
       color: #FFFFFF;
-      border-radius: 34px;
-      padding: 32px 38px;
+      border-radius: 30px;
+      padding: 24px 30px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      box-shadow: 0 22px 44px rgba(15, 23, 42, 0.22);
+      gap: 18px;
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22);
     }
     .cta-title {
-      font-size: 34px;
+      font-size: 29px;
       font-weight: 700;
       line-height: 1.2;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
     .cta-sub {
-      font-size: 25px;
+      font-size: 22px;
       font-weight: 700;
       color: #93C5FD;
     }
     .cta-pill {
       background: #FF5A36;
       color: #FFFFFF;
-      font-size: 28px;
+      font-size: 24px;
       font-weight: 900;
-      padding: 18px 30px;
-      border-radius: 22px;
+      padding: 14px 24px;
+      border-radius: 18px;
       white-space: nowrap;
     }
     .disclaimer {
-      margin-top: 22px;
+      margin-top: 14px;
       text-align: center;
-      font-size: 22px;
+      font-size: 19px;
       font-weight: 700;
       color: #64748B;
     }
@@ -684,7 +684,7 @@ function buildSpotlightHtml(deal, pirpirSvg) {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 165px 86px 245px 76px;
+      padding: 265px 142px 405px 66px;
     }
     .top-bar {
       display: flex;
@@ -694,22 +694,22 @@ function buildSpotlightHtml(deal, pirpirSvg) {
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
     }
     .mascot {
-      width: 100px;
-      height: 78px;
+      width: 84px;
+      height: 66px;
       background: rgba(255, 255, 255, 0.12);
       border: 2px solid rgba(255, 255, 255, 0.22);
-      border-radius: 26px;
-      padding: 10px;
+      border-radius: 22px;
+      padding: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .mascot svg { width: 100%; height: 100%; }
     .brand-name {
-      font-size: 46px;
+      font-size: 38px;
       font-weight: 700;
       color: #FFFFFF;
     }
@@ -717,50 +717,50 @@ function buildSpotlightHtml(deal, pirpirSvg) {
     .spot-pill {
       background: #FF5A36;
       color: #FFFFFF;
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 900;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 14px 28px;
+      padding: 12px 24px;
       border-radius: 999px;
       box-shadow: 0 12px 30px rgba(255, 90, 54, 0.42);
     }
     .card {
       background: #FFFFFF;
       color: #0F172A;
-      border-radius: 48px;
-      padding: 58px 52px;
-      box-shadow: 0 36px 80px rgba(0, 0, 0, 0.38);
+      border-radius: 42px;
+      padding: 44px 42px;
+      box-shadow: 0 32px 70px rgba(0, 0, 0, 0.38);
       display: flex;
       flex-direction: column;
-      gap: 34px;
+      gap: 28px;
     }
     .iata-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
     .iata-chip {
       background: #EFF6FF;
       color: #1D4ED8;
-      font-size: 30px;
+      font-size: 26px;
       font-weight: 900;
-      padding: 12px 26px;
+      padding: 10px 22px;
       border-radius: 999px;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
     }
     .seen-chip {
       background: #ECFDF5;
       color: #047857;
-      font-size: 25px;
+      font-size: 22px;
       font-weight: 800;
-      padding: 12px 24px;
+      padding: 10px 20px;
       border-radius: 999px;
     }
     .route-hero {
-      font-size: 82px;
-      line-height: 1.04;
+      font-size: 70px;
+      line-height: 1.05;
       font-weight: 700;
       color: #0F172A;
       letter-spacing: -0.02em;
@@ -773,15 +773,15 @@ function buildSpotlightHtml(deal, pirpirSvg) {
     .price-banner {
       background: linear-gradient(135deg, #FFF3EF 0%, #FFE4DC 100%);
       border: 3px solid #FFCEC2;
-      border-radius: 36px;
-      padding: 36px 40px;
+      border-radius: 32px;
+      padding: 30px 34px;
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
     .price-big {
-      font-size: 132px;
+      font-size: 114px;
       line-height: 0.95;
       font-weight: 700;
       color: #FF5A36;
@@ -790,12 +790,12 @@ function buildSpotlightHtml(deal, pirpirSvg) {
       text-align: right;
     }
     .price-label {
-      font-size: 38px;
+      font-size: 32px;
       font-weight: 900;
       color: #0F172A;
     }
     .price-note {
-      font-size: 26px;
+      font-size: 23px;
       font-weight: 700;
       color: #64748B;
       margin-top: 4px;
@@ -803,24 +803,24 @@ function buildSpotlightHtml(deal, pirpirSvg) {
     .details-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      gap: 16px;
     }
     .detail-box {
       background: #F8FAFC;
       border: 2px solid #E2E8F0;
-      border-radius: 26px;
-      padding: 24px 28px;
+      border-radius: 24px;
+      padding: 20px 22px;
     }
     .detail-label {
-      font-size: 22px;
+      font-size: 19px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #64748B;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .detail-value {
-      font-size: 32px;
+      font-size: 27px;
       font-weight: 800;
       color: #0F172A;
       line-height: 1.2;
@@ -828,31 +828,31 @@ function buildSpotlightHtml(deal, pirpirSvg) {
     .bottom-cta {
       background: rgba(255, 255, 255, 0.12);
       border: 2px solid rgba(255, 255, 255, 0.24);
-      border-radius: 34px;
-      padding: 34px 40px;
+      border-radius: 30px;
+      padding: 26px 30px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 18px;
     }
     .cta-main {
-      font-size: 36px;
+      font-size: 30px;
       font-weight: 700;
       color: #FFFFFF;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
     .cta-sub {
-      font-size: 26px;
+      font-size: 22px;
       font-weight: 700;
       color: #BFDBFE;
     }
     .cta-btn {
       background: #FFFFFF;
       color: #0F172A;
-      font-size: 28px;
+      font-size: 24px;
       font-weight: 900;
-      padding: 18px 30px;
-      border-radius: 22px;
+      padding: 15px 24px;
+      border-radius: 18px;
       white-space: nowrap;
     }
   </style>
