@@ -27,11 +27,15 @@ export async function approveDeal(id: string): Promise<ActionResult> {
       const found = await getPublishedDeal(id);
       if (found) {
         const { deal } = found;
-        await postDealToTelegram({
-          ...deal,
-          fromCity: cityByCode(deal.origin, "tr"),
-          toCity: cityByCode(deal.destination, "tr"),
-        });
+        const tgLocale = process.env.TELEGRAM_LOCALE?.trim().toLowerCase() === "tr" ? "tr" : "nl";
+        await postDealToTelegram(
+          {
+            ...deal,
+            fromCity: cityByCode(deal.origin, tgLocale),
+            toCity: cityByCode(deal.destination, tgLocale),
+          },
+          { locale: tgLocale },
+        );
       }
     } catch (e) {
       console.error("Telegram bildirim akışı hatası:", e instanceof Error ? e.message : e);

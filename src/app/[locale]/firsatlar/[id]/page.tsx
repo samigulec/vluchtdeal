@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Bulut } from "@/components/characters";
 import { DealNormalPrice, DealPrice } from "@/components/deals/DealPrice";
 import { DealShare } from "@/components/deals/DealShare";
+import { TripExtras } from "@/components/route/TripExtras";
 import { siteUrl } from "@/config/brand";
 import { getPathname, Link } from "@/i18n/navigation";
 import { cityByCode } from "@/data/airports";
@@ -179,6 +180,15 @@ export default async function DealDetailPage({
         </section>
 
         <DealShare route={route} priceTry={priceTry} dates={dates} url={shareUrl} />
+
+        <TripExtras
+          city={toCity}
+          iata={deal.destination}
+          checkin={deal.depart}
+          checkout={deal.return_date ?? undefined}
+          locale={locale}
+          compact
+        />
 
         <p className="m-0 rounded-[20px] bg-field px-5 py-4 text-sm font-semibold text-muted">{t("priceNote")}</p>
       </main>
