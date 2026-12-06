@@ -1399,6 +1399,14 @@ function LiveDateStrip({
           const approxText = approx ? `≈ ${formatPrice(approx.priceTry, displayCur, loc, rates)}` : null;
           const seenLabel = approx ? t("seen", { days: approx.ageDays }) : undefined;
           const isCheaper = cheaperDate === d.date;
+          const dayNum = liveHit ? liveHit.num : approx ? convert(approx.priceTry, displayCur, rates) : null;
+          const saveDiff =
+            isCheaper && minPriceNum && dayNum && minPriceNum - dayNum >= 5
+              ? Math.round(minPriceNum - dayNum)
+              : null;
+          const saveText = saveDiff
+            ? `−${formatPrice(saveDiff / (rates[displayCur] || 1), displayCur, loc, rates)}`
+            : null;
           return (
             <li key={d.date} className="min-w-[104px] flex-none md:min-w-0">
               <Link
@@ -1414,7 +1422,9 @@ function LiveDateStrip({
                       ? `${rangeLabel}, ${approxText}, ${seenLabel}`
                       : undefined
                 }
-                className="flex h-[68px] flex-col items-center justify-center gap-1 rounded-[14px] border border-solid border-line bg-field px-1.5 py-1 text-center no-underline transition-colors hover:border-primary hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className={`flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-[14px] border border-solid px-1.5 py-1 text-center no-underline transition-colors hover:border-primary hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  isCheaper ? "border-[#137333]/40 bg-[#e6f4ea]/55" : "border-line bg-field"
+                }`}
               >
                 {liveHit ? (
                   <>
@@ -1429,6 +1439,11 @@ function LiveDateStrip({
                     >
                       {liveHit.text}
                     </span>
+                    {saveText && (
+                      <span className="rounded-pill bg-[#e6f4ea] px-1.5 py-[1px] text-[10px] font-extrabold leading-none text-[#137333]">
+                        {saveText}
+                      </span>
+                    )}
                   </>
                 ) : approxText ? (
                   <>
@@ -1443,6 +1458,11 @@ function LiveDateStrip({
                     >
                       {approxText}
                     </span>
+                    {saveText && (
+                      <span className="rounded-pill bg-[#e6f4ea] px-1.5 py-[1px] text-[10px] font-extrabold leading-none text-[#137333]">
+                        {saveText}
+                      </span>
+                    )}
                   </>
                 ) : (
                   <>

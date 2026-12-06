@@ -34,7 +34,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await page.goto("/tr/ucuslar/wenen/istanbul", { waitUntil: "networkidle" });
 
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.getByText(/Aviasales önbelleğinde/i)).toBeVisible();
+    await expect(page.getByText(/vluchtdeal\.nl'de son günlerde görülen/i)).toBeVisible();
 
     // 12 ay grafiğinde 4 ayda fiyat, kalan aylarda '—' / 'Fiyata bak' olmalı
     const group = page.getByRole("radiogroup", { name: /Ay seçimi/i });
