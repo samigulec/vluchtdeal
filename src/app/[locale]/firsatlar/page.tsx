@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { TelegramCta } from "@/components/TelegramCta";
 import { Bulut } from "@/components/characters";
 import { DealNormalPrice, DealPrice } from "@/components/deals/DealPrice";
+import { TravelServicesStrip } from "@/components/home/TravelServicesStrip";
 import { Link } from "@/i18n/navigation";
 import { cityByCode } from "@/data/airports";
 import { popularDestinations } from "@/data/mock/home";
@@ -117,6 +118,8 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
           </div>
           <Bulut aria-hidden width={140} height={104} className="flex-none" />
         </section>
+
+        <TravelServicesStrip locale={locale} compact />
 
         {groups.length === 0 && fallback.length === 0 ? (
           <section className="flex flex-col items-center gap-3 rounded-[32px] border-2 border-solid border-line bg-field px-6 py-12 text-center">

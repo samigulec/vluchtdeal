@@ -475,6 +475,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+      await expect(page.getByTestId("compensation-banner")).toBeVisible();
     }
 
     // Yeni Akdeniz ülke hub sayfaları (Yunanistan, İtalya, Portekiz)
@@ -525,8 +526,6 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await expect(page.locator('meta[name="p:domain_verify"]')).toHaveAttribute("content", "c3d63d5ba150e94b96bef6b892dee93d");
     await expect(page.getByRole("link", { name: "Auto huren" }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: "Vlucht vertraagd?" }).first()).toBeVisible();
-    await page.goto("/", { waitUntil: "networkidle" });
-    await expect(page.getByTestId("travel-services-strip")).toBeVisible();
 
     // Evergreen Felemenkçe seyahat rehberleri (/gids/*)
     for (const [slug, headingRe] of [
@@ -585,6 +584,21 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(sm).toContain("/bestemmingen/griekenland");
     expect(sm).toContain("/bestemmingen/italie");
     expect(sm).toContain("/bestemmingen/portugal");
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Ortaklık görünürlük şeritleri (ana sayfa, /deals ve rehber tazminat kutusu) hatasız görünür", async ({ page }) => {
+    const errors = trackErrors(page);
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("travel-services-strip")).toBeVisible();
+
+    await page.goto("/deals", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("travel-services-compact")).toBeVisible();
+
+    await page.goto("/gids/handbagage-regels", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("compensation-banner")).toBeVisible();
 
     expect(errors).toEqual([]);
   });

@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
+import { CompensationBanner } from "@/components/route/CompensationBanner";
 import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, expandCode, findAirport } from "@/data/airports";
 import { AIRLINE_HUBS, airlineHubBySlug, getAllAirlineHubSlugs } from "@/data/airline-hubs";
@@ -351,6 +352,8 @@ export default async function AirlineHubPage({
             ))}
           </div>
         </section>
+
+        <CompensationBanner locale={locale} airlineName={spec.name} placement="airline_hub" />
 
         <TripExtras
           city={cityByCode(leadDestCode, locale)}

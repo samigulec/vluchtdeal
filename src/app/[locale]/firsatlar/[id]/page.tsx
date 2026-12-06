@@ -6,7 +6,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Bulut } from "@/components/characters";
 import { DealNormalPrice, DealPrice } from "@/components/deals/DealPrice";
 import { DealShare } from "@/components/deals/DealShare";
-import { TripExtras } from "@/components/route/TripExtras";
+import { PostClickCrossSell } from "@/components/route/PostClickCrossSell";
+import { TripExtras, TripExtrasBar } from "@/components/route/TripExtras";
 import { siteUrl } from "@/config/brand";
 import { getPathname, Link } from "@/i18n/navigation";
 import { cityByCode } from "@/data/airports";
@@ -120,6 +121,14 @@ export default async function DealDetailPage({
           <Bulut aria-hidden width={128} height={96} className="flex-none" />
         </section>
 
+        <TripExtrasBar
+          city={toCity}
+          iata={deal.destination}
+          checkin={deal.depart}
+          checkout={deal.return_date ?? undefined}
+          locale={locale}
+        />
+
         <section className="flex flex-col gap-3">
           <h2 className="m-0 font-display text-2xl font-bold text-ink">{t("datesTitle")}</h2>
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -191,6 +200,13 @@ export default async function DealDetailPage({
         />
 
         <p className="m-0 rounded-[20px] bg-field px-5 py-4 text-sm font-semibold text-muted">{t("priceNote")}</p>
+        <PostClickCrossSell
+          city={toCity}
+          iata={deal.destination}
+          checkin={deal.depart}
+          checkout={deal.return_date ?? undefined}
+          locale={locale}
+        />
       </main>
       <SiteFooter />
     </div>

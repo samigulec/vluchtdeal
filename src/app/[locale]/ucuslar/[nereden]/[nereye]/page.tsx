@@ -32,6 +32,7 @@ import {
 import { MonthlyPrices } from "@/components/route/MonthlyPrices";
 import { AirlineBaggageTable } from "@/components/route/AirlineBaggageTable";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
+import { PostClickCrossSell } from "@/components/route/PostClickCrossSell";
 import { TripExtras } from "@/components/route/TripExtras";
 import { TelegramCta } from "@/components/TelegramCta";
 import { marketById, resolveMarket } from "@/config/markets";
@@ -243,6 +244,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
         <RouteTips route={route} />
         <TelegramCta locale={locale} placement="route" compact />
         <OtherCities route={route} />
+        <PostClickCrossSell city={n.to} iata={route.to.tpCode} locale={locale} />
       </main>
 
       <SimpleFooter />

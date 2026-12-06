@@ -213,7 +213,7 @@ const COPY = {
   } satisfies L,
 };
 
-function resolveExtras(props: { city: string; iata: string; locale: string; checkin?: string; checkout?: string }) {
+export function resolveExtras(props: { city: string; iata: string; locale: string; checkin?: string; checkout?: string }) {
   if (!isAffiliate()) return null;
   const rawCarUrl = carPartnerUrl(props);
   const carUrl = isCarPartnerSupported(rawCarUrl, props.iata) ? rawCarUrl : null;

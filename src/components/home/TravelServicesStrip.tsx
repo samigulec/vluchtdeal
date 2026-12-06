@@ -1,7 +1,7 @@
 // Ana sayfada tüm seyahat hizmetlerini görünür kılan sade 4'lü kart şeridi:
 // Araç kiralama (/auto-huren), AB dışı eSIM (Airalo), Excursies & tickets (Tiqets) ve Uçuş tazminatı (/gids/vlucht-vertraagd-vergoeding).
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { activitiesPartnerUrl, esimPartnerUrl, isAffiliate } from "@/config/affiliate";
+import { activitiesPartnerUrl, esimPartnerUrl, hotelPartnerUrl, isAffiliate } from "@/config/affiliate";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
 
@@ -60,12 +60,86 @@ const COPY = {
     "3+ Stunden Verspätung oder annulliert? Prüfe deinen gesetzlichen EU-Anspruch.",
   ),
   claimCta: l("Check je rechten →", "Haklarını kontrol et →", "Check eligibility →", "Anspruch prüfen →"),
+  compactPrefix: l("Ook direct regelen:", "Hemen hallet:", "Also arrange:", "Direkt mitbuchen:"),
+  compactCar: l("Auto huren", "Araç kirala", "Car rental", "Mietwagen"),
+  compactHotel: l("Hotels", "Oteller", "Hotels", "Hotels"),
+  compactEsim: l("eSIM buiten EU", "Yurt dışı eSIM", "Travel eSIM", "Reise-eSIM"),
+  compactTours: l("Excursies & tickets", "Turlar & biletler", "Tours & tickets", "Touren & Tickets"),
+  compactClaim: l("Vlucht vertraagd? (€600)", "Rötar tazminatı (€600)", "Flight delayed? (€600)", "Flug verspätet? (600 €)"),
 };
 
-export function TravelServicesStrip({ locale }: { locale: string }) {
+export function TravelServicesStrip({ locale, compact = false }: { locale: string; compact?: boolean }) {
   if (!isAffiliate()) return null;
+  const hotelUrl = hotelPartnerUrl({ city: "Europa", iata: "BCN", locale });
   const esimUrl = esimPartnerUrl({ city: "Turkije", iata: "IST", locale });
   const toursUrl = activitiesPartnerUrl({ city: "Europa", iata: "BCN", locale });
+
+  if (compact) {
+    const pillCls =
+      "inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border-2 border-solid border-line bg-white px-3.5 py-1.5 text-[13px] font-extrabold text-ink no-underline transition-colors hover:border-primary hover:text-primary whitespace-nowrap";
+    return (
+      <div
+        data-testid="travel-services-compact"
+        className="flex flex-wrap items-center gap-2 rounded-[22px] border border-solid border-line bg-field px-4 py-2.5"
+      >
+        <span className="mr-1 text-[13px] font-extrabold text-muted">{pick(COPY.compactPrefix, locale)}</span>
+        <Link href="/arac-kiralama" className={pillCls}>
+          <svg aria-hidden width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+            <circle cx="7" cy="17" r="2" />
+            <path d="M9 17h6" />
+            <circle cx="17" cy="17" r="2" />
+          </svg>
+          <span>{pick(COPY.compactCar, locale)}</span>
+          <span aria-hidden className="text-primary">→</span>
+        </Link>
+        {hotelUrl && (
+          <TrackedExternalLink
+            href={hotelUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            eventName="hotel_click"
+            eventParams={{ placement: "deals_top_bar", locale }}
+            className={pillCls}
+          >
+            <span>{pick(COPY.compactHotel, locale)}</span>
+            <span aria-hidden className="text-primary">→</span>
+          </TrackedExternalLink>
+        )}
+        {esimUrl && (
+          <TrackedExternalLink
+            href={esimUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            eventName="esim_click"
+            eventParams={{ placement: "deals_top_bar", locale }}
+            className={pillCls}
+          >
+            <span>{pick(COPY.compactEsim, locale)}</span>
+            <span aria-hidden className="text-primary">→</span>
+          </TrackedExternalLink>
+        )}
+        {toursUrl && (
+          <TrackedExternalLink
+            href={toursUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            eventName="activities_click"
+            eventParams={{ placement: "deals_top_bar", locale }}
+            className={pillCls}
+          >
+            <span>{pick(COPY.compactTours, locale)}</span>
+            <span aria-hidden className="text-primary">→</span>
+          </TrackedExternalLink>
+        )}
+        <Link href={{ pathname: "/rehber/[konu]", params: { konu: "vlucht-vertraagd-vergoeding" } }} prefetch={false} className={pillCls}>
+          <span>{pick(COPY.compactClaim, locale)}</span>
+          <span aria-hidden className="text-primary">→</span>
+        </Link>
+      </div>
+    );
+  }
+
   const cardCount = 2 + (esimUrl ? 1 : 0) + (toursUrl ? 1 : 0);
   const gridCols = cardCount >= 4 ? "sm:grid-cols-2 lg:grid-cols-4" : cardCount === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2";
 
