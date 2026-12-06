@@ -521,6 +521,8 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await expect(page.locator('footer a[href="https://t.me/vluchtdealnl"]')).toBeVisible();
     await expect(page.locator('footer a[href="https://www.instagram.com/vluchtdealnl"]')).toBeVisible();
     await expect(page.locator('footer a[href="https://www.tiktok.com/@vluchtdeal"]')).toBeVisible();
+    await expect(page.locator('footer a[href="https://www.pinterest.com/vluchtdealnl/"]')).toBeVisible();
+    await expect(page.locator('meta[name="p:domain_verify"]')).toHaveAttribute("content", "c3d63d5ba150e94b96bef6b892dee93d");
     await expect(page.getByRole("link", { name: "Auto huren" }).first()).toBeVisible();
 
     // Evergreen Felemenkçe seyahat rehberleri (/gids/*)

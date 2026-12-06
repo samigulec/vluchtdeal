@@ -10,6 +10,7 @@ export const brand = {
     { id: "telegram", label: "Telegram", handle: "@vluchtdealnl", url: "https://t.me/vluchtdealnl" },
     { id: "instagram", label: "Instagram", handle: "@vluchtdealnl", url: "https://www.instagram.com/vluchtdealnl" },
     { id: "tiktok", label: "TikTok", handle: "@vluchtdeal", url: "https://www.tiktok.com/@vluchtdeal" },
+    { id: "pinterest", label: "Pinterest", handle: "@vluchtdealnl", url: "https://www.pinterest.com/vluchtdealnl/" },
   ],
 } as const;
 
