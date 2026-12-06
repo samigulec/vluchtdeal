@@ -16,7 +16,7 @@ import { paxTotal, searchHref, todayIso, type MultiQuery } from "@/lib/search";
 import { ResultsSearchBar } from "@/components/results/ResultsSearchBar";
 import { cheapestWithBags } from "@/lib/extras";
 import { Pirpir } from "@/components/characters";
-import { TripExtras } from "@/components/route/TripExtras";
+import { TripExtras, TripExtrasBar } from "@/components/route/TripExtras";
 import { flexQueries, parseSearch, validateSearchServer } from "@/lib/search-server";
 import type { Offer } from "@/lib/providers/types";
 
@@ -130,6 +130,16 @@ export default async function ResultsPage({
                   ))}
                 </div>
               </section>
+            )}
+            {/* Uçuş listesinin hemen üstünde tek satırlık hızlı hizmet şeridi (araç, AB dışı eSIM, turlar) */}
+            {q.to.length === 1 && (
+              <TripExtrasBar
+                city={toCity}
+                iata={q.to[0].replace(/^city:/i, "").toUpperCase()}
+                checkin={q.date}
+                checkout={q.returnDate || undefined}
+                locale={locale}
+              />
             )}
             {/* Arama her değiştiğinde (ör. tarih şeridinden) yükleme ekranı görünsün diye anahtarlı */}
             <Suspense key={JSON.stringify(q)} fallback={isLiveList ? null : <ResultsLoading />}>

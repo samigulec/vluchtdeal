@@ -38,6 +38,7 @@ async function fetchEcbRates(): Promise<Rates> {
 
 const cachedRates = unstable_cache(fetchEcbRates.bind(null), ["ecb-rates-v1"], { revalidate: RATES_TTL });
 const MEM_TTL_MS = 6 * 3600 * 1000;
+const FALLBACK_TTL_MS = 5 * 60 * 1000;
 let memRates: { rates: Rates; expiresAt: number } | null = null;
 let ratesInFlight: Promise<Rates> | null = null;
 
@@ -52,7 +53,9 @@ export async function getRates(): Promise<Rates> {
       })
       .catch((e) => {
         console.warn("Döviz kurları alınamadı, yedek kurlar kullanılıyor:", e instanceof Error ? e.message : e);
-        return memRates?.rates ?? RATES;
+        const fallback = memRates?.rates ?? RATES;
+        memRates = { rates: fallback, expiresAt: Date.now() + FALLBACK_TTL_MS };
+        return fallback;
       })
       .finally(() => {
         ratesInFlight = null;

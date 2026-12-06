@@ -5,6 +5,7 @@ import { BRAND_SAME_AS, brand, siteUrl } from "@/config/brand";
 import { alternatesFor, safeJsonLd } from "@/lib/seo";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { HomeView } from "@/components/home/HomeView";
+import { TravelServicesStrip } from "@/components/home/TravelServicesStrip";
 import { CharacterTips } from "@/components/home/CharacterTips";
 import { PopularRoutes } from "@/components/home/PopularRoutes";
 import { Steps } from "@/components/home/Steps";
@@ -62,6 +63,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           defaults={{ today: todayIso() }}
           defaultFrom={market.from}
         />
+        <TravelServicesStrip locale={locale} />
         <Suspense fallback={<CharacterTips deals={{}} from={market.from} />}>
           <TipsWithDeals deals={deals} from={market.from} />
         </Suspense>

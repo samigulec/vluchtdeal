@@ -14,22 +14,7 @@ const EU_ROAMING_COUNTRIES = new Set([
 
 /** Localrent'in gerçek araç ağı bulunan ülkeler (New York, Londra, Paris, Curaçao gibi kapsama dışı yerlerde kart gizlenir). */
 const LOCALRENT_COUNTRIES = new Set([
-  "TR", // Türkiye (Antalya, İstanbul, İzmir, Bodrum, Dalaman, Alanya...)
-  "ES", // İspanya (Málaga, Alicante, Mallorca, Ibiza, Valencia, Barselona...)
-  "PT", // Portekiz (Lizbon, Faro, Porto)
-  "GR", // Yunanistan (Atina, Girit, Rodos...)
-  "IT", // İtalya (Roma, Milano, Sicilya...)
-  "MA", // Fas (Marakeş, Kazablanka, Tanger, Nador)
-  "AE", // BAE (Dubai, Abu Dabi)
-  "CY", // Kıbrıs
-  "ME", // Karadağ
-  "HR", // Hırvatistan
-  "BG", // Bulgaristan
-  "GE", // Gürcistan
-  "AM", // Ermenistan
-  "AL", // Arnavutluk
-  "CZ", // Çekya
-  "TH", // Tayland
+  "TR", "ES", "PT", "GR", "IT", "MA", "AE", "CY", "ME", "HR", "BG", "GE", "AM", "AL", "CZ", "TH",
 ]);
 
 function resolveCountry(iata: string): string | null {
@@ -44,7 +29,6 @@ function resolveCountry(iata: string): string | null {
 
 function isCarPartnerSupported(carUrl: string | null, iata: string): boolean {
   if (!carUrl) return false;
-  // Global sağlayıcılar (ör. DiscoverCars) tüm şehirlerde görünür; Localrent yalnızca desteklediği ülkelerde.
   if (!/localrent/i.test(carUrl)) return true;
   const country = resolveCountry(iata);
   return country ? LOCALRENT_COUNTRIES.has(country) : false;
@@ -64,6 +48,51 @@ const COPY = {
     fr: "Complète ton voyage",
     es: "Completa tu viaje",
     it: "Completa il tuo viaggio",
+  } satisfies L,
+  barPrefix: {
+    tr: "{city} için faydalı:",
+    en: "Handy for {city}:",
+    nl: "Ook handig voor {city}:",
+    de: "Praktisch für {city}:",
+    fr: "Pratique pour {city} :",
+    es: "Útil para {city}:",
+    it: "Utile per {city}:",
+  } satisfies L,
+  pillCar: {
+    tr: "Araç kirala",
+    en: "Car rental",
+    nl: "Auto huren",
+    de: "Mietwagen",
+    fr: "Location voiture",
+    es: "Alquilar coche",
+    it: "Noleggio auto",
+  } satisfies L,
+  pillEsim: {
+    tr: "eSIM internet",
+    en: "Travel eSIM",
+    nl: "eSIM (geen EU-roaming)",
+    de: "Reise-eSIM",
+    fr: "eSIM voyage",
+    es: "eSIM viaje",
+    it: "eSIM viaggio",
+  } satisfies L,
+  pillActivities: {
+    tr: "Turlar & biletler",
+    en: "Tours & tickets",
+    nl: "Excursies & tickets",
+    de: "Touren & Tickets",
+    fr: "Activités & billets",
+    es: "Tours y entradas",
+    it: "Tour e biglietti",
+  } satisfies L,
+  pillHotel: {
+    tr: "Oteller",
+    en: "Hotels",
+    nl: "Hotels",
+    de: "Hotels",
+    fr: "Hôtels",
+    es: "Hoteles",
+    it: "Hotel",
   } satisfies L,
   carTitle: {
     tr: "{city} havalimanında araç kirala",
@@ -184,6 +213,149 @@ const COPY = {
   } satisfies L,
 };
 
+function resolveExtras(props: { city: string; iata: string; locale: string; checkin?: string; checkout?: string }) {
+  if (!isAffiliate()) return null;
+  const rawCarUrl = carPartnerUrl(props);
+  const carUrl = isCarPartnerSupported(rawCarUrl, props.iata) ? rawCarUrl : null;
+  const hotelUrl = hotelPartnerUrl(props);
+  const rawEsimUrl = esimPartnerUrl(props);
+  const esimUrl = rawEsimUrl && isNonEuDestination(props.iata) ? rawEsimUrl : null;
+  const activitiesUrl = activitiesPartnerUrl(props);
+  if (!carUrl && !hotelUrl && !esimUrl && !activitiesUrl) return null;
+  return { carUrl, hotelUrl, esimUrl, activitiesUrl };
+}
+
+function CarIcon() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+      <circle cx="7" cy="17" r="2" />
+      <path d="M9 17h6" />
+      <circle cx="17" cy="17" r="2" />
+    </svg>
+  );
+}
+
+function EsimIcon() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+      <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+      <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+      <line x1="12" y1="20" x2="12.01" y2="20" />
+    </svg>
+  );
+}
+
+function TicketIcon() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+      <path d="M13 5v2" />
+      <path d="M13 17v2" />
+      <path d="M13 11v2" />
+    </svg>
+  );
+}
+
+function HotelIcon() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 4v16" />
+      <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+      <path d="M2 17h20" />
+      <path d="M6 8v9" />
+    </svg>
+  );
+}
+
+/** Arama sonuçları sayfasının EN ÜSTÜNDE (uçuş listesinin hemen üstünde) görünen tek satırlık hızlı hizmet şeridi. */
+export function TripExtrasBar({
+  city,
+  iata,
+  locale,
+  checkin,
+  checkout,
+}: {
+  city: string;
+  iata: string;
+  locale: string;
+  checkin?: string;
+  checkout?: string;
+}) {
+  const extras = resolveExtras({ city, iata, locale, checkin, checkout });
+  if (!extras) return null;
+  const { carUrl, hotelUrl, esimUrl, activitiesUrl } = extras;
+  const prefix = pick(COPY.barPrefix, locale).replaceAll("{city}", city);
+  const pillCls =
+    "inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border-2 border-solid border-line bg-white px-3.5 py-1.5 text-[13px] font-extrabold text-ink no-underline transition-colors hover:border-primary hover:text-primary whitespace-nowrap";
+
+  return (
+    <div
+      data-testid="trip-extras-bar"
+      className="flex flex-wrap items-center gap-2 rounded-[20px] border border-solid border-line bg-field px-4 py-2.5"
+    >
+      <span className="mr-1 text-[13px] font-extrabold text-muted">{prefix}</span>
+      {carUrl && (
+        <TrackedExternalLink
+          href={carUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          eventName="car_rental_click"
+          eventParams={{ destination: iata, city, placement: "search_top_bar", partner: /localrent/i.test(carUrl) ? "localrent" : "partner", locale }}
+          className={pillCls}
+        >
+          <span className="text-primary"><CarIcon /></span>
+          <span>{pick(COPY.pillCar, locale)}</span>
+          <span aria-hidden className="text-primary">→</span>
+        </TrackedExternalLink>
+      )}
+      {esimUrl && (
+        <TrackedExternalLink
+          href={esimUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          eventName="esim_click"
+          eventParams={{ destination: iata, city, placement: "search_top_bar", locale }}
+          className={pillCls}
+        >
+          <span className="text-emerald-600"><EsimIcon /></span>
+          <span>{pick(COPY.pillEsim, locale)}</span>
+          <span aria-hidden className="text-primary">→</span>
+        </TrackedExternalLink>
+      )}
+      {activitiesUrl && (
+        <TrackedExternalLink
+          href={activitiesUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          eventName="activities_click"
+          eventParams={{ destination: iata, city, placement: "search_top_bar", locale }}
+          className={pillCls}
+        >
+          <span className="text-amber-600"><TicketIcon /></span>
+          <span>{pick(COPY.pillActivities, locale)}</span>
+          <span aria-hidden className="text-primary">→</span>
+        </TrackedExternalLink>
+      )}
+      {hotelUrl && (
+        <TrackedExternalLink
+          href={hotelUrl}
+          target="_blank"
+          rel="sponsored noopener noreferrer"
+          eventName="hotel_click"
+          eventParams={{ destination: iata, city, placement: "search_top_bar", locale }}
+          className={pillCls}
+        >
+          <span className="text-primary"><HotelIcon /></span>
+          <span>{pick(COPY.pillHotel, locale)}</span>
+          <span aria-hidden className="text-primary">→</span>
+        </TrackedExternalLink>
+      )}
+    </div>
+  );
+}
+
 export function TripExtras({
   city,
   iata,
@@ -199,16 +371,12 @@ export function TripExtras({
   checkout?: string;
   compact?: boolean;
 }) {
-  if (!isAffiliate()) return null;
-  const rawCarUrl = carPartnerUrl({ city, iata, checkin, checkout, locale });
-  const carUrl = isCarPartnerSupported(rawCarUrl, iata) ? rawCarUrl : null;
-  const hotelUrl = hotelPartnerUrl({ city, iata, checkin, checkout, locale });
-  const rawEsimUrl = esimPartnerUrl({ city, iata, checkin, checkout, locale });
-  const esimUrl = rawEsimUrl && isNonEuDestination(iata) ? rawEsimUrl : null;
-  const activitiesUrl = activitiesPartnerUrl({ city, iata, checkin, checkout, locale });
-  if (!carUrl && !hotelUrl && !esimUrl && !activitiesUrl) return null;
-
+  const extras = resolveExtras({ city, iata, locale, checkin, checkout });
+  if (!extras) return null;
+  const { carUrl, hotelUrl, esimUrl, activitiesUrl } = extras;
   const fill = (l: L) => pick(l, locale).replaceAll("{city}", city);
+  const count = [hotelUrl, carUrl, esimUrl, activitiesUrl].filter(Boolean).length;
+  const gridCols = count >= 3 ? "md:grid-cols-3" : "md:grid-cols-2";
 
   return (
     <section
@@ -219,7 +387,7 @@ export function TripExtras({
         <h2 className={`m-0 font-display font-bold text-ink ${compact ? "text-[22px]" : "text-[26px]"}`}>{pick(COPY.title, locale)}</h2>
         <p className="m-0 text-xs font-semibold text-muted">{pick(COPY.note, locale)}</p>
       </div>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={`grid gap-4 ${gridCols}`}>
         {hotelUrl && (
           <TrackedExternalLink
             href={hotelUrl}
@@ -229,8 +397,11 @@ export function TripExtras({
             eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
             className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
           >
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.hotelTitle)}</span>
+            <div className="flex flex-col gap-2">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-sky text-primary">
+                <HotelIcon />
+              </span>
+              <span className="font-display text-[19px] font-bold text-ink">{fill(COPY.hotelTitle)}</span>
               <span className="text-sm font-semibold text-muted">{pick(COPY.hotelDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.hotelCta, locale)}</span>
@@ -251,8 +422,11 @@ export function TripExtras({
             }}
             className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
           >
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.carTitle)}</span>
+            <div className="flex flex-col gap-2">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-sky text-primary">
+                <CarIcon />
+              </span>
+              <span className="font-display text-[19px] font-bold text-ink">{fill(COPY.carTitle)}</span>
               <span className="text-sm font-semibold text-muted">{pick(COPY.carDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.carCta, locale)}</span>
@@ -267,8 +441,11 @@ export function TripExtras({
             eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
             className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
           >
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.esimTitle)}</span>
+            <div className="flex flex-col gap-2">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-green-soft text-green-text">
+                <EsimIcon />
+              </span>
+              <span className="font-display text-[19px] font-bold text-ink">{fill(COPY.esimTitle)}</span>
               <span className="text-sm font-semibold text-muted">{pick(COPY.esimDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.esimCta, locale)}</span>
@@ -283,8 +460,11 @@ export function TripExtras({
             eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
             className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
           >
-            <div className="flex flex-col gap-1">
-              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.activitiesTitle)}</span>
+            <div className="flex flex-col gap-2">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-sun-soft text-ink">
+                <TicketIcon />
+              </span>
+              <span className="font-display text-[19px] font-bold text-ink">{fill(COPY.activitiesTitle)}</span>
               <span className="text-sm font-semibold text-muted">{pick(COPY.activitiesDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.activitiesCta, locale)}</span>

@@ -235,12 +235,12 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
           minDate={addDays(todayIso(), 3)}
         />
         <CheapestDates route={route} />
+        <TripExtras city={n.to} iata={route.to.tpCode} locale={locale} />
         <Airports route={route} />
         {(toCountry === "TR" || toCountry === "MA" || ["ES", "PT", "GR", "IT", "GB", "FR", "AT", "CZ", "IE", "DE", "DK", "NO", "PL", "CH"].includes(toCountry ?? "")) && (
           <AirlineBaggageTable locale={locale} corridor={toCountry === "TR" ? "TR" : toCountry === "MA" ? "MA" : "EU"} />
         )}
         <RouteTips route={route} />
-        <TripExtras city={n.to} iata={route.to.tpCode} locale={locale} />
         <TelegramCta locale={locale} placement="route" compact />
         <OtherCities route={route} />
       </main>
