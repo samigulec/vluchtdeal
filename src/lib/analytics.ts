@@ -6,6 +6,9 @@ export type TrackEventName =
   | "deal_card_click"
   | "car_rental_click"
   | "hotel_click"
+  | "esim_click"
+  | "activities_click"
+  | "compensation_click"
   | "telegram_join_click"
   | "outbound_click";
 

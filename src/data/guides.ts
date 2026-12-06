@@ -2,7 +2,11 @@
 // Hem yüksek hacimli bilgi aramalarından organik trafik çeker hem de Booking.com / DiscoverCars partner onayını güçlendirir.
 import type { L } from "./mock/routes";
 
-export type GuideSlug = "handbagage-regels" | "luchthavens-vergelijken" | "goedkoop-vliegen-tips";
+export type GuideSlug =
+  | "handbagage-regels"
+  | "luchthavens-vergelijken"
+  | "goedkoop-vliegen-tips"
+  | "vlucht-vertraagd-vergoeding";
 
 export type GuideSection = {
   heading: L;
@@ -334,6 +338,119 @@ export const GUIDES: GuideSpec[] = [
           "Bij lijnvluchten (KLM, Transavia, Ryanair, Pegasus) worden de laatste stoelen meestal juist duurder. Alleen bij losse charterstoelen buiten de schoolvakanties komen soms last minute koopjes voorbij.",
           "Tarifeli uçuşlarda (KLM, Transavia, Ryanair, Pegasus) son kalan koltuklar genelde daha pahalı olur. Son dakika fırsatları yalnızca tatil dışı dönemlerde bazı charter seferlerde görülür.",
           "On scheduled airlines (KLM, Transavia, Ryanair, Pegasus), the final seats are usually the priciest. Genuine last-minute bargains mainly appear off-peak.",
+        ),
+      },
+    ],
+  },
+
+  {
+    slug: "vlucht-vertraagd-vergoeding",
+    badge: l("Vlucht vertraagd?", "Rötar Tazminatı", "Flight Delay Rights", "Flugverspätung"),
+    metaTitle: l(
+      "Vlucht vertraagd of geannuleerd? EU-vergoeding tot €600 (EG 261/2004)",
+      "Uçuş rötarı ve iptali tazminatı — AB 261/2004 kapsamında €600'ya kadar hakların",
+      "Flight delayed or cancelled? EU 261/2004 compensation up to €600",
+      "Flug verspätet oder annulliert? EU-Entschädigung bis 600 € (EG 261/2004)",
+    ),
+    metaDescription: l(
+      "Wanneer heb je recht op €250, €400 of €600 vergoeding bij een vertraagde of geannuleerde vlucht vanaf Nederland? Overzichtelijk uitgelegd volgens EU-verordening 261/2004.",
+      "Hollanda veya AB çıkışlı uçuşlarda 3+ saat rötar ya da iptalde €250, €400 veya €600 yasal tazminat haklarını (AB 261/2004) adım adım öğren.",
+      "Find out when you can claim €250, €400 or €600 statutory EU 261/2004 compensation for delayed or cancelled flights from the Netherlands.",
+      "Wann stehen dir 250 €, 400 € oder 600 € Entschädigung bei Flugverspätung oder Annullierung zu? Verständlich erklärt nach EG 261/2004.",
+    ),
+    h1: l(
+      "Vlucht vertraagd of geannuleerd? Jouw rechten op vergoeding tot €600",
+      "Uçuşun rötar mı yaptı veya iptal mi oldu? €600'ya kadar tazminat hakların",
+      "Flight delayed or cancelled? Your EU 261/2004 right to up to €600",
+      "Flug verspätet oder annulliert? Deine Rechte auf bis zu 600 €",
+    ),
+    lead: l(
+      "Vertrekt je vlucht vanaf een EU-luchthaven (zoals Schiphol, Eindhoven of Rotterdam) of vlieg je met een Europese maatschappij naar de EU? Bij 3 uur of meer aankomstvertraging of een last-minute annulering heb je volgens EU-verordening EG 261/2004 vaak recht op een vaste wettelijke vergoeding.",
+      "AB içi bir havalimanından (Schiphol, Eindhoven, Rotterdam vb.) kalkıyorsan veya AB havayoluyla dönüyorsan, varışta 3 saat ve üzeri rötar ya da son dakika iptalinde AB 261/2004 yönetmeliği gereği sabit yasal tazminat hakkın doğabilir.",
+      "Departing from an EU airport (such as Schiphol, Eindhoven or Rotterdam) or flying to the EU on an EU carrier? Under Regulation (EC) 261/2004, arrival delays of 3+ hours or short-notice cancellations often entitle you to fixed statutory compensation.",
+      "Bei Abflug in der EU oder Rückflug mit einer EU-Airline stehen dir laut Verordnung (EG) 261/2004 ab 3 Stunden Verspätung oft feste Ausgleichszahlungen zu.",
+    ),
+    updatedAt: "2026-12-06",
+    table: {
+      headers: [
+        l("Vluchtafstand", "Uçuş mesafesi", "Flight distance", "Flugdistanz"),
+        l("Wettelijke vergoeding (EG 261)", "Yasal tazminat (AB 261)", "Statutory compensation (EU 261)", "Gesetzliche Entschädigung"),
+        l("Voorbeeldroutes vanaf NL", "Hollanda'dan örnek rotalar", "Example routes from NL", "Beispielstrecken ab NL"),
+      ],
+      rows: [
+        [
+          l("Tot 1.500 km", "1.500 km'ye kadar", "Up to 1,500 km", "Bis 1.500 km"),
+          l("€250 per passagier", "Yolcu başı €250", "€250 per passenger", "250 € pro Passagier"),
+          l("Londen, Barcelona, Rome, Milaan, Praag", "Londra, Barselona, Roma, Milano, Prag", "London, Barcelona, Rome, Milan, Prague", "London, Barcelona, Rom, Mailand, Prag"),
+        ],
+        [
+          l("1.500 – 3.500 km (en binnen EU >1.500 km)", "1.500 – 3.500 km arası", "1,500 – 3,500 km (and intra-EU >1,500 km)", "1.500 – 3.500 km"),
+          l("€400 per passagier", "Yolcu başı €400", "€400 per passenger", "400 € pro Passagier"),
+          l("Istanbul, Antalya, Izmir, Kayseri, Faro, Lissabon, Athene, Marrakech", "İstanbul, Antalya, İzmir, Kayseri, Faro, Lizbon, Atina, Marakeş", "Istanbul, Antalya, Izmir, Kayseri, Faro, Lisbon, Athens, Marrakech", "Istanbul, Antalya, Izmir, Faro, Lissabon, Athen, Marrakesch"),
+        ],
+        [
+          l("Meer dan 3.500 km (buiten EU)", "3.500 km üzeri (AB dışı)", "Over 3,500 km (non-EU)", "Über 3.500 km (Nicht-EU)"),
+          l("€600 per passagier", "Yolcu başı €600", "€600 per passenger", "600 € pro Passagier"),
+          l("Curaçao, New York, Dubai", "Curaçao, New York, Dubai", "Curaçao, New York, Dubai", "Curaçao, New York, Dubai"),
+        ],
+      ],
+      footnote: l(
+        "Bedragen zijn wettelijk vastgesteld in EU-verordening (EG) nr. 261/2004. Bij buitengewone omstandigheden (zoals extreem weer of luchtverkeersleiding-stakingen) vervalt de financiële vergoeding, maar blijft de zorgplicht (eten, drinken, hotel) wel gelden.",
+        "Tutarlar AB (EG) 261/2004 Yönetmeliği ile yasal olarak sabittir. Olağanüstü hallerde (şiddetli fırtına, hava trafik grevi vb.) nakit tazminat doğmaz ancak yemek/konaklama bakım yükümlülüğü devam eder.",
+        "Amounts are fixed by EU Regulation (EC) No 261/2004. Extraordinary circumstances (severe weather, ATC strikes) exempt cash payouts, though care rights (meals, hotel) still apply.",
+        "Beträge gemäß Verordnung (EG) Nr. 261/2004. Bei außergewöhnlichen Umständen entfällt die Geldentschädigung, Betreuungsleistungen gelten jedoch weiterhin.",
+      ),
+    },
+    sections: [
+      {
+        heading: l("1. Wanneer heb je wel en geen recht op vergoeding?", "1. Ne zaman hak kazanırsın, ne zaman kazanmazsın?", "1. When are you eligible — and when not?"),
+        body: l(
+          "De oorzaak van de vertraging of annulering moet binnen de verantwoordelijkheid van de luchtvaartmaatschappij liggen (bijvoorbeeld een technisch defect, personeelstekort of eigen staking).",
+          "Rötar veya iptalin sebebi havayolunun kendi sorumluluk alanında olmalıdır (örneğin teknik arıza, ekip eksikliği veya kendi personel grevi).",
+          "The disruption must fall within the airline's responsibility (such as technical faults, crew shortages or airline staff strikes).",
+        ),
+        bullets: [
+          l("Wel recht: 3+ uur later geland op eindbestemming, geannuleerd minder dan 14 dagen voor vertrek, of instapweigering door overboeking.", "Hak var: varışta 3+ saat gecikme, uçuşa 14 günden az kala iptal veya fazla bilet satışı (overbooking).", "Eligible: 3+ hour arrival delay, cancellation <14 days before departure, or denied boarding due to overbooking."),
+          l("Geen vergoeding (wel zorgplicht): noodweer, politieke onrust, veiligheidsrisico's of een staking van de luchtverkeersleiding.", "Nakit tazminat yok (bakım hakkı var): ağır hava koşulları, güvenlik riski veya hava trafik kontrol grevi.", "Exempt (care rights still apply): extreme weather, security risks or air traffic control strikes."),
+        ],
+      },
+      {
+        heading: l("2. Bewaar deze 3 bewijzen direct op het vliegveld", "2. Havalimanında bu 3 belgeyi mutlaka sakla", "2. Save these 3 pieces of evidence at the airport"),
+        body: l(
+          "Of je de claim zelf rechtstreeks bij de maatschappij indient of via een gespecialiseerde claimservice werkt, met compleet bewijs gaat de afhandeling veel sneller.",
+          "Başvurunu ister doğrudan havayoluna ister bir tazminat hizmetine yap; belgelerin tam olursa süreç çok daha hızlı sonuçlanır.",
+          "Whether you claim directly with the airline or use a specialist claim partner, solid evidence speeds up approval.",
+        ),
+        bullets: [
+          l("Boardingpass en boekingsbevestiging (PDF of screenshot).", "Biniş kartı ve rezervasyon onayı (PDF veya ekran görüntüsü).", "Boarding pass and booking confirmation (PDF or screenshot)."),
+          l("Foto van het vertrek-/aankomstbord met de vertraagde tijd of e-mail/sms van de airline.", "Rötarı gösteren ekran fotoğrafı veya havayolunun gönderdiği e-posta/SMS.", "Photo of the departure/arrival board or the airline's delay email/SMS."),
+          l("Bonnetjes van redelijke kosten voor eten, drinken en eventueel extra hotel of taxi.", "Makul yemek, içecek ve gerekirse ekstra otel/taksi fişleri.", "Receipts for reasonable meals, refreshments and any extra hotel or taxi."),
+        ],
+      },
+      {
+        heading: l("3. Zelf claimen of uitbesteden?", "3. Kendin mi başvurmalı yoksa uzman servise mi?", "3. Claim directly or use a claim service?"),
+        body: l(
+          "Je kunt altijd eerst gratis rechtstreeks via het klachtenformulier van de luchtvaartmaatschappij claimen — dan houd je 100% van het bedrag. Wijst de airline onterecht af of reageert ze niet, dan kun je een no-cure-no-pay claimservice inschakelen (die meestal een percentage inhoudt bij succes).",
+          "Önce havayolunun kendi formundan ücretsiz başvurabilirsin; onaylanırsa tutarın %100'ü sende kalır. Havayolu haksız yere reddeder veya yanıt vermezse başarıya bağlı komisyonla çalışan (no-cure-no-pay) bir uzman servise devredebilirsin.",
+          "You can always submit a free claim directly via the airline's website first to keep 100%. If the airline rejects or ignores a valid claim, a no-win-no-fee claim service can pursue it on your behalf.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l("Geldt EU-vergoeding ook voor vluchten naar Turkije (zoals Istanbul of Antalya)?", "AB tazminatı Türkiye uçuşlarında (İstanbul, Antalya) da geçerli mi?", "Does EU 261 apply to flights to Turkey (Istanbul, Antalya)?"),
+        a: l(
+          "Ja, voor elke vlucht die vertrekt vanaf een EU-luchthaven (zoals Amsterdam, Eindhoven, Rotterdam, Düsseldorf of Brussel) geldt EG 261/2004 — ongeacht of je met KLM, Transavia, Corendon, Turkish Airlines, Pegasus of SunExpress vliegt. Voor de terugvlucht vanuit Turkije geldt EG 261 alleen bij een EU-luchtvaartmaatschappij (zoals KLM, Transavia of Corendon Dutch Airlines).",
+          "Evet; Amsterdam, Eindhoven, Rotterdam, Düsseldorf veya Brüksel gibi bir AB havalimanından kalkan tüm uçuşlarda havayolundan bağımsız olarak AB 261/2004 geçerlidir. Türkiye'den dönüşte ise yalnızca AB tescilli havayollarında (KLM, Transavia, Corendon Dutch Airlines vb.) AB 261 geçerlidir.",
+          "Yes — any flight departing an EU airport (Amsterdam, Eindhoven, Rotterdam, Düsseldorf, Brussels) is covered regardless of airline. On the return from Turkey, EU 261 applies if operated by an EU-licensed carrier.",
+        ),
+      },
+      {
+        q: l("Hoe lang na mijn vlucht kan ik nog een claim indienen?", "Uçuştan ne kadar süre sonra tazminat başvurusu yapabilirim?", "How long after a flight can I still submit a claim?"),
+        a: l(
+          "In Nederland geldt voor vluchtclaims doorgaans een verjaringstermijn van 2 jaar na de vluchtdatum (in Duitsland 3 jaar en in België 1 jaar).",
+          "Hollanda'da uçuş tazminatı taleplerinde zaman aşımı genellikle uçuş tarihinden itibaren 2 yıldır (Almanya'da 3 yıl, Belçika'da 1 yıl).",
+          "In the Netherlands, the limitation period for flight compensation claims is generally 2 years from the flight date (3 years in Germany, 1 year in Belgium).",
         ),
       },
     ],

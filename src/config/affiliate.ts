@@ -91,7 +91,10 @@ function resolvePartnerTemplate(raw: string | undefined, vars: PartnerTemplateVa
     .replaceAll("{locale}", encodeURIComponent(vars.locale ?? "nl"));
 }
 
-function readPartnerEnv(runtimeKey: "TP_CAR_URL" | "TP_HOTEL_URL", publicValue: string | undefined): string | undefined {
+function readPartnerEnv(
+  runtimeKey: "TP_CAR_URL" | "TP_HOTEL_URL" | "TP_ESIM_URL" | "TP_ACTIVITIES_URL" | "TP_COMPENSATION_URL",
+  publicValue: string | undefined,
+): string | undefined {
   if (typeof window === "undefined") {
     const runtime = process.env[runtimeKey]?.trim();
     if (runtime) return runtime;
@@ -99,13 +102,25 @@ function readPartnerEnv(runtimeKey: "TP_CAR_URL" | "TP_HOTEL_URL", publicValue: 
   return publicValue;
 }
 
-/** İsteğe bağlı araç kiralama ortaklık bağlantısı (DiscoverCars / Travelpayouts). Boşsa kart gizlenir. */
+/** İsteğe bağlı araç kiralama ortaklık bağlantısı (Localrent / DiscoverCars / Travelpayouts). Boşsa kart gizlenir. */
 export const carPartnerUrl = (vars: PartnerTemplateVars) =>
   resolvePartnerTemplate(readPartnerEnv("TP_CAR_URL", process.env.NEXT_PUBLIC_TP_CAR_URL), vars);
 
-/** İsteğe bağlı otel ortaklık bağlantısı (Booking / Agoda / Hotellook / Travelpayouts). Boşsa kart gizlenir. */
+/** İsteğe bağlı otel ortaklık bağlantısı (Booking / Agoda / Travelpayouts). Boşsa kart gizlenir. */
 export const hotelPartnerUrl = (vars: PartnerTemplateVars) =>
   resolvePartnerTemplate(readPartnerEnv("TP_HOTEL_URL", process.env.NEXT_PUBLIC_TP_HOTEL_URL), vars);
+
+/** İsteğe bağlı eSIM ortaklık bağlantısı (Airalo / Saily / Yesim — yalnızca AB dışı rotalarda görünür). */
+export const esimPartnerUrl = (vars: PartnerTemplateVars) =>
+  resolvePartnerTemplate(readPartnerEnv("TP_ESIM_URL", process.env.NEXT_PUBLIC_TP_ESIM_URL), vars);
+
+/** İsteğe bağlı şehir turları / aktiviteler ortaklık bağlantısı (GetYourGuide / Tiqets). */
+export const activitiesPartnerUrl = (vars: PartnerTemplateVars) =>
+  resolvePartnerTemplate(readPartnerEnv("TP_ACTIVITIES_URL", process.env.NEXT_PUBLIC_TP_ACTIVITIES_URL), vars);
+
+/** İsteğe bağlı uçuş rötar/iptal tazminatı ortaklık bağlantısı (AirHelp / Compensair). */
+export const compensationPartnerUrl = (vars: PartnerTemplateVars) =>
+  resolvePartnerTemplate(readPartnerEnv("TP_COMPENSATION_URL", process.env.NEXT_PUBLIC_TP_COMPENSATION_URL), vars);
 
 /** İsteğe bağlı canlı araç kiralama arama widget betiği (Travelpayouts Localrent / DiscoverCars embed src). */
 export function carWidgetSrc(): string | null {

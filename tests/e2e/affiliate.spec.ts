@@ -528,6 +528,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       ["handbagage-regels", /Handbagage regels/i],
       ["luchthavens-vergelijken", /Schiphol, Eindhoven, Rotterdam/i],
       ["goedkoop-vliegen-tips", /Goedkope vliegtickets vinden/i],
+      ["vlucht-vertraagd-vergoeding", /Vlucht vertraagd of geannuleerd/i],
     ] as const) {
       await page.goto(`/gids/${slug}`, { waitUntil: "networkidle" });
       await expect(page.locator("html")).toHaveAttribute("lang", "nl");
@@ -548,6 +549,12 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(sm).toContain("/gids/handbagage-regels");
     expect(sm).toContain("/gids/luchthavens-vergelijken");
     expect(sm).toContain("/gids/goedkoop-vliegen-tips");
+    expect(sm).toContain("/gids/vlucht-vertraagd-vergoeding");
+
+    // IndexNow doğrulama dosyası 200 döner
+    const inRes = await request.get("/vluchtdeal-indexnow-key-2026.txt");
+    expect(inRes.status()).toBe(200);
+    expect((await inRes.text()).trim()).toBe("vluchtdeal-indexnow-key-2026");
 
     // Telegram Spotlight OG kartı imzasız / hatalı imzalı istekleri reddeder
     const ogMissing = await request.get("/api/og/telegram-deal");

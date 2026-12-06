@@ -4,6 +4,8 @@ import { setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { TelegramCta } from "@/components/TelegramCta";
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
+import { compensationPartnerUrl, isAffiliate } from "@/config/affiliate";
 import { BRAND_SAME_AS, brand } from "@/config/brand";
 import { AIRLINE_HUBS } from "@/data/airline-hubs";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
@@ -90,6 +92,11 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
     })),
   };
 
+  const compensationUrl =
+    spec.slug === "vlucht-vertraagd-vergoeding" && isAffiliate()
+      ? compensationPartnerUrl({ city: "Nederland", iata: "AMS", locale })
+      : null;
+
   return (
     <div className="min-h-screen w-full bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }} />
@@ -170,6 +177,37 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
             </article>
           ))}
         </section>
+
+        {compensationUrl && (
+          <section className="flex flex-col justify-between gap-4 rounded-[30px] border-2 border-solid border-primary/25 bg-sky p-6 md:flex-row md:items-center md:p-8">
+            <div className="flex flex-col gap-1">
+              <h2 className="m-0 font-display text-[24px] font-bold text-ink">
+                {locale === "tr"
+                  ? "Rötarlı veya iptal edilen uçuşunu ücretsiz kontrol et"
+                  : locale === "en"
+                    ? "Check your delayed or cancelled flight for free"
+                    : "Check gratis of je recht hebt op vluchtvergoeding"}
+              </h2>
+              <p className="m-0 text-sm font-semibold text-muted">
+                {locale === "tr"
+                  ? "Ortaklık bağlantısı: yalnızca başarılı tazminatta komisyon kesilir."
+                  : locale === "en"
+                    ? "Partner link: free eligibility check, no-win-no-fee."
+                    : "Partnerlink: gratis check op basis van no cure, no pay."}
+              </p>
+            </div>
+            <TrackedExternalLink
+              href={compensationUrl}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              eventName="compensation_click"
+              eventParams={{ placement: "guide_eu261", locale }}
+              className="inline-flex min-h-[48px] flex-none items-center justify-center rounded-pill bg-primary px-6 font-display text-[16px] font-semibold text-white no-underline hover:bg-primary-dark"
+            >
+              {locale === "tr" ? "Tazminat kontrolü →" : locale === "en" ? "Check eligibility →" : "Gratis vergoeding checken →"}
+            </TrackedExternalLink>
+          </section>
+        )}
 
         <TelegramCta locale={locale} placement="route" compact />
 

@@ -34,11 +34,14 @@ import { AirlineBaggageTable } from "@/components/route/AirlineBaggageTable";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
 import { TripExtras } from "@/components/route/TripExtras";
 import { TelegramCta } from "@/components/TelegramCta";
+import { marketById, resolveMarket } from "@/config/markets";
 import { cityByCode, countryName, findAirport } from "@/data/airports";
 import type { HeroArtKey } from "@/data/route-guides";
 import { Link } from "@/i18n/navigation";
+import { formatPrice } from "@/lib/currency";
+import { getRates } from "@/lib/currency-server";
 import { formatDayShort } from "@/lib/dates";
-import { intlLocale } from "@/lib/intl";
+import { asLocale, intlLocale } from "@/lib/intl";
 import { getRoutePageData, getStaticRouteSlugs, resolveRoute } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
 import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
@@ -66,15 +69,39 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { locale, nereden, nereye } = await params;
   const entry = resolveRoute(nereden, nereye);
   if (!entry) return {};
-  const t = await getTranslations({ locale, namespace: "route" });
+  const [t, route, rates] = await Promise.all([
+    getTranslations({ locale, namespace: "route" }),
+    getRoutePageData(nereden, nereye).catch(() => null),
+    getRates(),
+  ]);
   const n = names(entry.from.searchCode, entry.to.searchCode, locale);
   const isDalamanNl = locale === "nl" && entry.to.tpCode === "DLM";
-  const title = isDalamanNl
-    ? `Vliegtickets ${n.from} – Dalaman Turkije | Goedkoop vliegen`
-    : t("metaTitle", n);
-  const description = isDalamanNl
-    ? `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz). Vergelijk goedkoopste maanden en actuele ticketprijzen.`
-    : t("metaDescription", n);
+  const cur = marketById(resolveMarket(null, null, asLocale(locale))).currency;
+  const minPriceStr = route?.minPrice ? formatPrice(route.minPrice, cur, intlLocale(locale), rates) : null;
+
+  let title: string;
+  let description: string;
+  if (isDalamanNl) {
+    title = minPriceStr
+      ? `Vliegtickets ${n.from} – Dalaman Turkije vanaf ${minPriceStr} retour`
+      : `Vliegtickets ${n.from} – Dalaman Turkije | Goedkoop vliegen`;
+    description = minPriceStr
+      ? `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz) al vanaf ${minPriceStr} retour. Vergelijk directe vluchten en live prijzen zonder extra kosten.`
+      : `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz). Vergelijk goedkoopste maanden en actuele ticketprijzen.`;
+  } else if (minPriceStr && locale === "nl") {
+    title = `Vliegtickets ${n.from} – ${n.to} vanaf ${minPriceStr} retour | Vergelijk live`;
+    description = `Goedkope vliegtickets van ${n.from} naar ${n.to} al vanaf ${minPriceStr} retour. Vergelijk goedkoopste maanden, directe vluchten en live prijzen zonder extra kosten.`;
+  } else if (minPriceStr && locale === "tr") {
+    title = `${n.from} – ${n.to} Uçak Bileti ${minPriceStr} başlangıçla`;
+    description = `${n.from} – ${n.to} gidiş-dönüş uçak biletleri ${minPriceStr} başlangıç fiyatlarıyla. En ucuz ayları, direkt uçuşları ve canlı fiyatları ek ücret olmadan karşılaştır.`;
+  } else if (minPriceStr && locale === "en") {
+    title = `Flights ${n.from} – ${n.to} from ${minPriceStr} return | Compare live`;
+    description = `Compare cheap return flights from ${n.from} to ${n.to} starting from ${minPriceStr}. See cheapest months, direct flights and live prices with no extra fees.`;
+  } else {
+    title = t("metaTitle", n);
+    description = t("metaDescription", n);
+  }
+
   const href = { pathname: "/ucuslar/[nereden]/[nereye]" as const, params: { nereden, nereye } };
   return {
     title,

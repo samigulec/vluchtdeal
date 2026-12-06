@@ -1,9 +1,16 @@
-// Rota, ülke, havayolu ve arama sonuç sayfalarında isteğe bağlı ortaklık ek hizmet kartları (araç kiralama & otel).
-// Yalnızca TP_CAR_URL / NEXT_PUBLIC_TP_CAR_URL veya TP_HOTEL_URL / NEXT_PUBLIC_TP_HOTEL_URL tanımlıysa görünür.
+// Rota, ülke, havayolu ve arama sonuç sayfalarında isteğe bağlı ortaklık ek hizmet kartları (araç kiralama, otel, AB dışı eSIM, turlar).
+// Yalnızca ilgili TP_*_URL ortam değişkeni tanımlıysa görünür; tanımsızken ölü link çizilmez.
 import { TrackedExternalLink } from "@/components/TrackedExternalLink";
-import { carPartnerUrl, hotelPartnerUrl, isAffiliate } from "@/config/affiliate";
+import { activitiesPartnerUrl, carPartnerUrl, esimPartnerUrl, hotelPartnerUrl, isAffiliate } from "@/config/affiliate";
 import { expandCode, findAirport } from "@/data/airports";
 import { pick, type L } from "@/data/mock/routes";
+
+/** AB/AEA ücretsiz roaming kapsamındaki ülkeler — bu ülkelerde Hollandalı yolcuya eSIM kartı gösterilmez. */
+const EU_ROAMING_COUNTRIES = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR",
+  "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "NL", "NO", "PL",
+  "PT", "RO", "SK", "SI", "ES", "SE",
+]);
 
 /** Localrent'in gerçek araç ağı bulunan ülkeler (New York, Londra, Paris, Curaçao gibi kapsama dışı yerlerde kart gizlenir). */
 const LOCALRENT_COUNTRIES = new Set([
@@ -25,17 +32,27 @@ const LOCALRENT_COUNTRIES = new Set([
   "TH", // Tayland
 ]);
 
-function isCarPartnerSupported(carUrl: string | null, iata: string): boolean {
-  if (!carUrl) return false;
-  // Global sağlayıcılar (ör. DiscoverCars) tüm şehirlerde görünür; Localrent yalnızca desteklediği ülkelerde.
-  if (!/localrent/i.test(carUrl)) return true;
+function resolveCountry(iata: string): string | null {
   const code = iata.replace(/^city:/i, "").trim().toUpperCase();
   const candidates = [...new Set([code, ...expandCode(iata, 1), ...expandCode(`city:${code}`, 1)])];
   for (const c of candidates) {
     const ap = findAirport(c);
-    if (ap?.country) return LOCALRENT_COUNTRIES.has(ap.country.toUpperCase());
+    if (ap?.country) return ap.country.toUpperCase();
   }
-  return false;
+  return null;
+}
+
+function isCarPartnerSupported(carUrl: string | null, iata: string): boolean {
+  if (!carUrl) return false;
+  // Global sağlayıcılar (ör. DiscoverCars) tüm şehirlerde görünür; Localrent yalnızca desteklediği ülkelerde.
+  if (!/localrent/i.test(carUrl)) return true;
+  const country = resolveCountry(iata);
+  return country ? LOCALRENT_COUNTRIES.has(country) : false;
+}
+
+function isNonEuDestination(iata: string): boolean {
+  const country = resolveCountry(iata);
+  return Boolean(country && !EU_ROAMING_COUNTRIES.has(country));
 }
 
 const COPY = {
@@ -102,6 +119,60 @@ const COPY = {
     es: "Ver hoteles →",
     it: "Vedi hotel →",
   } satisfies L,
+  esimTitle: {
+    tr: "{city} için eSIM internet",
+    en: "Travel eSIM for {city}",
+    nl: "Geen EU-roaming? eSIM voor {city}",
+    de: "Reise-eSIM für {city}",
+    fr: "eSIM mobile pour {city}",
+    es: "eSIM de viaje para {city}",
+    it: "eSIM dati per {city}",
+  } satisfies L,
+  esimDesc: {
+    tr: "Yüksek roaming ücreti olmadan indiğinde anında internete bağlan.",
+    en: "Avoid high roaming fees outside the EU and get online on arrival.",
+    nl: "Voorkom hoge roamingkosten buiten de EU en ga direct online na landing.",
+    de: "Hohe Roamingkosten außerhalb der EU vermeiden — sofort nach Landung online.",
+    fr: "Évite les frais d'itinérance hors UE et connecte-toi dès l'atterrissage.",
+    es: "Evita el roaming caro fuera de la UE y conéctate al aterrizar.",
+    it: "Evita il roaming caro fuori dall'UE e connettiti appena atterri.",
+  } satisfies L,
+  esimCta: {
+    tr: "eSIM paketlerine bak →",
+    en: "View eSIM plans →",
+    nl: "Bekijk eSIM-bundels →",
+    de: "eSIM-Tarife ansehen →",
+    fr: "Voir les forfaits eSIM →",
+    es: "Ver planes eSIM →",
+    it: "Vedi piani eSIM →",
+  } satisfies L,
+  activitiesTitle: {
+    tr: "{city} turları ve biletler",
+    en: "Tours & tickets in {city}",
+    nl: "Excursies & tickets in {city}",
+    de: "Touren & Tickets in {city}",
+    fr: "Activités & billets à {city}",
+    es: "Tours y entradas en {city}",
+    it: "Tour e biglietti a {city}",
+  } satisfies L,
+  activitiesDesc: {
+    tr: "Müze, transfer ve popüler aktiviteleri sıra beklemeden önceden ayırt.",
+    en: "Book top attractions, skip-the-line tickets and day trips ahead.",
+    nl: "Boek populaire bezienswaardigheden, transfers en dagtrips vooraf zonder wachtrij.",
+    de: "Beliebte Sehenswürdigkeiten, Transfers und Tagestouren vorab buchen.",
+    fr: "Réserve visites, transferts et billets coupe-file à l'avance.",
+    es: "Reserva atracciones, traslados y entradas sin colas con antelación.",
+    it: "Prenota attrazioni, transfer e biglietti salta-fila in anticipo.",
+  } satisfies L,
+  activitiesCta: {
+    tr: "Aktiviteleri gör →",
+    en: "Explore activities →",
+    nl: "Bekijk activiteiten →",
+    de: "Aktivitäten entdecken →",
+    fr: "Découvrir les activités →",
+    es: "Ver actividades →",
+    it: "Scopri le attività →",
+  } satisfies L,
   note: {
     tr: "Ortaklık bağlantısı: rezervasyonlar ilgili iş ortağı sitesinde tamamlanır, ödediğin fiyat değişmez.",
     en: "Partner link: bookings are completed on the partner site at no extra cost to you.",
@@ -132,7 +203,10 @@ export function TripExtras({
   const rawCarUrl = carPartnerUrl({ city, iata, checkin, checkout, locale });
   const carUrl = isCarPartnerSupported(rawCarUrl, iata) ? rawCarUrl : null;
   const hotelUrl = hotelPartnerUrl({ city, iata, checkin, checkout, locale });
-  if (!carUrl && !hotelUrl) return null;
+  const rawEsimUrl = esimPartnerUrl({ city, iata, checkin, checkout, locale });
+  const esimUrl = rawEsimUrl && isNonEuDestination(iata) ? rawEsimUrl : null;
+  const activitiesUrl = activitiesPartnerUrl({ city, iata, checkin, checkout, locale });
+  if (!carUrl && !hotelUrl && !esimUrl && !activitiesUrl) return null;
 
   const fill = (l: L) => pick(l, locale).replaceAll("{city}", city);
 
@@ -182,6 +256,38 @@ export function TripExtras({
               <span className="text-sm font-semibold text-muted">{pick(COPY.carDesc, locale)}</span>
             </div>
             <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.carCta, locale)}</span>
+          </TrackedExternalLink>
+        )}
+        {esimUrl && (
+          <TrackedExternalLink
+            href={esimUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            eventName="esim_click"
+            eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
+            className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
+          >
+            <div className="flex flex-col gap-1">
+              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.esimTitle)}</span>
+              <span className="text-sm font-semibold text-muted">{pick(COPY.esimDesc, locale)}</span>
+            </div>
+            <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.esimCta, locale)}</span>
+          </TrackedExternalLink>
+        )}
+        {activitiesUrl && (
+          <TrackedExternalLink
+            href={activitiesUrl}
+            target="_blank"
+            rel="sponsored noopener noreferrer"
+            eventName="activities_click"
+            eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
+            className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
+          >
+            <div className="flex flex-col gap-1">
+              <span className="font-display text-[20px] font-bold text-ink">{fill(COPY.activitiesTitle)}</span>
+              <span className="text-sm font-semibold text-muted">{pick(COPY.activitiesDesc, locale)}</span>
+            </div>
+            <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.activitiesCta, locale)}</span>
           </TrackedExternalLink>
         )}
       </div>

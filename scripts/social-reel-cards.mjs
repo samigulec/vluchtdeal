@@ -942,7 +942,19 @@ function buildCaptions(deals) {
     `#vliegtickets #${lead.destLabel.toLowerCase().replace(/[^a-z0-9]/g, "")} #goedkoopvliegen #vluchtdeal #stedentrip #reistips #nederland`,
   ].join("\n");
 
-  return { captionTop3, captionSpotlight };
+  const pinterestTop3 = [
+    `Pin Titel: 3 Goedkoopste Directe Vliegtickets vanaf Nederland (al vanaf €${lead.priceEur} retour!)`,
+    `Pin Link: ${BASE}/deals`,
+    `Pin Beschrijving: Goedkoop vliegen vanaf Eindhoven, Schiphol, Rotterdam of Düsseldorf? Bekijk deze 3 directe retourdeals: ${deals.map((d) => `${d.hubLabel}–${d.destLabel} €${d.priceEur}`).join(" · ")}. Gratis vergelijken zonder extra kosten op vluchtdeal.nl!`,
+  ].join("\n");
+
+  const pinterestSpotlight = [
+    `Pin Titel: Goedkope Vliegtickets ${lead.hubLabel} – ${lead.destLabel} vanaf €${lead.priceEur} retour`,
+    `Pin Link: ${lead.url}`,
+    `Pin Beschrijving: Directe retourvlucht ${lead.hubLabel} naar ${lead.destLabel} gespot vanaf €${lead.priceEur} (${fmtDateRangeNl(lead.date, lead.returnDate)}). Vergelijk live vliegticketprijzen gratis op vluchtdeal.nl.`,
+  ].join("\n");
+
+  return { captionTop3, captionSpotlight, pinterestTop3, pinterestSpotlight };
 }
 
 async function main() {
@@ -1017,14 +1029,20 @@ async function main() {
     const spotlightPath = path.join(OUT_DIR, "reel-spotlight-deal.png");
     await page.screenshot({ path: spotlightPath, type: "png" });
 
-    const { captionTop3, captionSpotlight } = buildCaptions(deals);
+    const { captionTop3, captionSpotlight, pinterestTop3, pinterestSpotlight } = buildCaptions(deals);
     const captionsFile = path.join(OUT_DIR, "captions.txt");
     const captionsContent = [
-      "=== 1) TOP 3 REEL (reel-top3-deals.png) ===",
+      "=== 1) TOP 3 REEL / TIKTOK (reel-top3-deals.png) ===",
       captionTop3,
       "",
-      "=== 2) SPOTLIGHT REEL (reel-spotlight-deal.png) ===",
+      "=== 2) SPOTLIGHT REEL / TIKTOK (reel-spotlight-deal.png) ===",
       captionSpotlight,
+      "",
+      "=== 3) PINTEREST PIN — TOP 3 (reel-top3-deals.png) ===",
+      pinterestTop3,
+      "",
+      "=== 4) PINTEREST PIN — SPOTLIGHT (reel-spotlight-deal.png) ===",
+      pinterestSpotlight,
       "",
     ].join("\n");
     fs.writeFileSync(captionsFile, captionsContent, "utf8");
