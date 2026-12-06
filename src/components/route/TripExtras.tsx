@@ -420,16 +420,26 @@ export function TripExtras({
               partner: /localrent/i.test(carUrl) ? "localrent" : "partner",
               locale,
             }}
-            className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
+            className="group flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-3.5 text-ink no-underline transition-colors hover:border-primary"
           >
-            <div className="flex flex-col gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-sky text-primary">
-                <CarIcon />
-              </span>
-              <span className="font-display text-[19px] font-bold text-ink">{fill(COPY.carTitle)}</span>
-              <span className="text-sm font-semibold text-muted">{pick(COPY.carDesc, locale)}</span>
+            <div className="flex flex-col gap-2.5">
+              <div className="overflow-hidden rounded-[16px]">
+                <img
+                  src="/images/visuals/car-rental.webp"
+                  alt=""
+                  width={720}
+                  height={405}
+                  loading="lazy"
+                  decoding="async"
+                  className={`block w-full bg-sky object-cover transition-transform duration-300 group-hover:scale-[1.02] ${compact ? "aspect-[16/9] max-h-[126px]" : "aspect-[16/9]"}`}
+                />
+              </div>
+              <div className="flex flex-col gap-1 px-1.5">
+                <span className="font-display text-[18px] font-bold text-ink">{fill(COPY.carTitle)}</span>
+                <span className="text-sm font-semibold text-muted">{pick(COPY.carDesc, locale)}</span>
+              </div>
             </div>
-            <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.carCta, locale)}</span>
+            <span className="px-1.5 pb-1 font-display text-[15px] font-semibold text-primary">{pick(COPY.carCta, locale)}</span>
           </TrackedExternalLink>
         )}
         {esimUrl && (
@@ -439,16 +449,26 @@ export function TripExtras({
             rel="sponsored noopener noreferrer"
             eventName="esim_click"
             eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
-            className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
+            className="group flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-3.5 text-ink no-underline transition-colors hover:border-primary"
           >
-            <div className="flex flex-col gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-green-soft text-green-text">
-                <EsimIcon />
-              </span>
-              <span className="font-display text-[19px] font-bold text-ink">{fill(COPY.esimTitle)}</span>
-              <span className="text-sm font-semibold text-muted">{pick(COPY.esimDesc, locale)}</span>
+            <div className="flex flex-col gap-2.5">
+              <div className="overflow-hidden rounded-[16px]">
+                <img
+                  src="/images/visuals/travel-esim.webp"
+                  alt=""
+                  width={720}
+                  height={405}
+                  loading="lazy"
+                  decoding="async"
+                  className={`block w-full bg-sky object-cover transition-transform duration-300 group-hover:scale-[1.02] ${compact ? "aspect-[16/9] max-h-[126px]" : "aspect-[16/9]"}`}
+                />
+              </div>
+              <div className="flex flex-col gap-1 px-1.5">
+                <span className="font-display text-[18px] font-bold text-ink">{fill(COPY.esimTitle)}</span>
+                <span className="text-sm font-semibold text-muted">{pick(COPY.esimDesc, locale)}</span>
+              </div>
             </div>
-            <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.esimCta, locale)}</span>
+            <span className="px-1.5 pb-1 font-display text-[15px] font-semibold text-primary">{pick(COPY.esimCta, locale)}</span>
           </TrackedExternalLink>
         )}
         {activitiesUrl && (
@@ -458,16 +478,26 @@ export function TripExtras({
             rel="sponsored noopener noreferrer"
             eventName="activities_click"
             eventParams={{ destination: iata, city, placement: compact ? "search_results" : "content_page", locale }}
-            className="flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-5 text-ink no-underline transition-colors hover:border-primary"
+            className="group flex flex-col justify-between gap-3 rounded-[24px] border-2 border-solid border-line bg-white p-3.5 text-ink no-underline transition-colors hover:border-primary"
           >
-            <div className="flex flex-col gap-2">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[14px] bg-sun-soft text-ink">
-                <TicketIcon />
-              </span>
-              <span className="font-display text-[19px] font-bold text-ink">{fill(COPY.activitiesTitle)}</span>
-              <span className="text-sm font-semibold text-muted">{pick(COPY.activitiesDesc, locale)}</span>
+            <div className="flex flex-col gap-2.5">
+              <div className="overflow-hidden rounded-[16px]">
+                <img
+                  src="/images/visuals/city-tours.webp"
+                  alt=""
+                  width={720}
+                  height={405}
+                  loading="lazy"
+                  decoding="async"
+                  className={`block w-full bg-sky object-cover transition-transform duration-300 group-hover:scale-[1.02] ${compact ? "aspect-[16/9] max-h-[126px]" : "aspect-[16/9]"}`}
+                />
+              </div>
+              <div className="flex flex-col gap-1 px-1.5">
+                <span className="font-display text-[18px] font-bold text-ink">{fill(COPY.activitiesTitle)}</span>
+                <span className="text-sm font-semibold text-muted">{pick(COPY.activitiesDesc, locale)}</span>
+              </div>
             </div>
-            <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.activitiesCta, locale)}</span>
+            <span className="px-1.5 pb-1 font-display text-[15px] font-semibold text-primary">{pick(COPY.activitiesCta, locale)}</span>
           </TrackedExternalLink>
         )}
       </div>

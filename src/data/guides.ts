@@ -882,6 +882,17 @@ export const GUIDES: GuideSpec[] = [
   },
 ];
 
+export const GUIDE_IMAGES: Record<GuideSlug, string> = {
+  "handbagage-regels": "/images/visuals/guide-baggage.webp",
+  "luchthavens-vergelijken": "/images/visuals/guide-airports.webp",
+  "goedkoop-vliegen-tips": "/images/visuals/guide-cheap-flights.webp",
+  "vlucht-vertraagd-vergoeding": "/images/visuals/flight-compensation.webp",
+  "esim-buiten-de-eu": "/images/visuals/travel-esim.webp",
+  "parkeren-luchthaven-nederland": "/images/visuals/guide-parking.webp",
+  "beste-reistijd-turkije-spanje-griekenland": "/images/visuals/guide-seasons.webp",
+  "vliegen-met-kinderen-tips": "/images/visuals/guide-kids.webp",
+};
+
 export function guideBySlug(slug: string): GuideSpec | null {
   const s = slug.trim().toLowerCase();
   return GUIDES.find((g) => g.slug === s) ?? null;

@@ -196,13 +196,11 @@ export function PopularFlights({
           const deal = deals[d.id];
           const fact = meta[d.id] ?? null;
           const routeSlug = routeLinks[d.id];
-          const href = deal?.dealId
-            ? ({ pathname: "/firsatlar/[id]" as const, params: { id: deal.dealId } })
-            : deal
-              ? searchHref({ from: fromCodes, to: d.searchCode, date: deal.date, returnDate: deal.returnDate })
-              : routeSlug
-                ? ({ pathname: "/ucuslar/[nereden]/[nereye]" as const, params: routeSlug })
-                : searchHref({ from: fromCodes, to: d.searchCode });
+          const href = deal
+            ? searchHref({ from: fromCodes, to: d.searchCode, date: deal.date, returnDate: deal.returnDate })
+            : routeSlug
+              ? ({ pathname: "/ucuslar/[nereden]/[nereye]" as const, params: routeSlug })
+              : searchHref({ from: fromCodes, to: d.searchCode });
           const badge = d.id === badges.cheapest ? t("badges.cheapest") : d.id === badges.fastest ? t("badges.fastest") : t(`cards.${d.id}.badge`);
 
           const stops = deal ? deal.stops : fact?.stops;
@@ -234,7 +232,7 @@ export function PopularFlights({
                   destination: d.code,
                   category: cat,
                 });
-                if (deal && !deal.dealId) {
+                if (deal) {
                   try {
                     window.sessionStorage.setItem(
                       "vd.initialSort",

@@ -6,7 +6,7 @@ import { SimpleFooter } from "@/components/SiteFooter";
 import { TelegramCta } from "@/components/TelegramCta";
 import { TravelServicesStrip } from "@/components/home/TravelServicesStrip";
 import { BRAND_SAME_AS, brand } from "@/config/brand";
-import { GUIDES } from "@/data/guides";
+import { GUIDE_IMAGES, GUIDES } from "@/data/guides";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
 import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
@@ -133,23 +133,36 @@ export default async function GuidesIndexPage({ params }: { params: Promise<{ lo
               key={g.slug}
               href={{ pathname: "/rehber/[konu]", params: { konu: g.slug } }}
               prefetch={false}
-              className="flex flex-col justify-between gap-4 rounded-[28px] border-2 border-solid border-line bg-white p-6 text-ink no-underline transition-colors hover:border-primary"
+              className="group flex flex-col justify-between gap-4 rounded-[28px] border-2 border-solid border-line bg-white p-3.5 text-ink no-underline transition-colors hover:border-primary"
             >
-              <div className="flex flex-col gap-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-pill bg-sky px-3 py-1 text-xs font-extrabold text-primary">
-                    {pick(g.badge, locale)}
-                  </span>
-                  <span className="text-xs font-semibold text-muted">
-                    {pick(COPY.updated, locale)} · {g.updatedAt}
-                  </span>
+              <div className="flex flex-col gap-3">
+                <div className="overflow-hidden rounded-[20px]">
+                  <img
+                    src={GUIDE_IMAGES[g.slug]}
+                    alt=""
+                    width={720}
+                    height={405}
+                    loading="lazy"
+                    decoding="async"
+                    className="block aspect-[16/9] w-full bg-sky object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
                 </div>
-                <h2 className="m-0 font-display text-[22px] font-bold leading-snug text-ink">
-                  {pick(g.h1, locale)}
-                </h2>
-                <p className="m-0 text-sm font-semibold leading-relaxed text-muted">{pick(g.lead, locale)}</p>
+                <div className="flex flex-col gap-2 px-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center rounded-pill bg-sky px-3 py-1 text-xs font-extrabold text-primary">
+                      {pick(g.badge, locale)}
+                    </span>
+                    <span className="text-xs font-semibold text-muted">
+                      {pick(COPY.updated, locale)} · {g.updatedAt}
+                    </span>
+                  </div>
+                  <h2 className="m-0 font-display text-[21px] font-bold leading-snug text-ink">
+                    {pick(g.h1, locale)}
+                  </h2>
+                  <p className="m-0 line-clamp-3 text-sm font-semibold leading-relaxed text-muted">{pick(g.lead, locale)}</p>
+                </div>
               </div>
-              <span className="font-display text-[15px] font-semibold text-primary">{pick(COPY.readMore, locale)}</span>
+              <span className="px-2 pb-1.5 font-display text-[15px] font-semibold text-primary">{pick(COPY.readMore, locale)}</span>
             </Link>
           ))}
         </section>

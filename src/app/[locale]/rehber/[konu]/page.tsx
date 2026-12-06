@@ -11,7 +11,7 @@ import { BRAND_SAME_AS, brand } from "@/config/brand";
 import { AIRLINE_HUBS } from "@/data/airline-hubs";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
 import { COUNTRY_HUBS } from "@/data/country-hubs";
-import { GUIDES, getAllGuideSlugs, guideBySlug } from "@/data/guides";
+import { GUIDE_IMAGES, GUIDES, getAllGuideSlugs, guideBySlug } from "@/data/guides";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
 import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
@@ -121,23 +121,35 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
           <span className="text-ink">{pick(spec.badge, locale)}</span>
         </nav>
 
-        <section className="flex flex-col gap-5 rounded-[36px] bg-sky px-6 py-8 md:px-10 md:py-10">
-          <span className="inline-flex w-fit items-center rounded-pill bg-white px-4 py-1.5 text-sm font-extrabold text-primary">
-            {pick(spec.badge, locale)}
-          </span>
-          <h1 className="m-0 font-display text-[32px] font-bold leading-[1.12] tracking-[-0.01em] text-ink md:text-[46px]">
-            {pick(spec.h1, locale)}
-          </h1>
-          <p className="m-0 max-w-[760px] text-base font-semibold leading-relaxed text-muted md:text-lg">
-            {pick(spec.lead, locale)}
-          </p>
-          <div className="pt-1">
-            <Link
-              href="/"
-              className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 font-display text-base font-semibold text-white no-underline hover:bg-primary-dark"
-            >
-              {pick(UI.searchFlights, locale)}
-            </Link>
+        <section className="grid grid-cols-1 items-center gap-6 rounded-[36px] bg-sky px-6 py-7 md:grid-cols-[1.25fr_0.95fr] md:gap-8 md:px-10 md:py-10">
+          <div className="flex flex-col gap-4">
+            <span className="inline-flex w-fit items-center rounded-pill bg-white px-4 py-1.5 text-sm font-extrabold text-primary">
+              {pick(spec.badge, locale)}
+            </span>
+            <h1 className="m-0 font-display text-[30px] font-bold leading-[1.12] tracking-[-0.01em] text-ink md:text-[42px]">
+              {pick(spec.h1, locale)}
+            </h1>
+            <p className="m-0 text-base font-semibold leading-relaxed text-muted md:text-lg">
+              {pick(spec.lead, locale)}
+            </p>
+            <div className="pt-1">
+              <Link
+                href="/"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 font-display text-base font-semibold text-white no-underline hover:bg-primary-dark"
+              >
+                {pick(UI.searchFlights, locale)}
+              </Link>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-[26px] bg-white p-2 shadow-search">
+            <img
+              src={GUIDE_IMAGES[spec.slug]}
+              alt={pick(spec.h1, locale)}
+              width={720}
+              height={405}
+              decoding="async"
+              className="block aspect-[16/9] w-full rounded-[20px] object-cover"
+            />
           </div>
         </section>
 

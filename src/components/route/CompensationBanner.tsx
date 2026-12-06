@@ -67,19 +67,30 @@ export function CompensationBanner({
   return (
     <section
       data-testid="compensation-banner"
-      className="flex flex-col justify-between gap-4 rounded-[30px] border-2 border-solid border-primary/20 bg-sky p-6 md:flex-row md:items-center md:p-7"
+      className="flex flex-col justify-between gap-5 rounded-[30px] border-2 border-solid border-primary/20 bg-sky p-5 md:flex-row md:items-center md:p-7"
     >
-      <div className="flex flex-col gap-1.5">
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-pill bg-white px-3 py-1 text-xs font-extrabold text-primary">
-          <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
-          {pick(COPY.eyebrow, locale)}
-        </span>
-        <h2 className="m-0 font-display text-[22px] font-bold leading-snug text-ink md:text-[25px]">{title}</h2>
-        <p className="m-0 max-w-[660px] text-sm font-semibold leading-relaxed text-muted">{pick(COPY.body, locale)}</p>
-        {compUrl && <p className="m-0 text-xs font-semibold text-muted">{pick(COPY.partnerNote, locale)}</p>}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <img
+          src="/images/visuals/flight-compensation.webp"
+          alt=""
+          width={720}
+          height={405}
+          loading="lazy"
+          decoding="async"
+          className="hidden aspect-[16/9] w-[164px] flex-none rounded-[18px] bg-white object-cover shadow-sm sm:block"
+        />
+        <div className="flex flex-col gap-1.5">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-pill bg-white px-3 py-1 text-xs font-extrabold text-primary">
+            <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            {pick(COPY.eyebrow, locale)}
+          </span>
+          <h2 className="m-0 font-display text-[22px] font-bold leading-snug text-ink md:text-[25px]">{title}</h2>
+          <p className="m-0 max-w-[600px] text-sm font-semibold leading-relaxed text-muted">{pick(COPY.body, locale)}</p>
+          {compUrl && <p className="m-0 text-xs font-semibold text-muted">{pick(COPY.partnerNote, locale)}</p>}
+        </div>
       </div>
 
       <div className="flex flex-none flex-wrap items-center gap-2.5">
