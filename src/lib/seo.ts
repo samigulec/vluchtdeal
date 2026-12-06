@@ -19,6 +19,7 @@ export type PublicHref =
   | "/"
   | "/firsatlar"
   | "/arac-kiralama"
+  | "/rehber"
   | "/gizlilik"
   | "/kosullar"
   | { pathname: "/firsatlar/[id]"; params: { id: string } }

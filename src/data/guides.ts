@@ -6,7 +6,11 @@ export type GuideSlug =
   | "handbagage-regels"
   | "luchthavens-vergelijken"
   | "goedkoop-vliegen-tips"
-  | "vlucht-vertraagd-vergoeding";
+  | "vlucht-vertraagd-vergoeding"
+  | "esim-buiten-de-eu"
+  | "parkeren-luchthaven-nederland"
+  | "beste-reistijd-turkije-spanje-griekenland"
+  | "vliegen-met-kinderen-tips";
 
 export type GuideSection = {
   heading: L;
@@ -451,6 +455,427 @@ export const GUIDES: GuideSpec[] = [
           "In Nederland geldt voor vluchtclaims doorgaans een verjaringstermijn van 2 jaar na de vluchtdatum (in Duitsland 3 jaar en in België 1 jaar).",
           "Hollanda'da uçuş tazminatı taleplerinde zaman aşımı genellikle uçuş tarihinden itibaren 2 yıldır (Almanya'da 3 yıl, Belçika'da 1 yıl).",
           "In the Netherlands, the limitation period for flight compensation claims is generally 2 years from the flight date (3 years in Germany, 1 year in Belgium).",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "esim-buiten-de-eu",
+    badge: l("eSIM buiten de EU", "Yurt Dışı eSIM Rehberi", "Travel eSIM Guide", "Reise-eSIM Ratgeber"),
+    metaTitle: l(
+      "eSIM buiten de EU: mobiel internet in Turkije, Marokko, Dubai & Curaçao",
+      "AB dışı eSIM rehberi: Türkiye, Fas, Dubai ve Curaçao'da internet",
+      "Travel eSIM outside the EU: mobile data in Turkey, Morocco, Dubai & Curaçao",
+      "Reise-eSIM außerhalb der EU: Internet in der Türkei, Marokko & Dubai",
+    ),
+    metaDescription: l(
+      "Waar geldt je Nederlandse bundel niet gratis? Zo voorkom je hoge roamingkosten in Turkije, Marokko, Dubai, Curaçao en de VS met een reis-eSIM — inclusief installatietips.",
+      "Hollanda hattının ücretsiz roaming kapsamı dışındaki ülkelerde (Türkiye, Fas, Dubai, Curaçao, ABD) yüksek fatura ödemeden eSIM kurulum ve kullanım rehberi.",
+      "Avoid roaming bill shock outside the EU/EEA (Turkey, Morocco, Dubai, Curaçao, USA) using a travel eSIM alongside your regular SIM.",
+      "So vermeidest du Roamingkosten außerhalb der EU (Türkei, Marokko, Dubai, USA) mit einer Reise-eSIM.",
+    ),
+    h1: l(
+      "eSIM buiten de EU: zo voorkom je hoge roamingkosten",
+      "AB dışında eSIM kullanımı: yüksek roaming faturasından kaçınma rehberi",
+      "Travel eSIM outside the EU: avoid roaming fees on your trip",
+      "Reise-eSIM außerhalb der EU: so vermeidest du Roamingkosten",
+    ),
+    lead: l(
+      "Binnen de EU/EER (zoals Spanje, Italië, Griekenland en Portugal) gebruik je je Nederlandse databundel gewoon gratis. Maar zodra je vliegt naar Turkije, Marokko, Dubai, Curaçao, de VS of Zwitserland (bij sommige providers) kunnen buiten-de-bundel kosten razendsnel oplopen. Met een eSIM ben je direct na landing online zonder je Nederlandse simkaart te wisselen.",
+      "AB/AEA içinde (İspanya, İtalya, Yunanistan, Portekiz gibi) Hollanda internet paketin ücretsiz çalışır. Ancak Türkiye, Fas, Dubai, Curaçao veya ABD'ye uçtuğunda roaming ücretleri çok hızlı kabarabilir. eSIM ile Hollanda hattını çıkarmadan uçağın indiği anda internete bağlanabilirsin.",
+      "Inside the EU/EEA (Spain, Italy, Greece, Portugal) your Dutch mobile plan works at no extra cost. Outside the EU — in Turkey, Morocco, Dubai, Curaçao or the US — roaming fees add up fast. A travel eSIM gets you online right after landing while keeping your normal number active.",
+      "Innerhalb der EU/EWR gilt dein Tarif kostenlos. Außerhalb der EU (Türkei, Marokko, Dubai, USA) schützt eine Reise-eSIM vor hohen Roamingkosten.",
+    ),
+    updatedAt: "2026-12-06",
+    table: {
+      headers: [
+        l("Bestemming", "Destinasyon", "Destination", "Reiseziel"),
+        l("EU-roaming inbegrepen?", "AB roaming dahil mi?", "EU roaming included?", "EU-Roaming inklusive?"),
+        l("Advies voor internet", "İnternet önerisi", "Best data approach", "Empfehlung"),
+      ],
+      rows: [
+        [
+          l("Spanje, Italië, Griekenland, Portugal, Frankrijk", "İspanya, İtalya, Yunanistan, Portekiz, Fransa", "Spain, Italy, Greece, Portugal, France"),
+          l("Ja (gratis via NL bundel)", "Evet (NL paketin ücretsiz)", "Yes (free on EU plans)"),
+          l("Geen eSIM nodig; gebruik gewoon je eigen bundel.", "eSIM gerekmez; kendi paketini kullan.", "No eSIM needed; use your normal EU allowance."),
+        ],
+        [
+          l("Turkije (Istanbul, Antalya, Izmir)", "Türkiye (İstanbul, Antalya, İzmir)", "Turkey (Istanbul, Antalya, Izmir)"),
+          l("Nee (buiten EU)", "Hayır (AB dışı)", "No (non-EU)"),
+          l("Installeer thuis alvast een Turkije-eSIM vóór vertrek.", "Yola çıkmadan evde Türkiye eSIM paketini kur.", "Install a Turkey eSIM on Wi-Fi before departure."),
+        ],
+        [
+          l("Marokko (Marrakech, Tanger, Nador)", "Fas (Marakeş, Tanger, Nador)", "Morocco (Marrakech, Tangier, Nador)"),
+          l("Nee (buiten EU)", "Hayır (AB dışı)", "No (non-EU)"),
+          l("eSIM werkt direct op luchthaven voor taxi & navigatie.", "Havalimanında taksi ve harita için anında çalışır.", "Travel eSIM works on arrival for maps & transfers."),
+        ],
+        [
+          l("Dubai (VAE), Curaçao & Verenigde Staten", "Dubai (BAE), Curaçao ve ABD", "Dubai (UAE), Curaçao & USA"),
+          l("Nee (buiten EU)", "Hayır (AB dışı)", "No (non-EU)"),
+          l("Zet NL-dataroaming uit en schakel over op reis-eSIM.", "NL veri dolaşımını kapat, seyahat eSIM'ini aç.", "Disable home data roaming and route data via eSIM."),
+        ],
+      ],
+      footnote: l(
+        "Let op: in het Verenigd Koninkrijk en Zwitserland verschilt gratis roaming per Nederlandse provider — check vooraf je contract.",
+        "Not: Birleşik Krallık ve İsviçre'de ücretsiz roaming operatöre göre değişir; uçmadan önce kendi operatörünü kontrol et.",
+        "Note: UK and Switzerland roaming rules vary by carrier — always verify with your mobile provider.",
+      ),
+    },
+    sections: [
+      {
+        heading: l("1. Installeer je eSIM thuis op wifi (niet pas op de luchthaven)", "1. eSIM'i havalimanında değil, evdeki Wi-Fi'da kur", "1. Install on home Wi-Fi before you fly"),
+        body: l(
+          "Het activeren van een eSIM vereist een stabiele internetverbinding. Door de QR-code thuis al te scannen staat het profiel klaar op je telefoon; de geldigheidsduur start bij de meeste bundels pas zodra je op bestemming verbinding maakt met een lokaal netwerk.",
+          "eSIM profilini telefona eklemek için stabil internet gerekir. QR kodu evde tarayıp profili hazır beklet; çoğu pakette gün sayacı ancak varış ülkesinde şebekeye bağlandığında başlar.",
+          "Installing an eSIM requires a stable internet connection. Scan the QR code at home on Wi-Fi — most plans only start counting days once your phone connects at your destination.",
+        ),
+      },
+      {
+        heading: l("2. Houd je Nederlandse nummer bereikbaar voor WhatsApp & bank-sms", "2. WhatsApp ve banka SMS'i için ana hattın açık kalsın", "2. Keep your home number active for WhatsApp & bank SMS"),
+        body: l(
+          "Op iPhone en recente Android-toestellen kun je twee lijnen tegelijk actief houden. Zet 'Mobiele data' op je reis-eSIM en schakel 'Dataroaming' voor je Nederlandse simkaart uit — zo betaal je geen cent roaming maar blijven WhatsApp en inkomende sms-codes gewoon werken.",
+          "iPhone ve güncel Android telefonlarda iki hat aynı anda çalışır. 'Hücresel Veri'yi seyahat eSIM'ine verip Hollanda hattında 'Veri Dolaşımı'nı kapat; böylece roaming ödemeden WhatsApp ve banka SMS'lerini kullanmaya devam edersin.",
+          "Modern iOS and Android phones run dual-SIM cleanly: set Mobile Data to your travel eSIM and toggle Data Roaming OFF on your home SIM so WhatsApp and verification texts keep working without charges.",
+        ),
+        bullets: [
+          l("Controleer vooraf of je telefoon eSIM ondersteunt én simlockvrij is.", "Telefonunun eSIM desteklediğini ve sim kilitli olmadığını önceden kontrol et.", "Check beforehand that your phone supports eSIM and is carrier-unlocked."),
+          l("Zet 'Sta schakelen tussen mobiele data toe' uit zodat je telefoon nooit stiekem op je NL-sim terugvalt.", "'Hücresel veri geçişine izin ver' ayarını kapat ki telefon yanlışlıkla ana hattan veri harcamasın.", "Turn off 'Allow Cellular Data Switching' so your phone never falls back to home roaming."),
+        ],
+      },
+      {
+        heading: l("3. Hoeveel GB heb je gemiddeld nodig?", "3. Kaç GB internet paketi yeterli olur?", "3. How much data do you actually need?"),
+        body: l(
+          "Voor navigatie (Google Maps), WhatsApp, taxi-apps en af en toe een foto delen is 3 tot 5 GB voor een week meestal ruim voldoende. Stream je onderweg veel video's of werk je via hotspot, kies dan liever 10 GB of een regionale bundel.",
+          "Harita, WhatsApp, taksi uygulaması ve fotoğraf paylaşımı için 1 haftalık tatilde 3–5 GB genelde fazlasıyla yeter. Video izliyor veya hotspot ile çalışıyorsan 10 GB'lık paket daha rahat olur.",
+          "For Google Maps, WhatsApp, ride-hailing and light browsing, 3–5 GB easily covers a week. If you stream video or tether a laptop, pick 10 GB or more.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l("Werkt een eSIM direct zodra het vliegtuig landt?", "Uçak iner inmez eSIM hemen çalışır mı?", "Does a travel eSIM work immediately after landing?"),
+        a: l(
+          "Ja, mits je de eSIM thuis al hebt geïnstalleerd. Zet bij aankomst de vliegtuigmodus uit, schakel de eSIM-lijn in met dataroaming AAN voor die eSIM, en binnen 1 tot 2 minuten heb je 4G/5G.",
+          "Evet, evde kurulumu yaptıysan uçaktan inince uçak modunu kapatıp eSIM hattında veri dolaşımını açman yeterli; 1–2 dakika içinde 4G/5G bağlanır.",
+          "Yes — once installed before departure, simply turn off airplane mode on arrival and enable data roaming on the travel eSIM line to connect within a minute or two.",
+        ),
+      },
+      {
+        q: l("Verandert mijn WhatsApp-nummer als ik een reis-eSIM gebruik?", "Seyahat eSIM'i kullanınca WhatsApp numaram değişir mi?", "Will my WhatsApp number change with a travel eSIM?"),
+        a: l(
+          "Nee. WhatsApp blijft gekoppeld aan je bestaande Nederlandse nummer — je hoeft niets opnieuw in te stellen en al je chats blijven intact.",
+          "Hayır. WhatsApp mevcut numarana bağlı kalır; hiçbir şey değiştirmen gerekmez ve tüm sohbetlerin aynen durur.",
+          "No. WhatsApp stays tied to your existing phone number and all chats remain untouched.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "parkeren-luchthaven-nederland",
+    badge: l("Parkeren luchthaven", "Havalimanı Otopark", "Airport Parking Guide", "Flughafen-Parken"),
+    metaTitle: l(
+      "Parkeren op Schiphol, Eindhoven & Rotterdam: slim kiezen en besparen",
+      "Schiphol, Eindhoven ve Rotterdam havalimanlarında otopark rehberi",
+      "Parking at Schiphol, Eindhoven & Rotterdam Airport: how to save",
+      "Parken am Flughafen Schiphol, Eindhoven & Rotterdam: Spartipps",
+    ),
+    metaDescription: l(
+      "Vergelijk officieel parkeren, shuttle-parkeren, valet en de trein bij Schiphol, Eindhoven, Rotterdam en Düsseldorf. Praktische tips om niet te veel te betalen voor je vakantieparkeerplaats.",
+      "Schiphol, Eindhoven, Rotterdam ve Düsseldorf havalimanlarında resmi otopark, shuttle, vale ve tren seçeneklerini karşılaştır; tatilde otoparka fazla ödeme yapma.",
+      "Compare official terminal parking, shuttle lots, valet and train access at Schiphol, Eindhoven, Rotterdam and Düsseldorf airports.",
+      "Vergleiche offizielles Parken, Shuttle-Parkplätze, Valet und Bahn bei Schiphol, Eindhoven, Rotterdam und Düsseldorf.",
+    ),
+    h1: l(
+      "Parkeren bij Schiphol, Eindhoven & Rotterdam: zo kies je slim",
+      "Schiphol, Eindhoven ve Rotterdam havalimanlarında otopark seçimi",
+      "Airport parking in the Netherlands: Schiphol, Eindhoven & Rotterdam",
+      "Parken an niederländischen Flughäfen: Schiphol, Eindhoven & Rotterdam",
+    ),
+    lead: l(
+      "Een goedkoop vliegticket verliest snel zijn voordeel als je op het laatste moment de hoofdprijs betaalt voor lang parkeren. Met de juiste parkeervorm — of door vooraf online te reserveren — bespaar je vaak tientallen euro's én stress op de vertrekdag.",
+      "Ucuz bulduğun uçak biletinin avantajı, son dakika yüksek otopark ücretiyle kolayca eriyebilir. Doğru otopark türünü seçip önceden online rezervasyon yaparak hem para hem zaman kazanabilirsin.",
+      "A great flight deal can be wiped out by last-minute drive-up parking fees. Choosing the right parking tier — and booking online ahead of time — saves both money and departure-day stress.",
+      "Ein günstiger Flug verliert seinen Vorteil bei teurem Last-Minute-Parken. Früh online buchen spart Geld und Stress.",
+    ),
+    updatedAt: "2026-12-06",
+    table: {
+      headers: [
+        l("Parkeervorm", "Otopark türü", "Parking type", "Parkart"),
+        l("Loop- of reistijd", "Terminal süresi", "Time to terminal", "Weg zum Terminal"),
+        l("Beste keuze voor", "En uygun kullanım", "Best suited for", "Am besten für"),
+      ],
+      rows: [
+        [
+          l("Officieel kort / loopafstand (bijv. P1)", "Resmi yürüme mesafesi (ör. P1)", "Official walk-to-terminal"),
+          l("2 – 7 min lopen", "2 – 7 dk yürüyüş", "2 – 7 min walk"),
+          l("Korte stedentrip (2–4 dagen) of vroege zakelijke vlucht", "Kısa şehir gezisi (2–4 gün) veya iş seyahati", "Short city breaks (2–4 days) or business trips"),
+        ],
+        [
+          l("Officieel lang parkeren + shuttle (bijv. P3)", "Resmi uzun süreli + servis (ör. P3)", "Official long-stay + shuttle"),
+          l("5 – 10 min gratis bus", "5 – 10 dk ücretsiz servis", "5 – 10 min free shuttle"),
+          l("Gezinsvakantie van 1 tot 3 weken met koffers", "Valizli 1–3 haftalık aile tatilleri", "1–3 week family holidays with luggage"),
+        ],
+        [
+          l("Onafhankelijke shuttle-aanbieder (omgeving)", "Havalimanı çevresi özel shuttle", "Off-airport shuttle parking"),
+          l("8 – 15 min shuttle", "8 – 15 dk servis", "8 – 15 min shuttle"),
+          l("Budgetbewuste reizigers die vroeg boeken", "Erken rezervasyon yapan bütçe odaklı yolcular", "Budget travelers booking in advance"),
+        ],
+        [
+          l("Trein / openbaar vervoer", "Tren / toplu taşıma", "Train / public transit"),
+          l("Direct onder Schiphol Plaza", "Schiphol terminali altında", "Direct into Schiphol terminal"),
+          l("Solo of met z'n tweeën bij normale vertrektijden", "Normal saatlerde 1–2 kişilik seyahatler", "Solo or couples on daytime departures"),
+        ],
+      ],
+    },
+    sections: [
+      {
+        heading: l("1. Reserveer altijd vooraf online — nooit op de bonnefooi", "1. Otoparkı mutlaka önceden online ayırt", "1. Always pre-book online"),
+        body: l(
+          "Zowel op Schiphol als op Eindhoven, Rotterdam en Düsseldorf liggen de ter-plekke-tarieven zonder reservering aanzienlijk hoger dan online voorboekprijzen. Tijdens schoolvakanties (meivakantie en zomervakantie) raken de goedkoopste lang-parkeerterreinen weken vooraf vol.",
+          "Schiphol, Eindhoven, Rotterdam ve Düsseldorf'un hepsinde kapıda ödenen fiyatlar online ön rezervasyondan belirgin şekilde yüksektir. Okul tatillerinde en ucuz uzun süreli alanlar haftalar önceden dolar.",
+          "Drive-up rates at Schiphol, Eindhoven, Rotterdam and Düsseldorf are substantially higher than pre-booked online rates — and budget long-stay lots regularly sell out during Dutch school holidays.",
+        ),
+      },
+      {
+        heading: l("2. Let op bij valet-parkeren", "2. Vale otopark seçerken bunlara dikkat et", "2. What to check before choosing valet parking"),
+        body: l(
+          "Valet klinkt handig omdat je voor de vertrekhal uitstapt, maar kies alleen partijen met officiële vergunning of transparante klantreviews. Maak bij overdracht altijd foto's van je kilometerstand en de buitenkant van de auto.",
+          "Vale hizmeti kapıda teslim kolaylığı sunar ama mutlaka şeffaf yorumlara ve yetkiye sahip firmaları seç. Anahtarı teslim ederken kilometre ekranının ve aracın dört köşesinin fotoğrafını çek.",
+          "Valet parking is convenient at the terminal curb, but stick to reputable operators with clear reviews and photograph your odometer and exterior condition at handover.",
+        ),
+      },
+      {
+        heading: l("3. Reken bij Eindhoven & Düsseldorf de totaalkosten door", "3. Eindhoven ve Düsseldorf için toplam maliyeti hesapla", "3. Factor parking into airport comparisons"),
+        body: l(
+          "Vlieg je met een gezin van vier personen? Vergelijk dan niet alleen het vliegticket, maar tel brandstof én 14 dagen parkeren erbij op. Op regionale luchthavens zoals Eindhoven, Rotterdam en Düsseldorf valt lang parkeren vaak voordeliger uit dan op Schiphol — en sta je veel sneller bij de gate.",
+          "4 kişilik bir aileyle uçarken sadece bilet fiyatını değil, yakıt + 14 günlük otopark toplamını da hesaba kat. Eindhoven, Rotterdam ve Düsseldorf'ta uzun süreli otopark çoğu zaman Schiphol'den daha ekonomik olur ve terminale geçiş çok daha hızlıdır.",
+          "When flying as a family of four, compare ticket price + fuel + parking together. Regional hubs like Eindhoven, Rotterdam and Düsseldorf often offer cheaper long-stay parking and much shorter walks to the gate.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l("Wanneer kan ik het beste mijn parkeerplaats boeken?", "Havalimanı otoparkını ne kadar önceden ayırtmalıyım?", "How early should I book airport parking?"),
+        a: l(
+          "Zodra je vliegticket vaststaat — idealiter 4 tot 8 weken voor vertrek, en voor de zomervakantie of meivakantie nog eerder. De meeste aanbieders bieden kosteloos annuleren tot 24 uur voor aankomst.",
+          "Uçak biletini aldığın anda — ideal olarak uçuştan 4–8 hafta önce (yaz ve Mayıs tatilinde daha da erken). Çoğu otopark varıştan 24 saat öncesine kadar ücretsiz iptal imkânı sunar.",
+          "As soon as your flight is booked — ideally 4–8 weeks ahead, and earlier for school holidays. Most operators allow free cancellation up to 24 hours before arrival.",
+        ),
+      },
+      {
+        q: l("Is de trein naar Schiphol goedkoper dan parkeren?", "Schiphol'e tren otoparktan daha mı ucuz?", "Is taking the train to Schiphol cheaper than parking?"),
+        a: l(
+          "Reis je alleen of met z'n tweeën overdag? Dan is de trein vaak voordeliger. Reis je met een gezin van 3–5 personen of vertrek je vóór 06:30 uur, dan is vooraf geboekt lang parkeren meestal zowel goedkoper als praktischer.",
+          "Tek veya iki kişi gündüz uçuyorsan tren genelde daha ucuzdur. 3–5 kişilik aileyle veya sabah 06:30 öncesi erken uçuşta önceden ayırtılmış uzun süreli otopark çoğu zaman hem daha ekonomik hem daha rahattır.",
+          "For 1–2 daytime travelers, the train usually wins. For families of 3–5 or pre-06:30 departures, pre-booked long-stay parking is typically cheaper and far easier.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "beste-reistijd-turkije-spanje-griekenland",
+    badge: l("Beste reistijd zon", "En İyi Seyahat Dönemi", "Best Time to Visit", "Beste Reisezeit"),
+    metaTitle: l(
+      "Beste reistijd Turkije, Spanje & Griekenland: zon, zee én lage ticketprijzen",
+      "Türkiye, İspanya ve Yunanistan için en iyi seyahat zamanı ve ucuz aylar",
+      "Best time to fly to Turkey, Spain & Greece: weather + cheapest months",
+      "Beste Reisezeit Türkei, Spanien & Griechenland: Wetter & günstige Flüge",
+    ),
+    metaDescription: l(
+      "Wanneer zijn vliegtickets naar Turkije, Spanje en Griekenland het goedkoopst mét aangenaam strandweer? Ontdek de ideale schouderseizoenen per maand vanaf Nederland.",
+      "Türkiye, İspanya ve Yunanistan'da hem deniz/hava güzel hem de uçak biletlerinin en uygun olduğu aylar hangileri? Hollanda çıkışlı sezon rehberi.",
+      "Discover the sweet-spot months to fly from the Netherlands to Turkey, Spain and Greece for warm weather without peak summer flight prices.",
+      "Wann sind Flüge in die Türkei, nach Spanien und Griechenland günstig bei gleichzeitig tollem Wetter?",
+    ),
+    h1: l(
+      "Beste reistijd voor Turkije, Spanje & Griekenland (weer + prijs)",
+      "Türkiye, İspanya ve Yunanistan için en iyi dönem (hava + bilet fiyatı)",
+      "Best time to visit Turkey, Spain & Greece: balancing weather and fare price",
+      "Beste Reisezeit für Türkei, Spanien & Griechenland (Wetter + Preis)",
+    ),
+    lead: l(
+      "Wie niet gebonden is aan de bouwvak of zomervakantie kan voor de helft van de prijs vliegen én aangenamere temperaturen meepakken. Hier zie je per maand wanneer weer, drukte en ticketprijzen het beste in balans zijn.",
+      "Okul tatiline bağlı değilsen yaz zirvesinin yarı fiyatına uçup çok daha keyifli bir havada tatil yapabilirsin. Aşağıda Türkiye, İspanya ve Yunanistan için ay ay hava–fiyat dengesini özetledik.",
+      "If you aren't tied to peak July–August school holidays, shoulder months deliver warm sea temperatures, smaller crowds and dramatically lower return fares from Dutch airports.",
+      "Wer außerhalb der Schulferien reist, genießt warmes Wetter, weniger Trubel und deutlich günstigere Flugpreise.",
+    ),
+    updatedAt: "2026-12-06",
+    table: {
+      headers: [
+        l("Periode", "Dönem", "Season", "Zeitraum"),
+        l("Turkije (Antalya / Izmir)", "Türkiye (Antalya / İzmir)", "Turkey (Antalya / Izmir)"),
+        l("Spanje (Málaga / Mallorca)", "İspanya (Málaga / Mallorca)", "Spain (Málaga / Mallorca)"),
+        l("Griekenland (Kreta / Rhodos)", "Yunanistan (Girit / Rodos)", "Greece (Crete / Rhodes)"),
+      ],
+      rows: [
+        [
+          l("April – juni (voorseizoen)", "Nisan – Haziran (ön sezon)", "April – June (spring)"),
+          l("22–30 °C · Topprijs buiten meivakantie", "22–30 °C · Mayıs tatili dışı çok uygun", "22–30 °C · Great value outside May break"),
+          l("20–27 °C · Ideaal voor strand & stedentrip", "20–27 °C · Deniz ve şehir gezisi için ideal", "20–27 °C · Ideal beach & city weather"),
+          l("21–28 °C · Groen eiland, rustige stranden", "21–28 °C · Sakin plajlar, uygun fiyat", "21–28 °C · Quiet beaches, lower fares"),
+        ],
+        [
+          l("Juli – augustus (hoogseizoen)", "Temmuz – Ağustos (yüksek sezon)", "July – August (peak)"),
+          l("33–38 °C · Piekprijzen, vroeg boeken", "33–38 °C · En pahalı dönem, erken al", "33–38 °C · Peak fares, book early"),
+          l("28–34 °C · Druk aan de costa's", "28–34 °C · Sahiller kalabalık", "28–34 °C · Busy coasts & highest fares"),
+          l("29–34 °C · Veel directe chartervluchten", "29–34 °C · Bol direkt uçuş ama pahalı", "29–34 °C · Frequent flights, peak prices"),
+        ],
+        [
+          l("September – oktober (naseizoen)", "Eylül – Ekim (son sezon)", "Sept – Oct (autumn)"),
+          l("24–31 °C · Warmste zeewater & lage prijzen", "24–31 °C · Deniz sıcak, biletler uygun", "24–31 °C · Warm sea & falling fares"),
+          l("22–28 °C · Favoriete maand voor Andalusië", "22–28 °C · Endülüs için en keyifli dönem", "22–28 °C · Sweet spot for Andalusia"),
+          l("22–28 °C · Heerlijke nazomer tot half okt", "22–28 °C · Ekim ortasına kadar yaz havası", "22–28 °C · Lovely late summer until mid-Oct"),
+        ],
+        [
+          l("November – maart (winterzon)", "Kasım – Mart (kış güneşi)", "Nov – Mar (winter)"),
+          l("14–18 °C · Laagste prijzen, rustig & stedentrips", "14–18 °C · En ucuz biletler, şehir gezisi", "14–18 °C · Lowest fares, Istanbul city breaks"),
+          l("16–20 °C · Zacht in Málaga & Canarische Eilanden", "16–20 °C · Málaga ve Kanarya'da ılık", "16–20 °C · Mild in Málaga & Canary Islands"),
+          l("14–17 °C · Beperkte directe vluchten (Athene wel)", "14–17 °C · Atina yıl boyu uygun", "14–17 °C · Athens year-round, islands quiet"),
+        ],
+      ],
+    },
+    sections: [
+      {
+        heading: l("1. Het gouden schouderseizoen: half mei–juni en september–oktober", "1. Altın dönem: Mayıs sonu–Haziran ve Eylül–Ekim", "1. The golden shoulder months: late May–June & Sept–Oct"),
+        body: l(
+          "In de weken net na de meivakantie (half mei tot eind juni) en net na de zomervakantie (september tot half oktober) zakken zowel vliegtickets als huurauto's flink in prijs. De Middellandse Zee is in september en oktober nog heerlijk opgewarmd van de zomer.",
+          "Mayıs tatilinden hemen sonraki haftalarda (Mayıs ortası–Haziran sonu) ve yaz tatili biter bitmez (Eylül–Ekim ortası) hem uçak biletleri hem araç kiralama fiyatları belirgin şekilde düşer; üstelik Akdeniz suyu Eylül–Ekim'de hâlâ sıcacıktır.",
+          "Right after the May break (mid-May to late June) and right after summer holidays (September to mid-October), flight and car rental prices drop sharply while the Mediterranean sea stays warm.",
+        ),
+      },
+      {
+        heading: l("2. Gebonden aan schoolvakanties? Zo bespaar je alsnog", "2. Okul tatiline bağlıysan yine de nasıl tasarruf edersin?", "2. Tied to school holidays? How to still save"),
+        body: l(
+          "Vergelijk altijd vertrek vanaf Schiphol, Eindhoven, Rotterdam én Düsseldorf of Brussel. Doordat Duitse deelstaten (zoals NRW) en België soms een week eerder of later vakantie hebben, zijn vluchten vanaf DUS of BRU in de Nederlandse vakantieweken geregeld honderden euro's goedkoper voor een gezin.",
+          "Schiphol, Eindhoven, Rotterdam'ın yanında mutlaka Düsseldorf (DUS) ve Brüksel'i (BRU) de kıyasla. Almanya NRW eyaleti ve Belçika tatil tarihleri Hollanda'yla birebir çakışmadığı için ailece yüzlerce euro fark çıkabiliyor.",
+          "Compare departures from Schiphol, Eindhoven, Rotterdam plus Düsseldorf and Brussels. Because German (NRW) and Belgian holiday dates rarely overlap 100% with Dutch regions, border airports often save families hundreds of euros.",
+        ),
+      },
+      {
+        heading: l("3. Stedentrips vs. strandvakantie: kies het juiste vliegveld", "3. Şehir gezisi vs. deniz tatili: doğru rota seçimi", "3. City breaks vs. beach trips"),
+        body: l(
+          "Voor stedentrips zoals Istanbul, Barcelona, Athene, Rome en Lissabon zijn maart–mei en oktober–november ideaal: geen verzengende hitte en de laagste vliegtarieven. Boek populaire musea en attracties in deze maanden ook vooraf om wachtrijen te vermijden.",
+          "İstanbul, Barselona, Atina, Roma ve Lizbon gibi şehir gezileri için Mart–Mayıs ve Ekim–Kasım en ideal dönemdir: bunaltıcı sıcak yok, biletler uygun. Müze ve popüler mekan biletlerini önceden alarak sıra beklemekten kurtulabilirsin.",
+          "For city breaks like Istanbul, Barcelona, Athens, Rome and Lisbon, March–May and October–November bring comfortable sightseeing temperatures and the lowest airfares.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l("Wat is de goedkoopste maand om naar Turkije of Spanje te vliegen?", "Türkiye veya İspanya'ya uçmak için en ucuz ay hangisi?", "What is the cheapest month to fly to Turkey or Spain?"),
+        a: l(
+          "Voor de allerlaagste ticketprijzen zijn november, januari en februari het goedkoopst. Zoek je de beste combinatie van warm strandweer én lage prijzen, dan winnen begin juni en eind september/oktober.",
+          "Mutlak en ucuz biletler Kasım, Ocak ve Şubat aylarındadır. Hem sıcak deniz havası hem uygun fiyat dengesinde ise Haziran başı ve Eylül sonu–Ekim açık ara kazanır.",
+          "November, January and February offer the absolute lowest fares. For warm beach weather combined with low prices, early June and late September/October are hard to beat.",
+        ),
+      },
+      {
+        q: l("Kan ik in oktober nog zwemmen in Antalya, Kreta of Málaga?", "Ekim ayında Antalya, Girit veya Málaga'da hâlâ denize girilir mi?", "Is it still warm enough to swim in Antalya, Crete or Málaga in October?"),
+        a: l(
+          "Ja, vooral aan de Turkse Rivièra (Antalya/Alanya) en op zuidelijk Kreta ligt de zeewatertemperatuur in oktober vaak nog rond de 23–25 °C met overdag zonnige dagen rond 25–28 °C.",
+          "Evet; özellikle Antalya/Alanya hattında ve Girit'in güneyinde Ekim ayında deniz suyu hâlâ 23–25 °C, gündüz havası ise 25–28 °C bandında seyreder.",
+          "Yes — especially on Turkey's southern coast (Antalya/Alanya) and southern Crete, sea temperatures in October stay around 23–25 °C with sunny afternoons.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "vliegen-met-kinderen-tips",
+    badge: l("Vliegen met kinderen", "Çocukla Uçuş Rehberi", "Flying with Kids", "Fliegen mit Kindern"),
+    metaTitle: l(
+      "Vliegen met kinderen & kinderwagen: regels, stoelen en slimme tips",
+      "Çocukla ve bebek arabasıyla uçuş rehberi: kurallar ve pratik ipuçları",
+      "Flying with kids & stroller: airline rules, seats and family tips",
+      "Fliegen mit Kindern & Kinderwagen: Regeln und praktische Tipps",
+    ),
+    metaDescription: l(
+      "Alles wat je moet weten als je met baby of kinderen vliegt vanaf Nederland: kinderwagen tot aan de gate, babyvoeding door de security, stoelkeuze en bespaartips voor gezinnen.",
+      "Hollanda'dan bebek veya çocukla uçarken bilmen gereken her şey: uçağın kapısına kadar puset, güvenlikte bebek maması, koltuk seçimi ve aileler için tasarruf ipuçları.",
+      "Practical guide to flying with a baby or children from Dutch airports: gate-checked strollers, baby food at security, seat rules and family savings.",
+      "Alles zum Fliegen mit Baby oder Kindern ab den Niederlanden: Buggy bis ans Gate, Babynahrung durch die Security und Spartipps.",
+    ),
+    h1: l(
+      "Vliegen met kinderen & kinderwagen vanaf Nederland",
+      "Hollanda'dan çocukla ve bebek arabasıyla uçuş rehberi",
+      "Flying with kids and a stroller from the Netherlands",
+      "Fliegen mit Kindern und Buggy ab den Niederlanden",
+    ),
+    lead: l(
+      "Met baby of kinderen vliegen hoeft geen stress te zijn als je de regels vooraf kent. Van gratis buggy tot aan de gate en babyvoeding door de security tot hoe je als gezin het slimst op ticket- en bagagekosten bespaart.",
+      "Kuralları önceden bildiğinde bebekle veya çocukla uçmak çok daha kolay olur. Uçağın kapısına kadar ücretsiz pusetten güvenlikte bebek mamasına, ailece bilet ve bagajda tasarruf yöntemlerine kadar özetledik.",
+      "Flying with a baby or young children is far smoother once you know the airport and airline rules ahead of time — from free gate-checked strollers to security liquids and family fare tips.",
+      "Mit guter Vorbereitung wird das Fliegen mit Baby oder Kindern deutlich entspannter — von Buggy am Gate bis zu Familientarifen.",
+    ),
+    updatedAt: "2026-12-06",
+    table: {
+      headers: [
+        l("Leeftijd", "Yaş grubu", "Age group", "Alter"),
+        l("Stoel & ticket", "Koltuk & bilet", "Seat & ticket", "Sitz & Ticket"),
+        l("Bagage & kinderwagen", "Bagaj & puset", "Baggage & stroller", "Gepäck & Buggy"),
+      ],
+      rows: [
+        [
+          l("Baby (0 t/m 23 maanden)", "Bebek (0–23 ay)", "Infant (0–23 months)"),
+          l("Op schoot tegen gereduceerd babytarief", "Kucakta indirimli bebek ücreti", "Lap infant at reduced fare"),
+          l("Meestal 1 opvouwbare buggy gratis + luiertas (check airline)", "Çoğu havayolunda 1 katlanır puset ücretsiz", "Usually 1 folding buggy free (check airline)"),
+        ],
+        [
+          l("Kind (2 t/m 11 jaar)", "Çocuk (2–11 yaş)", "Child (2–11 years)"),
+          l("Eigen stoel (verplicht vanaf 2e verjaardag)", "Kendi koltuğu (2 yaşından itibaren zorunlu)", "Own seat required from 2nd birthday"),
+          l("Zelfde bagageregels als volwassene; buggy vaak nog gratis", "Yetişkinle aynı bagaj hakkı; puset çoğu kez ücretsiz", "Same bag rules as adults; stroller often free"),
+        ],
+        [
+          l("Jongere (12+ jaar)", "Genç (12+ yaş)", "Youth (12+ years)"),
+          l("Volwassenentarief & eigen ID/paspoort", "Yetişkin tarifesi & geçerli pasaport/kimlik", "Adult fare & own passport/ID"),
+          l("Standaard handbagage + eventueel bijgeboekte koffer", "Standart el bagajı + eklenen valiz", "Standard cabin + optional checked bag"),
+        ],
+      ],
+    },
+    sections: [
+      {
+        heading: l("1. Kinderwagen of buggy meenemen tot aan de gate", "1. Puset / bebek arabasını uçağın kapısına kadar götürme", "1. Bringing a stroller right to the gate"),
+        body: l(
+          "Bij de meeste airlines die vanaf Nederland vliegen (zoals KLM, Transavia, Corendon, Ryanair, TUI en Turkish Airlines) mag een inklapbare paraplubuggy gratis mee tot aan de gate. Geef dit bij het inchecken aan zodat de buggy een bagagelabel krijgt. Compacte reisbuggy's die binnen de handbagagematen passen mogen soms zelfs mee de cabine in.",
+          "Hollanda'dan uçan çoğu havayolunda (KLM, Transavia, Corendon, Ryanair, TUI, THY) tek parça katlanabilir baston puset ücretsiz olarak uçağın kapısına kadar götürülebilir. Check-in kontuarında puset için bagaj etiketi almayı unutma; kabin ölçülerine sığan kompakt modeller bazı havayollarında kabine de alınabilir.",
+          "Most airlines flying from the Netherlands allow a foldable umbrella stroller free to the boarding gate — just tag it at check-in. Ultra-compact travel strollers within cabin dimensions may even fit in the overhead bin.",
+        ),
+      },
+      {
+        heading: l("2. Babyvoeding en flesjes door de security", "2. Güvenlikten bebek maması ve su geçirme", "2. Baby food and milk through airport security"),
+        body: l(
+          "De 100 ml-vloeistofregel geldt niet voor noodzakelijke babyvoeding, gekookt water voor flesvoeding of potjes voor tijdens de vlucht. Houd deze apart bij de hand zodat de beveiliging ze snel kan controleren.",
+          "100 ml sıvı kısıtlaması uçuş süresince gereken bebek maması, süt ve mama suyu için geçerli değildir. Güvenlik kontrolünde hızlıca göstermek için çantanın en üstünde ayrı bir poşette hazır tut.",
+          "The 100 ml liquid limit does not apply to baby milk, sterilized water or baby food needed for the flight. Keep them easily accessible in your cabin bag for quick screening.",
+        ),
+        bullets: [
+          l("Neem een lege drinkbeker mee voor oudere kinderen — na de security vul je die gratis bij een watertappunt.", "Büyük çocuklar için boş suluk al; güvenlikten sonra ücretsiz su çeşmesinden doldurabilirsin.", "Pack an empty reusable bottle for older kids to refill after security."),
+          l("Zorg bij opstijgen en landen voor iets om op te zuigen of kauwen (speen, flesje of rozijntjes) tegen oorpijn.", "Kalkış ve inişte kulak basıncı için emzik, biberon veya atıştırmalık hazır bulundur.", "Offer a pacifier, bottle or snack during takeoff and landing to ease ear pressure."),
+        ],
+      },
+      {
+        heading: l("3. Stoelen naast elkaar & slim besparen als gezin", "3. Yan yana oturma ve ailece tasarruf ipuçları", "3. Sitting together & saving on family trips"),
+        body: l(
+          "Bij prijsvechters zoals Ryanair en Transavia kan stoelreservering verplicht of verstandig zijn als je gegarandeerd naast jonge kinderen wilt zitten. Check daarnaast altijd of één gezamenlijke ruimkoffer van 20–23 kg voor het hele gezin goedkoper is dan vier losse betaalde rolkoffers — én overweeg op de bestemming een huurauto met kinderzitje direct vanaf de luchthaven.",
+          "Ryanair ve Transavia gibi düşük maliyetli havayollarında küçük çocukla yan yana oturmayı garantilemek için koltuk seçimi kurallarını kontrol et. Ayrıca 4 ayrı ücretli kabin valizi yerine ailece ortak 1 büyük uçak altı valizi (20–23 kg) çoğu zaman daha ucuza gelir; varış havalimanından çocuk koltuklu araç kiralamak da transfer stresini bitirir.",
+          "On low-cost carriers, verify family seating rules early. Sharing one checked 20–23 kg suitcase often beats paying for four separate paid cabin trolleys — and pre-booking an airport rental car with a child seat makes arrival effortless.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l("Heeft een baby of kind een eigen paspoort of ID-kaart nodig?", "Bebek veya çocuğun kendi pasaportu/kimliği gerekiyor mu?", "Does a baby need their own passport or ID card?"),
+        a: l(
+          "Ja, elk kind — ook een pasgeboren baby — heeft een eigen geldig reisdocument (paspoort of ID-kaart) nodig. Controleer voor bestemmingen buiten de EU (zoals Turkije, Marokko of Dubai) altijd vooraf de vereiste geldigheidsduur op Rijksoverheid.nl.",
+          "Evet, yenidoğan bebek dahil her çocuğun kendi adına düzenlenmiş geçerli bir pasaportu veya (gideceğin ülkenin kurallarına göre) kimlik belgesi olması zorunludur. Uçuştan önce güncel pasaport geçerlilik süresini kontrol et.",
+          "Yes — every child, including newborns, must have their own valid passport or accepted ID card. Always verify destination passport validity rules before flying.",
+        ),
+      },
+      {
+        q: l("Mag ik een autostoeltje gratis meenemen in het vliegtuig?", "Oto koltuğunu uçakta ücretsiz götürebilir miyim?", "Can I bring a car seat on a flight for free?"),
+        a: l(
+          "Veel luchtvaartmaatschappijen laten naast een buggy ook een autostoeltje of reisbedje gratis of tegen een klein tarief inchecken als ruimbagage. Controleer de exacte voorwaarden bij jouw maatschappij vóór je vertrekt — of reserveer een kinderzitje direct bij je huurauto.",
+          "Birçok havayolu pusetin yanında oto koltuğu veya park yatağı da ücretsiz ya da düşük ücretle bagaj olarak kabul eder. Uçuştan önce havayolunun kuralına bak veya varışta kiralayacağın araca çocuk koltuğu ekle.",
+          "Many airlines allow a car seat or travel cot as free or low-fee checked luggage alongside a stroller — check your airline's policy or add a child seat directly to your airport car rental.",
         ),
       },
     ],

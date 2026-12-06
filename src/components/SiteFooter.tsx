@@ -34,12 +34,15 @@ export async function SiteFooter() {
         </nav>
         <nav aria-label={t("help")} className="flex flex-col gap-2">
           <span className="font-extrabold">{t("help")}</span>
-          <Link href={{ pathname: "/", hash: "sss" }} className={link}>{t("helpCenter")}</Link>
+          <Link href="/rehber" prefetch={false} className={link}>
+            {locale === "tr" ? "Tüm seyahat rehberleri" : locale === "en" ? "All travel guides" : locale === "de" ? "Alle Reiseratgeber" : "Alle reisgidsen"}
+          </Link>
           {GUIDES.map((g) => (
-            <Link key={g.slug} href={{ pathname: "/rehber/[konu]", params: { konu: g.slug } }} className={link}>
+            <Link key={g.slug} href={{ pathname: "/rehber/[konu]", params: { konu: g.slug } }} prefetch={false} className={link}>
               {pick(g.badge, locale)}
             </Link>
           ))}
+          <Link href={{ pathname: "/", hash: "sss" }} className={link}>{t("helpCenter")}</Link>
           <Link href={{ pathname: "/", hash: "sss-cancel" }} className={link}>{t("cancel")}</Link>
         </nav>
         <nav aria-label={t("popular")} className="flex flex-col gap-2">
@@ -83,13 +86,16 @@ export async function SiteFooter() {
 
 /** Diğer sayfaların sade altbilgisi (Destination.dc.html). */
 export async function SimpleFooter() {
-  const t = await getTranslations("common");
+  const [t, locale] = await Promise.all([getTranslations("common"), getLocale()]);
   return (
     <footer className="bg-field">
       <div className="mx-auto flex max-w-page flex-wrap justify-between gap-3 px-4 pb-10 pt-7 md:px-6 text-sm text-muted">
         <span>© {brand.name}</span>
         <SocialLinks compact />
-        <span className="flex gap-5">
+        <span className="flex flex-wrap gap-5">
+          <Link href="/rehber" prefetch={false} className="text-muted">
+            {locale === "tr" ? "Rehberler" : locale === "en" ? "Guides" : locale === "de" ? "Ratgeber" : "Reisgidsen"}
+          </Link>
           <Link href={{ pathname: "/", hash: "sss" }} className="text-muted">{t("footer.help")}</Link>
           <Link href="/gizlilik" className="text-muted">{t("footer.privacy")}</Link>
           <Link href="/kosullar" className="text-muted">{t("footer.terms")}</Link>

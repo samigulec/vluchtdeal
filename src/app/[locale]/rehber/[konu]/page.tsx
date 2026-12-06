@@ -4,7 +4,9 @@ import { setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { TelegramCta } from "@/components/TelegramCta";
+import { TrackedExternalLink } from "@/components/TrackedExternalLink";
 import { CompensationBanner } from "@/components/route/CompensationBanner";
+import { esimPartnerUrl, isAffiliate } from "@/config/affiliate";
 import { BRAND_SAME_AS, brand } from "@/config/brand";
 import { AIRLINE_HUBS } from "@/data/airline-hubs";
 import { AIRPORT_HUBS } from "@/data/airport-hubs";
@@ -34,6 +36,7 @@ const l = (nl: string, tr: string, en: string, de?: string): L => ({
 
 const UI = {
   home: l("Home", "Ana sayfa", "Home", "Startseite"),
+  guides: l("Reisgidsen", "Seyahat rehberleri", "Travel guides", "Reiseratgeber"),
   faqTitle: l("Veelgestelde vragen", "Sık sorulan sorular", "Frequently asked questions", "Häufig gestellte Fragen"),
   moreGuides: l("Meer reisgidsen", "Diğer rehberler", "More travel guides", "Weitere Ratgeber"),
   quickLinks: l("Direct prijzen vergelijken", "Hemen fiyatları karşılaştır", "Compare live fares", "Direkt Preise vergleichen"),
@@ -62,14 +65,20 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
   setRequestLocale(locale);
 
   const pageUrl = absoluteUrl({ pathname: "/rehber/[konu]", params: { konu } }, locale);
+  const guidesUrl = absoluteUrl("/rehber", locale);
   const homeUrl = absoluteUrl("/", locale);
+  const esimUrl =
+    spec.slug === "esim-buiten-de-eu" && isAffiliate()
+      ? esimPartnerUrl({ city: "Turkije", iata: "IST", locale })
+      : null;
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: pick(UI.home, locale), item: homeUrl },
-      { "@type": "ListItem", position: 2, name: pick(spec.badge, locale), item: pageUrl },
+      { "@type": "ListItem", position: 2, name: pick(UI.guides, locale), item: guidesUrl },
+      { "@type": "ListItem", position: 3, name: pick(spec.badge, locale), item: pageUrl },
     ],
   };
   const articleLd = {
@@ -103,6 +112,10 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm font-bold text-muted">
           <Link href="/" className="text-muted no-underline hover:text-primary">
             {pick(UI.home, locale)}
+          </Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/rehber" prefetch={false} className="text-muted no-underline hover:text-primary">
+            {pick(UI.guides, locale)}
           </Link>
           <span aria-hidden="true">/</span>
           <span className="text-ink">{pick(spec.badge, locale)}</span>
@@ -172,6 +185,37 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
           ))}
         </section>
 
+        {esimUrl && (
+          <section className="flex flex-col justify-between gap-4 rounded-[30px] border-2 border-solid border-emerald-200 bg-green-soft p-6 md:flex-row md:items-center md:p-7">
+            <div className="flex flex-col gap-1">
+              <h2 className="m-0 font-display text-[22px] font-bold text-ink md:text-[25px]">
+                {locale === "tr"
+                  ? "Uçmadan önce eSIM paketini 2 dakikada hazırla"
+                  : locale === "en"
+                    ? "Get your non-EU travel eSIM ready in 2 minutes"
+                    : "Regel je reis-eSIM voor Turkije, Marokko, Dubai of Curaçao"}
+              </h2>
+              <p className="m-0 text-sm font-semibold text-muted">
+                {locale === "tr"
+                  ? "Ortaklık bağlantısı (Airalo): indiğinde yüksek roaming ücreti olmadan 4G/5G."
+                  : locale === "en"
+                    ? "Partner link (Airalo): instant 4G/5G on arrival with zero roaming fees."
+                    : "Partnerlink (Airalo): direct 4G/5G na landing zonder roamingkosten."}
+              </p>
+            </div>
+            <TrackedExternalLink
+              href={esimUrl}
+              target="_blank"
+              rel="sponsored noopener noreferrer"
+              eventName="esim_click"
+              eventParams={{ placement: "guide_esim", locale }}
+              className="inline-flex min-h-[48px] flex-none items-center justify-center whitespace-nowrap rounded-pill bg-primary px-6 font-display text-[15px] font-semibold text-white no-underline hover:bg-primary-dark"
+            >
+              {locale === "tr" ? "eSIM paketlerine bak →" : locale === "en" ? "View eSIM plans →" : "Bekijk eSIM-bundels →"}
+            </TrackedExternalLink>
+          </section>
+        )}
+
         <CompensationBanner
           locale={locale}
           placement={spec.slug === "vlucht-vertraagd-vergoeding" ? "guide_eu261" : `guide_${spec.slug}`}
@@ -202,6 +246,7 @@ export default async function GuidePage({ params }: { params: Promise<Params> })
                 <Link
                   key={g.slug}
                   href={{ pathname: "/rehber/[konu]", params: { konu: g.slug } }}
+                  prefetch={false}
                   className="inline-flex min-h-[42px] items-center rounded-pill border-2 border-solid border-line bg-white px-4 py-1.5 text-sm font-extrabold text-ink no-underline hover:border-primary hover:text-primary"
                 >
                   {pick(g.badge, locale)}

@@ -91,6 +91,15 @@ export const routing = defineRouting({
       es: "/aerolineas/[havayolu]",
       it: "/compagnie/[havayolu]",
     },
+    "/rehber": {
+      tr: "/rehber",
+      en: "/guides",
+      nl: "/gids",
+      de: "/ratgeber",
+      fr: "/guides",
+      es: "/guias",
+      it: "/guide",
+    },
     "/rehber/[konu]": {
       tr: "/rehber/[konu]",
       en: "/guides/[konu]",

@@ -13,6 +13,7 @@ type Href =
   | "/"
   | "/firsatlar"
   | "/arac-kiralama"
+  | "/rehber"
   | "/gizlilik"
   | "/kosullar"
   | { pathname: "/tatiller/[sezon]"; params: { sezon: string } }
@@ -33,6 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/firsatlar",
     "/arac-kiralama",
+    "/rehber",
     ...getAllGuideSlugs().map((konu) => ({ pathname: "/rehber/[konu]" as const, params: { konu } })),
     ...getAllAirportHubSlugs().map((havalimani) => ({ pathname: "/kalkis/[havalimani]" as const, params: { havalimani } })),
     ...getAllCountryHubSlugs().map((ulke) => ({ pathname: "/ulkeler/[ulke]" as const, params: { ulke } })),

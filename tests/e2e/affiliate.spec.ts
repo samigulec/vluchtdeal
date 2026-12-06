@@ -588,7 +588,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Ortaklık görünürlük şeritleri (ana sayfa, /deals ve rehber tazminat kutusu) hatasız görünür", async ({ page }) => {
+  test("Ortaklık görünürlük şeritleri (ana sayfa, /deals, /gids vitrini ve 4 yeni rehber) hatasız görünür", async ({ page, request }) => {
     const errors = trackErrors(page);
 
     await page.goto("/", { waitUntil: "networkidle" });
@@ -597,8 +597,32 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await page.goto("/deals", { waitUntil: "networkidle" });
     await expect(page.getByTestId("travel-services-compact")).toBeVisible();
 
+    await page.goto("/gids", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/reisgidsen/i);
+    await expect(page.getByTestId("travel-services-compact")).toBeVisible();
+
+    for (const [slug, headingRe] of [
+      ["esim-buiten-de-eu", /eSIM buiten de EU/i],
+      ["parkeren-luchthaven-nederland", /Parkeren bij Schiphol/i],
+      ["beste-reistijd-turkije-spanje-griekenland", /Beste reistijd/i],
+      ["vliegen-met-kinderen-tips", /Vliegen met kinderen/i],
+    ] as const) {
+      await page.goto(`/gids/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("h1")).toContainText(headingRe);
+      await expect(page.getByTestId("compensation-banner")).toBeVisible();
+    }
+
     await page.goto("/gids/handbagage-regels", { waitUntil: "networkidle" });
     await expect(page.getByTestId("compensation-banner")).toBeVisible();
+
+    const sm = await (await request.get("/sitemap.xml")).text();
+    expect(sm).toContain("/gids");
+    expect(sm).toContain("/gids/esim-buiten-de-eu");
+    expect(sm).toContain("/gids/parkeren-luchthaven-nederland");
+    expect(sm).toContain("/gids/beste-reistijd-turkije-spanje-griekenland");
+    expect(sm).toContain("/gids/vliegen-met-kinderen-tips");
 
     expect(errors).toEqual([]);
   });

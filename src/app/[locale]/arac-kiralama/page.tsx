@@ -51,6 +51,12 @@ const COPY = {
     "Vergleiche lokale Autovermietungen in der Türkei, Spanien, Portugal, Griechenland, Italien, Marokko und Dubai direkt am Flughafen.",
   ),
   ctaPrimary: l("Vergelijk beschikbare huurauto's →", "Uygun araçları karşılaştır →", "Compare available cars →", "Verfügbare Mietwagen ansehen →"),
+  widgetTip: l(
+    "Tip: de zoekbox start op Turkije (Antalya), maar je kunt direct elk ander land of vliegveld kiezen — zoals Spanje, Portugal, Griekenland, Italië, Marokko of Dubai.",
+    "İpucu: arama kutusu varsayılan olarak Türkiye (Antalya) ile açılır; kutu içinden İspanya, Portekiz, Yunanistan, İtalya, Fas veya Dubai dahil dilediğin şehri seçebilirsin.",
+    "Tip: the search box opens on Turkey (Antalya) by default, and you can switch to Spain, Portugal, Greece, Italy, Morocco or Dubai right inside the widget.",
+    "Tipp: Das Suchfeld startet mit der Türkei (Antalya), du kannst aber direkt Spanien, Portugal, Griechenland, Italien, Marokko oder Dubai wählen.",
+  ),
   partnerNote: l(
     "Partnerlink (Localrent): je boekt rechtstreeks bij de verhuurder zonder extra kosten via vluchtdeal.nl.",
     "Ortaklık bağlantısı (Localrent): rezervasyon doğrudan sağlayıcıda tamamlanır, ödediğin fiyat değişmez.",
@@ -201,7 +207,10 @@ export default async function CarRentalPage({ params }: { params: Promise<{ loca
           </p>
 
           {widgetSrc ? (
-            <CarWidget src={widgetSrc} />
+            <div className="flex flex-col gap-2.5">
+              <p className="m-0 text-sm font-bold text-ink">{pick(COPY.widgetTip, locale)}</p>
+              <CarWidget src={widgetSrc} />
+            </div>
           ) : mainCarUrl ? (
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <TrackedExternalLink
