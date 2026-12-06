@@ -6,7 +6,7 @@ import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
 import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, expandCode, findAirport } from "@/data/airports";
-import { AIRPORT_HUBS, airportHubBySlug, getAllAirportHubSlugs } from "@/data/airport-hubs";
+import { AIRPORT_HUBS, airportHubBySlug } from "@/data/airport-hubs";
 import { COUNTRY_HUBS } from "@/data/country-hubs";
 import { GUIDES } from "@/data/guides";
 import { pick, type L } from "@/data/mock/routes";
@@ -23,11 +23,7 @@ import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; havalimani: string };
 
-export const revalidate = 21600; // 6 saat ISR
-
-export function generateStaticParams() {
-  return getAllAirportHubSlugs().map((havalimani) => ({ havalimani }));
-}
+export const dynamic = "force-dynamic";
 
 const UI = {
   home: { tr: "Ana sayfa", en: "Home", nl: "Home", de: "Startseite", fr: "Accueil", es: "Inicio", it: "Home" } satisfies L,

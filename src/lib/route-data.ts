@@ -331,6 +331,7 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
   if (datesRes.status === "fulfilled") {
     for (const item of datesRes.value) {
       if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at || !item.return_at) continue;
+      if (item.airline?.trim().toUpperCase() === "MW") continue;
       const dep = item.departure_at.slice(0, 10);
       const ret = item.return_at.slice(0, 10);
       const nights = daysBetween(dep, ret);
@@ -342,7 +343,9 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
   const today = todayIso();
   const monthlyByYm: Record<string, MonthlyRouteEntry> = {};
   for (const { ym, item } of pool) {
+    if (item.airline?.trim().toUpperCase() === "MW") continue;
     const entry = toMonthlyEntry(item);
+    if (entry.date < today) continue;
     const prev = monthlyByYm[ym];
     const isUltraFresh =
       !!entry.seenAt &&
@@ -381,7 +384,7 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
  * Rota sayfaları (/ucuslar/...) ve ana sayfa popüler uçuş kartlarının paylaştığı 12 aylık Travelpayouts önbelleği.
  * Aynı (kalkış, varış) çifti için `grouped_prices` + `prices_for_dates` birleşir; ana sayfa ile rota sayfası aynı veriyi okur.
  */
-export const cachedRouteMonthly = unstable_cache(fetchRouteMonthly.bind(null), ["route-monthly-v2"], {
+export const cachedRouteMonthly = unstable_cache(fetchRouteMonthly.bind(null), ["route-monthly-v3"], {
   revalidate: ROUTE_CACHE_TTL,
   tags: ["route-monthly"],
 });
@@ -413,6 +416,7 @@ async function fetchRouteLiveRaw(origin: string, destination: string): Promise<R
     if (r.status !== "fulfilled") continue;
     for (const item of Object.values(r.value)) {
       if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at || !item.return_at) continue;
+      if (item.airline?.trim().toUpperCase() === "MW") continue;
       const dep = item.departure_at.slice(0, 10);
       const ret = item.return_at.slice(0, 10);
       if (dep < minDate || ret <= dep) continue;
@@ -437,7 +441,7 @@ async function fetchRouteLiveRaw(origin: string, destination: string): Promise<R
   return { monthlyByYm, dailyItems };
 }
 
-const cachedRouteLive = unstable_cache(fetchRouteLiveRaw.bind(null), ["route-live-v1"], { revalidate: ROUTE_CACHE_TTL });
+const cachedRouteLive = unstable_cache(fetchRouteLiveRaw.bind(null), ["route-live-v2"], { revalidate: ROUTE_CACHE_TTL });
 
 /** Bugünden başlayarak önümüzdeki 12 ayın her takvim ayı (0..11) için karşılık gelen YYYY-MM değeri. */
 function upcomingYearMonths(today: string): string[] {
@@ -640,8 +644,11 @@ export async function getRoutePageData(fromSlug: string, toSlug: string): Promis
   const cheapestMonth = knownMonths.length ? [...knownMonths].sort((a, b) => a.price - b.price)[0] : null;
   const defaultMonth = cheapestMonth ? cheapestMonth.month : Number(today.slice(5, 7)) - 1;
 
-  // En ucuz yaklaşan tarihler: 3 aylık gün verisinden en fazla 6 adet; yetersizse aylık kayıtlardan tamamla
-  let deals: RouteDealView[] = raw.dailyItems.slice(0, 6).map((d) => ({
+  // En ucuz yaklaşan tarihler: 3 aylık gün verisinden en fazla 6 adet (geçmiş tarihler ve "MW" hayalet kayıtlar hariç)
+  let deals: RouteDealView[] = raw.dailyItems
+    .filter((d) => d.date >= today && d.returnDate > d.date && d.airline.trim().toUpperCase() !== "MW")
+    .slice(0, 6)
+    .map((d) => ({
     date: d.date,
     returnDate: d.returnDate,
     nightsCount: Math.max(1, daysBetween(d.date, d.returnDate)),

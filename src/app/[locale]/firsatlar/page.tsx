@@ -16,7 +16,7 @@ import { listPublishedDeals, type DealRow } from "@/lib/deal-store";
 import { formatDayWithWeekday, formatRange } from "@/lib/dates";
 import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
-import { airlineName } from "@/lib/providers/travelpayouts";
+import { knownAirlineName } from "@/lib/airlines";
 import { searchHref } from "@/lib/search";
 import { alternatesFor, socialMeta } from "@/lib/seo";
 
@@ -215,7 +215,7 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
 
                       <p className="m-0 text-sm font-bold text-muted">
                         {formatRange(best.depart, best.return_date ?? undefined, loc)}
-                        {best.airline && ` · ${airlineName(best.airline)}`}
+                        {best.airline && knownAirlineName(best.airline) ? ` · ${knownAirlineName(best.airline)}` : ""}
                         {stops && ` · ${stops}`}
                       </p>
                     </div>
