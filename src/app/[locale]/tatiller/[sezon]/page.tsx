@@ -4,16 +4,18 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
+import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, expandCode, findAirport } from "@/data/airports";
+import { GUIDES } from "@/data/guides";
 import { getAllHolidaySlugs, HOLIDAYS, holidayBySlug } from "@/data/holidays";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
+import { knownAirlineName } from "@/lib/airlines";
 import { toTry } from "@/lib/currency";
 import { getRates } from "@/lib/currency-server";
 import { formatDayShort, formatRangeShort } from "@/lib/dates";
 import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
-import { airlineName } from "@/lib/providers/travelpayouts";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
 import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
@@ -117,7 +119,7 @@ export default async function HolidaySeasonPage({
             date = hits[0].date;
             returnDate = hits[0].returnDate!;
             seenDate = hits[0].seenAt;
-            airline = hits[0].airline ? airlineName(hits[0].airline) : null;
+            airline = hits[0].airline ? (knownAirlineName(hits[0].airline) ?? null) : null;
           }
         }
       }
@@ -146,6 +148,8 @@ export default async function HolidaySeasonPage({
   );
 
   const pageUrl = absoluteUrl({ pathname: "/tatiller/[sezon]", params: { sezon } }, locale);
+  const extrasTarget =
+    cards.find((c) => ["TR", "ES", "PT", "GR", "IT", "MA", "AE"].includes(findAirport(c.destTp)?.country ?? "")) ?? cards[0];
   const breadcrumbLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -292,6 +296,16 @@ export default async function HolidaySeasonPage({
           </div>
         </section>
 
+        {extrasTarget && (
+          <TripExtras
+            city={extrasTarget.city}
+            iata={extrasTarget.destTp}
+            checkin={extrasTarget.date}
+            checkout={extrasTarget.returnDate}
+            locale={locale}
+          />
+        )}
+
         <section className="flex flex-col gap-4 rounded-[30px] bg-field p-6 md:p-8">
           <h2 className="m-0 font-display text-[26px] font-bold text-ink">{pick(UI.faqTitle, locale)}</h2>
           <div className="flex flex-col gap-3">
@@ -314,6 +328,15 @@ export default async function HolidaySeasonPage({
                 className="inline-flex min-h-[44px] items-center rounded-pill border-2 border-solid border-line bg-white px-5 font-display text-base font-semibold text-ink no-underline hover:border-primary hover:text-primary"
               >
                 {pick(h.badge, locale)}
+              </Link>
+            ))}
+            {GUIDES.map((g) => (
+              <Link
+                key={g.slug}
+                href={{ pathname: "/rehber/[konu]", params: { konu: g.slug } }}
+                className="inline-flex min-h-[44px] items-center rounded-pill border-2 border-solid border-line bg-white px-5 font-display text-base font-semibold text-primary no-underline hover:border-primary"
+              >
+                {pick(g.badge, locale)}
               </Link>
             ))}
           </div>

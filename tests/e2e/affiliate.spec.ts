@@ -458,12 +458,16 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const dlmHtml = await (await request.get("/vluchten/amsterdam/dalaman", { headers: { "accept-language": "" } })).text();
     expect(dlmHtml).toContain("Dalaman Turkije");
 
-    // Havayolu SEO hub sayfaları (Corendon, Transavia, Pegasus, SunExpress)
+    // Havayolu SEO hub sayfaları (8 NL havayolu)
     for (const [slug, label] of [
       ["corendon", "Corendon"],
       ["transavia", "Transavia"],
       ["pegasus", "Pegasus"],
       ["sunexpress", "SunExpress"],
+      ["ryanair", "Ryanair"],
+      ["klm", "KLM"],
+      ["tui", "TUI fly"],
+      ["easyjet", "easyJet"],
     ] as const) {
       await page.goto(`/vliegtickets/${slug}`, { waitUntil: "networkidle" });
       await expect(page.locator("html")).toHaveAttribute("lang", "nl");
@@ -472,6 +476,23 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
     }
+
+    // Yeni Akdeniz ülke hub sayfaları (Yunanistan, İtalya, Portekiz)
+    for (const [slug, city] of [
+      ["griekenland", "Kreta"],
+      ["italie", "Rome"],
+      ["portugal", "Lissabon"],
+    ] as const) {
+      await page.goto(`/bestemmingen/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("main")).toContainText(city);
+      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+    }
+
+    // AB rota sayfasında el bagajı tablosu ve /gids/handbagage-regels iç bağlantısı
+    await page.goto("/vluchten/eindhoven/barcelona", { waitUntil: "networkidle" });
+    await expect(page.locator("#baggage-guide-title")).toBeVisible();
+    await expect(page.locator('a[href="/gids/handbagage-regels"]')).toBeVisible();
 
     // Eski Türkçe şehir slug'larından kanonik Felemenkçe slug'lara kalıcı 301 yönlendirme
     for (const [oldPath, expectedPath] of [
@@ -540,6 +561,13 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(sm).toContain("/vliegtickets/transavia");
     expect(sm).toContain("/vliegtickets/pegasus");
     expect(sm).toContain("/vliegtickets/sunexpress");
+    expect(sm).toContain("/vliegtickets/ryanair");
+    expect(sm).toContain("/vliegtickets/klm");
+    expect(sm).toContain("/vliegtickets/tui");
+    expect(sm).toContain("/vliegtickets/easyjet");
+    expect(sm).toContain("/bestemmingen/griekenland");
+    expect(sm).toContain("/bestemmingen/italie");
+    expect(sm).toContain("/bestemmingen/portugal");
 
     expect(errors).toEqual([]);
   });

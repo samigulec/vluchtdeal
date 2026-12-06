@@ -3,7 +3,15 @@
 // /vliegtickets/pegasus (100–1K, Orta), /vliegtickets/sunexpress (100–1K, Orta).
 import type { L } from "./mock/routes";
 
-export type AirlineHubSlug = "corendon" | "transavia" | "pegasus" | "sunexpress";
+export type AirlineHubSlug =
+  | "corendon"
+  | "transavia"
+  | "pegasus"
+  | "sunexpress"
+  | "ryanair"
+  | "klm"
+  | "tui"
+  | "easyjet";
 
 export type AirlineHubFaq = { q: L; a: L };
 
@@ -381,6 +389,342 @@ export const AIRLINE_HUBS: AirlineHubSpec[] = [
           "Ja, SunExpress heeft naast Amsterdam (AMS) en Düsseldorf (DUS) ook directe routes vanaf Eindhoven (EIN), Rotterdam (RTM) en Brussel (BRU), met name naar Antalya en Izmir.",
           "Evet, Amsterdam (AMS) ve Düsseldorf (DUS) dışında Eindhoven (EIN), Rotterdam (RTM) ve Brüksel'den (BRU) özellikle Antalya ve İzmir'e direkt seferleri bulunur.",
           "Yes, alongside Amsterdam (AMS) and Düsseldorf (DUS), SunExpress operates direct routes from Eindhoven (EIN), Rotterdam (RTM) and Brussels (BRU).",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "ryanair",
+    name: "Ryanair",
+    iataCodes: ["FR", "RK", "RR", "AL"],
+    badge: l("Ryanair vliegtickets", "Ryanair Uçak Biletleri", "Ryanair Flights", "Ryanair Flüge"),
+    metaTitle: l(
+      "Ryanair vliegtickets vergelijken — Eindhoven, Brussel & Weeze deals",
+      "Ryanair uçak biletleri — Eindhoven, Brüksel ve Düsseldorf çıkışlı fırsatlar",
+      "Compare Ryanair flights from Eindhoven, Brussels & nearby hubs",
+      "Ryanair Flüge vergleichen — Eindhoven, Brüssel & Niederrhein",
+    ),
+    metaDescription: l(
+      "Goedkope Ryanair vliegtickets vanaf Eindhoven, Amsterdam, Brussel en Düsseldorf naar Londen, Málaga, Alicante, Mallorca, Faro, Rome, Milaan en Dublin. Vergelijk live prijzen.",
+      "Eindhoven, Amsterdam ve Brüksel'den Londra, Málaga, Alicante, Mallorca, Faro, Roma ve Milano'ya Ryanair uçuşlarını canlı karşılaştır.",
+      "Compare cheap Ryanair flights from Eindhoven, Amsterdam and Brussels to London, Málaga, Alicante, Mallorca, Faro, Rome, Milan and Dublin.",
+      "Vergleiche günstige Ryanair Flüge ab Eindhoven, Amsterdam und Brüssel nach London, Málaga, Alicante, Mallorca, Faro, Rom und Mailand.",
+    ),
+    h1: l(
+      "Ryanair vliegtickets vergelijken vanaf Eindhoven & Nederland",
+      "Eindhoven ve Hollanda'dan Ryanair uçak biletleri",
+      "Compare Ryanair flights from Eindhoven & the Netherlands",
+      "Ryanair Flüge ab Eindhoven & den Niederlanden vergleichen",
+    ),
+    lead: l(
+      "Ryanair is vaak de goedkoopste keuze voor stedentrips en zonvakanties vanaf Eindhoven Airport (EIN) en Brussel Charleroi naar Londen, Spanje, Portugal, Italië en Ierland. Vergelijk de actuele retourprijzen van Ryanair direct naast Transavia, easyJet en Vueling.",
+      "Ryanair, Eindhoven (EIN) ve Brüksel'den Londra, İspanya, Portekiz, İtalya ve İrlanda'ya sık sık en ucuz direkt biletleri sunar. Canlı fiyatları Transavia, easyJet ve Vueling ile yan yana karşılaştır.",
+      "Ryanair is frequently the lowest-cost option for city breaks and sun trips from Eindhoven (EIN) and Brussels to London, Spain, Portugal, Italy and Ireland. Compare live fares side by side.",
+      "Ryanair bietet ab Eindhoven und Brüssel oft die günstigsten Direktflüge nach London, Spanien, Portugal, Italien und Irland.",
+    ),
+    hubs: ["EIN", "BRU", "AMS", "DUS", "RTM"],
+    destinations: ["LHR", "AGP", "ALC", "PMI", "FAO", "FCO", "MXP", "DUB"],
+    highlights: [
+      {
+        title: l("Grootste basis in Eindhoven", "Eindhoven'daki en güçlü üs", "Major Eindhoven base"),
+        text: l(
+          "Vanaf Eindhoven Airport (EIN) biedt Ryanair tientallen directe Europese routes met zeer scherpe basistarieven, vaak onder €60 retour buiten de schoolvakanties.",
+          "Eindhoven Havalimanı'ndan (EIN) Avrupa'nın onlarca şehrine direkt seferler ve okul tatili dışında sıkça €60 altı gidiş-dönüş fırsatları.",
+          "Dozens of direct European routes from Eindhoven Airport (EIN), frequently under €60 return outside school holidays.",
+        ),
+      },
+      {
+        title: l("Alleen kleine tas in het basistarief", "Temel pakette koltuk altı çanta", "Under-seat bag in base fare"),
+        text: l(
+          "Het goedkoopste Ryanair-tarief bevat een kleine tas onder de stoel (40×20×25 cm). Wil je een rolkoffer of ruimbagage meenemen? Vergelijk dan direct de totaalprijs met Transavia of KLM.",
+          "En ucuz Ryanair paketinde yalnızca koltuk altı küçük çanta (40×20×25 cm) dahildir. Kabin veya büyük valiz gerekiyorsa toplam fiyatı Transavia veya KLM ile kıyasla.",
+          "Base fares include one small under-seat bag (40×20×25 cm). If you need a cabin trolley or checked bag, compare total prices with Transavia or KLM.",
+        ),
+      },
+      {
+        title: l("Check de aankomstluchthaven", "Varış havalimanını kontrol et", "Check the arrival airport"),
+        text: l(
+          "Ryanair vliegt vaak op secundaire luchthavens zoals Londen Stansted (STN) of Milaan Bergamo (BGY). Houd rekening met de trein- of bustijd naar het centrum.",
+          "Ryanair sıklıkla Londra Stansted (STN) veya Milano Bergamo (BGY) gibi ikincil havalimanlarına iner; şehir merkezi transferini hesaba kat.",
+          "Ryanair often serves secondary airports such as London Stansted (STN) or Milan Bergamo (BGY) — factor in airport transfer time.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l(
+          "Vanaf welke luchthavens vliegt Ryanair in Nederland?",
+          "Ryanair Hollanda'da hangi havalimanlarından kalkıyor?",
+          "Which Dutch airports does Ryanair fly from?",
+        ),
+        a: l(
+          "Ryanair heeft zijn grootste Nederlandse netwerk op Eindhoven Airport (EIN) en vliegt ook beperkt vanaf Amsterdam Schiphol (AMS) en Maastricht. Net over de grens zijn Weeze (NRN) en Brussel Charleroi (CRL) grote Ryanair-hubs.",
+          "Ryanair'in Hollanda'daki ana üssü Eindhoven (EIN) olup sınırlı sayıda Amsterdam Schiphol (AMS) seferi vardır; sınır ötesinde Weeze (NRN) ve Brüksel Charleroi (CRL) de büyük üsleridir.",
+          "Ryanair's main Dutch base is Eindhoven (EIN), plus select Amsterdam (AMS) routes, and major cross-border hubs at Weeze (NRN) and Brussels Charleroi (CRL).",
+        ),
+      },
+      {
+        q: l(
+          "Welke handbagage is gratis bij Ryanair?",
+          "Ryanair'de hangi el bagajı ücretsizdir?",
+          "What hand luggage is free on Ryanair?",
+        ),
+        a: l(
+          "Eén klein persoonlijk item van maximaal 40×20×25 cm dat onder de stoel voor je past. Een grotere trolley voor het bagagevak vereist Priority of een bijgeboekte koffer.",
+          "Ön koltuğun altına sığan en fazla 40×20×25 cm boyutunda 1 küçük kişisel çanta ücretsizdir; üst dolap kabin valizi ek pakete tabidir.",
+          "One small personal bag up to 40×20×25 cm that fits under the seat in front of you; overhead cabin bags require Priority.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "klm",
+    name: "KLM",
+    iataCodes: ["KL", "WA"],
+    badge: l("KLM vliegtickets", "KLM Uçak Biletleri", "KLM Flights", "KLM Flüge"),
+    metaTitle: l(
+      "KLM vliegtickets vergelijken vanaf Amsterdam Schiphol — Europa & verre reizen",
+      "KLM uçak biletleri — Amsterdam Schiphol'den Avrupa, Curaçao ve Amerika",
+      "Compare KLM flights from Amsterdam Schiphol — Europe & long-haul",
+      "KLM Flüge ab Amsterdam Schiphol vergleichen — Europa & Fernreisen",
+    ),
+    metaDescription: l(
+      "Vergelijk actuele KLM vliegtickets vanaf Amsterdam Schiphol (AMS) naar Barcelona, Lissabon, Rome, Londen, Curaçao, New York, Istanbul en Athene direct naast andere airlines.",
+      "Amsterdam Schiphol'den (AMS) Barselona, Lizbon, Roma, Londra, Curaçao, New York, İstanbul ve Atina'ya KLM biletlerini alternatiflerle karşılaştır.",
+      "Compare live KLM fares from Amsterdam Schiphol (AMS) to Barcelona, Lisbon, Rome, London, Curaçao, New York, Istanbul and Athens.",
+      "Vergleiche aktuelle KLM Flüge ab Amsterdam Schiphol (AMS) nach Barcelona, Lissabon, Rom, London, Curaçao, New York und Istanbul.",
+    ),
+    h1: l(
+      "KLM vliegtickets vergelijken vanaf Amsterdam Schiphol",
+      "Amsterdam Schiphol'den KLM uçak biletlerini karşılaştır",
+      "Compare KLM flights from Amsterdam Schiphol",
+      "KLM Flüge ab Amsterdam Schiphol vergleichen",
+    ),
+    lead: l(
+      "KLM vliegt rechtstreeks vanaf Amsterdam Schiphol (AMS) naar bijna alle grote Europese steden én intercontinentale toppers zoals Curaçao en New York — altijd inclusief rolkoffer in de cabine. Vergelijk KLM-prijzen live naast Transavia, easyJet en andere luchtvaartmaatschappijen.",
+      "KLM, Amsterdam Schiphol'den (AMS) neredeyse tüm büyük Avrupa şehirlerine ve Curaçao ile New York gibi uzun hatlara kabin valizi dahil direkt uçar. KLM fiyatlarını diğer havayollarıyla canlı karşılaştır.",
+      "KLM flies direct from Amsterdam Schiphol (AMS) across Europe plus long-haul favorites like Curaçao and New York, with an overhead cabin bag included on standard Economy tickets.",
+      "KLM fliegt direkt ab Amsterdam Schiphol zu fast allen europäischen Metropolen sowie nach Curaçao und New York.",
+    ),
+    hubs: ["AMS", "DUS", "BRU"],
+    destinations: ["BCN", "LIS", "FCO", "LHR", "CUR", "JFK", "IST", "ATH"],
+    highlights: [
+      {
+        title: l("Handbagage + persoonlijk item inbegrepen", "Kabin valizi + kişisel çanta dahil", "Cabin bag + personal item included"),
+        text: l(
+          "Bij KLM Economy (ook Light) neem je standaard een trolley (55×35×25 cm) én een kleine tas mee (samen max. 12 kg) — vaak voordeliger dan een budgetticket plus bagage.",
+          "KLM Economy (Light dahil) biletlerinde 55×35×25 cm kabin valizi + küçük çanta (toplam 12 kg) standart dahildir — bagaj eklenince bütçe havayollarından ucuz çıkabilir.",
+          "Standard KLM Economy fares include a 55×35×25 cm cabin bag plus a small personal item (12 kg combined), often beating budget fares once bags are added.",
+        ),
+      },
+      {
+        title: l("Centrale luchthavens & gunstige tijden", "Merkezi havalimanları & iyi saatler", "Primary airports & schedules"),
+        text: l(
+          "KLM landt op de hoofdluchthavens zoals Londen Heathrow (LHR), Parijs CDG, Rome Fiumicino (FCO) en Barcelona El Prat (BCN) met meerdere dagelijkse vertrektijden.",
+          "KLM, Londra Heathrow (LHR), Roma Fiumicino (FCO) ve Barselona El Prat (BCN) gibi ana havalimanlarına günde birden fazla seferle iner.",
+          "KLM flies into primary airports like London Heathrow (LHR), Rome Fiumicino (FCO) and Barcelona El Prat (BCN) with multiple daily departures.",
+        ),
+      },
+      {
+        title: l("KLM Werelddeal Weken & aanbiedingen", "Kampanya dönemleri & karşılaştırma", "Seasonal deals & comparison"),
+        text: l(
+          "Buiten de schoolvakanties en tijdens actieweken dalen KLM-retourtjes binnen Europa regelmatig richting €110–€160. Vergelijk altijd live met nabijgelegen dagen.",
+          "Okul tatilleri dışında KLM Avrupa gidiş-dönüş fiyatları sık sık €110–€160 bandına iner; yakın günlerle canlı karşılaştır.",
+          "Outside school holidays, European KLM return fares regularly drop into the €110–€160 range — compare nearby dates live.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l(
+          "Is handbagage altijd inbegrepen bij KLM?",
+          "KLM'de kabin valizi her zaman dahil mi?",
+          "Is a cabin bag included on KLM?",
+        ),
+        a: l(
+          "Ja, op KLM Economy-tickets (inclusief Light) mag je standaard 1 stuk handbagage van max. 55×35×25 cm én 1 klein accessoire meenemen, met een gezamenlijk gewicht tot 12 kg.",
+          "Evet, KLM Economy (Light dahil) biletlerinde toplam 12 kg'a kadar 1 adet 55×35×25 cm kabin valizi ve 1 kişisel eşya standart dahildir.",
+          "Yes, standard KLM Economy tickets (including Light) include 1 cabin bag (55×35×25 cm) plus 1 accessory up to 12 kg combined.",
+        ),
+      },
+      {
+        q: l(
+          "Wanneer is KLM goedkoper dan een budgetmaatschappij?",
+          "KLM ne zaman düşük maliyetli havayollarından ucuz olur?",
+          "When is KLM cheaper than a budget airline?",
+        ),
+        a: l(
+          "Zodra je een grote trolley (cabinekoffer) of ruimbagage nodig hebt, komt KLM inclusief bagage vaak goedkoper uit dan een los basistarief met dure bagagetoeslagen.",
+          "Kabin valizi veya uçak altı bagaj ekleyeceksen, KLM'nin bagaj dahil toplam fiyatı ek bagaj ücretli bütçe biletlerinden daha uyguna gelebilir.",
+          "Once you add a cabin trolley or checked suitcase, KLM's total price is often lower than a budget base fare plus baggage add-ons.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "tui",
+    name: "TUI fly",
+    iataCodes: ["OR", "TB", "X3", "BY"],
+    badge: l("TUI fly vliegtickets", "TUI fly Uçak Biletleri", "TUI fly Flights", "TUI fly Flüge"),
+    metaTitle: l(
+      "TUI fly vliegtickets vergelijken — Curaçao, Griekenland, Spanje & Turkije",
+      "TUI fly uçak biletleri — Hollanda'dan Curaçao, Yunanistan, İspanya ve Antalya",
+      "Compare TUI fly flights from the Netherlands — Curaçao, Greece, Spain & Turkey",
+      "TUI fly Flüge vergleichen — Curaçao, Griechenland, Spanien & Türkei",
+    ),
+    metaDescription: l(
+      "Losse TUI fly vliegtickets vergelijken vanaf Amsterdam, Eindhoven, Rotterdam en Brussel naar Curaçao, Antalya, Kreta, Rhodos, Mallorca, Málaga en Faro.",
+      "Amsterdam, Eindhoven, Rotterdam ve Brüksel'den Curaçao, Antalya, Girit, Rodos, Mallorca, Málaga ve Faro'ya TUI fly biletlerini karşılaştır.",
+      "Compare TUI fly flight-only tickets from Amsterdam, Eindhoven, Rotterdam and Brussels to Curaçao, Antalya, Crete, Rhodes, Mallorca, Málaga and Faro.",
+      "Vergleiche TUI fly Nur-Flug-Tickets ab Amsterdam, Eindhoven, Rotterdam und Brüssel nach Curaçao, Antalya, Kreta, Rhodos und Mallorca.",
+    ),
+    h1: l(
+      "TUI fly vliegtickets vergelijken vanaf Nederland",
+      "Hollanda'dan TUI fly uçak biletlerini karşılaştır",
+      "Compare TUI fly flights from the Netherlands",
+      "TUI fly Flüge ab den Niederlanden vergleichen",
+    ),
+    lead: l(
+      "TUI fly Nederland en België vliegen rechtstreeks naar populaire zonbestemmingen zoals Curaçao, Antalya, Kreta, Rhodos, Kos, Mallorca, Málaga en Faro. Vergelijk actuele prijzen van TUI fly direct naast Transavia, Corendon en KLM.",
+      "TUI fly Hollanda ve Belçika; Curaçao, Antalya, Girit, Rodos, Kos, Mallorca, Málaga ve Faro gibi güneş rotalarına direkt uçar. Güncel fiyatları Transavia, Corendon ve KLM ile tek ekranda karşılaştır.",
+      "TUI fly Netherlands and Belgium operate direct sun routes to Curaçao, Antalya, Crete, Rhodes, Kos, Mallorca, Málaga and Faro. Compare live prices alongside Transavia, Corendon and KLM.",
+      "TUI fly fliegt direkt zu beliebten Sonnenzielen wie Curaçao, Antalya, Kreta, Rhodos, Kos, Mallorca und Faro.",
+    ),
+    hubs: ["AMS", "EIN", "RTM", "BRU", "DUS"],
+    destinations: ["CUR", "AYT", "HER", "RHO", "PMI", "AGP", "FAO", "KGS"],
+    highlights: [
+      {
+        title: l("Sterk in zon- en eilandroutes", "Güneş ve ada rotalarında güçlü", "Strong on sun & island routes"),
+        text: l(
+          "Naast de ABC-eilanden (Curaçao) biedt TUI fly veel directe vakantieroutes naar de Griekse eilanden (Kreta, Rhodos, Kos), Spanje, Portugal en Turkije.",
+          "Curaçao'nun yanı sıra Yunan adaları (Girit, Rodos, Kos), İspanya, Portekiz ve Türkiye'ye yoğun direkt tatil seferleri.",
+          "Strong direct schedule to Curaçao, the Greek islands (Crete, Rhodes, Kos), Spain, Portugal and Turkey.",
+        ),
+      },
+      {
+        title: l("Vertrek vanaf 4 luchthavens", "4 farklı havalimanından kalkış", "Depart from 4 hubs"),
+        text: l(
+          "TUI fly vertrekt niet alleen vanaf Schiphol, maar ook vanaf Eindhoven, Rotterdam en Brussel — vergelijken tussen deze luchthavens bespaart vooral in de schoolvakanties.",
+          "Yalnızca Schiphol değil; Eindhoven, Rotterdam ve Brüksel kalkışlarını kıyaslamak özellikle okul tatillerinde büyük fark yaratır.",
+          "Departures from Amsterdam, Eindhoven, Rotterdam and Brussels — comparing airports saves heavily during school holidays.",
+        ),
+      },
+      {
+        title: l("Handbagage & stoelkeuze", "El bagajı ve koltuk seçimi", "Baggage & seat options"),
+        text: l(
+          "Bij losse TUI fly-tickets is een klein persoonlijk item onder de stoel standaard inbegrepen; grote handbagage en ruimbagage kies je naar wens bij.",
+          "Tek biletlerde koltuk altı küçük çanta standart dahildir; kabin valizi ve büyük bagaj isteğe göre eklenir.",
+          "Flight-only tickets include an under-seat personal item; overhead cabin bags and checked luggage are optional add-ons.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l(
+          "Kun je bij TUI ook losse vliegtickets boeken zonder hotel?",
+          "TUI'de otelsiz sadece uçak bileti alınabiliyor mu?",
+          "Can you book flight-only tickets with TUI fly?",
+        ),
+        a: l(
+          "Ja, TUI fly verkoopt ook losse retour- en enkele tickets. Via vluchtdeal.nl vergelijk je deze direct met Transavia, Corendon, KLM en andere maatschappijen.",
+          "Evet, TUI fly yalnızca uçak bileti de satar; vluchtdeal.nl üzerinden Transavia, Corendon ve KLM ile yan yana karşılaştırabilirsin.",
+          "Yes, TUI fly sells flight-only tickets, which you can compare directly alongside Transavia, Corendon and KLM on vluchtdeal.nl.",
+        ),
+      },
+      {
+        q: l(
+          "Vliegt TUI fly rechtstreeks naar Griekenland en Curaçao?",
+          "TUI fly Yunanistan ve Curaçao'ya direkt uçuyor mu?",
+          "Does TUI fly operate direct flights to Greece and Curaçao?",
+        ),
+        a: l(
+          "Ja, TUI fly vliegt het hele jaar door rechtstreeks van Amsterdam naar Curaçao en in het voorjaar, de zomer en herfst direct naar Kreta, Rhodos, Kos en Corfu.",
+          "Evet, yıl boyu Amsterdam–Curaçao ve ilkbahar–sonbahar sezonunda Girit, Rodos, Kos ve Korfu'ya direkt uçuşları vardır.",
+          "Yes, TUI fly operates year-round nonstop flights to Curaçao and seasonal nonstop flights to Crete, Rhodes, Kos and Corfu.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "easyjet",
+    name: "easyJet",
+    iataCodes: ["U2", "EC", "DS"],
+    badge: l("easyJet vliegtickets", "easyJet Uçak Biletleri", "easyJet Flights", "easyJet Flüge"),
+    metaTitle: l(
+      "easyJet vliegtickets vergelijken vanaf Amsterdam Schiphol — Stedentrips & zon",
+      "easyJet uçak biletleri — Amsterdam Schiphol'den Londra, Barselona, Roma ve Milano",
+      "Compare easyJet flights from Amsterdam Schiphol — City breaks & sun",
+      "easyJet Flüge ab Amsterdam Schiphol vergleichen — Städtereisen & Sonne",
+    ),
+    metaDescription: l(
+      "Vergelijk goedkope easyJet vliegtickets vanaf Amsterdam Schiphol (AMS) naar Londen, Barcelona, Milaan, Rome, Lissabon, Venetië, Napels en Praag. Altijd live prijzen.",
+      "Amsterdam Schiphol'den (AMS) Londra, Barselona, Milano, Roma, Lizbon, Venedik, Napoli ve Prag'a easyJet uçuşlarını canlı karşılaştır.",
+      "Compare cheap easyJet flights from Amsterdam Schiphol (AMS) to London, Barcelona, Milan, Rome, Lisbon, Venice, Naples and Prague.",
+      "Vergleiche günstige easyJet Flüge ab Amsterdam Schiphol (AMS) nach London, Barcelona, Mailand, Rom, Lissabon, Venedig und Prag.",
+    ),
+    h1: l(
+      "easyJet vliegtickets vergelijken vanaf Amsterdam Schiphol",
+      "Amsterdam Schiphol'den easyJet uçak biletlerini karşılaştır",
+      "Compare easyJet flights from Amsterdam Schiphol",
+      "easyJet Flüge ab Amsterdam Schiphol vergleichen",
+    ),
+    lead: l(
+      "easyJet heeft een grote basis op Amsterdam Schiphol (AMS) met scherpe directe vluchten naar Londen, Italië, Spanje, Portugal en Oost-Europa. Vergelijk actuele easyJet-tarieven direct naast KLM, Transavia en Vueling.",
+      "easyJet, Amsterdam Schiphol'deki (AMS) güçlü ağıyla Londra, İtalya, İspanya, Portekiz ve Orta Avrupa'ya uygun fiyatlı direkt seferler düzenler. Canlı fiyatları KLM, Transavia ve Vueling ile karşılaştır.",
+      "easyJet operates a major base at Amsterdam Schiphol (AMS) with affordable nonstop flights to London, Italy, Spain, Portugal and Central Europe. Compare live fares side by side.",
+      "easyJet betreibt eine große Basis in Amsterdam Schiphol mit günstigen Direktflügen nach London, Italien, Spanien und Portugal.",
+    ),
+    hubs: ["AMS", "DUS", "BRU"],
+    destinations: ["LHR", "BCN", "MXP", "FCO", "LIS", "VCE", "NAP", "PRG"],
+    highlights: [
+      {
+        title: l("Voordelig vanaf Schiphol zelf", "Doğrudan Schiphol'den ekonomik", "Budget fares right from Schiphol"),
+        text: l(
+          "In tegenstelling tot Ryanair vliegt easyJet grootschalig direct vanaf Amsterdam Schiphol (AMS) — ideaal als je met de trein naar Schiphol reist.",
+          "Ryanair'den farklı olarak easyJet doğrudan Amsterdam Schiphol'den (AMS) geniş bir ağla uçar — trenle ulaşım için idealdir.",
+          "Unlike Ryanair, easyJet operates extensively directly from Amsterdam Schiphol (AMS) — ideal for easy train access.",
+        ),
+      },
+      {
+        title: l("Ruime gratis kleine tas", "Cömert ücretsiz koltuk altı çanta", "Generous free under-seat bag"),
+        text: l(
+          "Het standaard easyJet-ticket bevat een kleine tas onder de stoel tot 45×36×20 cm — iets ruimer dan bij Ryanair en Transavia.",
+          "Standart easyJet biletinde 45×36×20 cm'ye kadar koltuk altı çanta ücretsizdir — Ryanair ve Transavia'dan biraz daha geniştir.",
+          "Standard easyJet fares include an under-seat bag up to 45×36×20 cm — slightly larger than Ryanair and Transavia.",
+        ),
+      },
+      {
+        title: l("Top voor Italië & Londen", "İtalya ve Londra için güçlü", "Great for Italy & London"),
+        text: l(
+          "Vooral naar Londen (Gatwick/Luton), Milaan, Rome, Venetië, Napels en Lissabon biedt easyJet vaak de scherpste directe retourtjes vanaf Amsterdam.",
+          "Özellikle Londra (Gatwick/Luton), Milano, Roma, Venedik, Napoli ve Lizbon hatlarında Amsterdam çıkışlı en uygun direkt biletler sıkça easyJet'te çıkar.",
+          "Particularly strong on London (Gatwick/Luton), Milan, Rome, Venice, Naples and Lisbon direct from Amsterdam.",
+        ),
+      },
+    ],
+    faqs: [
+      {
+        q: l(
+          "Wat zijn de handbagage-afmetingen bij easyJet?",
+          "easyJet ücretsiz el bagajı ölçüleri nedir?",
+          "What are easyJet's free cabin bag dimensions?",
+        ),
+        a: l(
+          "Gratis inbegrepen is 1 kleine tas onder de stoel van maximaal 45×36×20 cm (max. 15 kg, je moet hem zelf kunnen tillen). Een grote trolley (56×45×25 cm) boek je apart bij.",
+          "45×36×20 cm'ye kadar 1 koltuk altı çanta ücretsizdir; 56×45×25 cm büyük kabin valizi ayrı eklenir.",
+          "One under-seat bag up to 45×36×20 cm is included free; a larger overhead cabin bag (56×45×25 cm) can be added separately.",
+        ),
+      },
+      {
+        q: l(
+          "Vanaf welke terminal vertrekt easyJet op Schiphol?",
+          "easyJet Schiphol'de hangi terminalden kalkıyor?",
+          "Which terminal does easyJet use at Schiphol?",
+        ),
+        a: l(
+          "Op Schiphol vertrekken de meeste easyJet-vluchten doorgaans vanaf de M-pier (low-cost pier, Vertrekhal 3/4). Check op de vertrekdag altijd je boardingpass en de Schiphol-app.",
+          "Schiphol'de easyJet uçuşları çoğunlukla M-pier'den (Departure 3/4) kalkar; uçuş günü biniş kartı ve Schiphol uygulamasından kapıyı kontrol et.",
+          "At Schiphol, easyJet flights usually depart from the M-pier (Departure Hall 3/4). Always check your boarding pass on the day of travel.",
         ),
       },
     ],
