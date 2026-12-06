@@ -46,17 +46,25 @@ const COMPARE_HUBS = ["AMS", "EIN", "RTM", "DUS", "BRU"] as const;
 const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const { locale, sezon } = await params;
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>;
+  searchParams: Promise<{ from?: string }>;
+}): Promise<Metadata> {
+  const [{ locale, sezon }, sp] = await Promise.all([params, searchParams]);
   const spec = holidayBySlug(sezon);
   if (!spec) return {};
   const title = pick(spec.metaTitle, locale);
   const description = pick(spec.metaDescription, locale);
   const href = { pathname: "/tatiller/[sezon]" as const, params: { sezon } };
+  const hasFromFilter = Boolean(sp.from?.trim());
   return {
     title,
     description,
     alternates: alternatesFor(href, locale),
+    ...(hasFromFilter ? { robots: { index: false, follow: true } } : {}),
     ...socialMeta({ href, locale, title, description }),
   };
 }

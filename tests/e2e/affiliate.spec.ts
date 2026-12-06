@@ -494,6 +494,11 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await expect(page.locator("#baggage-guide-title")).toBeVisible();
     await expect(page.locator('a[href="/gids/handbagage-regels"]')).toBeVisible();
 
+    // ?from= parametreli hub sürümleri noindex, follow + parametresiz canonical taşır
+    await page.goto("/en/destinations/turkije?from=DUS", { waitUntil: "networkidle" });
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex,\s*follow/i);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/destinations\/turkije$/);
+
     // Eski Türkçe şehir slug'larından kanonik Felemenkçe slug'lara kalıcı 301 yönlendirme
     for (const [oldPath, expectedPath] of [
       ["/vluchten/eindhoven/barselona", "/vluchten/eindhoven/barcelona"],
