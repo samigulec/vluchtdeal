@@ -210,3 +210,63 @@ export async function readLiveWidgetStrip(
 
   return Object.fromEntries(Object.entries(out).map(([d, v]) => [d, { priceTry: v.priceTry, seenDate: v.seenDate }]));
 }
+
+/** Tek bir rota için son `maxAgeH` saatte canlı widget'ta görülen tüm gidiş-dönüş fiyatları (rota sayfaları + aylık grafik için). */
+export async function readLiveWidgetPricesForRoute(from: string, to: string, maxAgeH = 168): Promise<LiveWidgetRow[]> {
+  const origin = normCode(from);
+  const dest = normCode(to);
+  if (!origin || !dest || origin === dest) return [];
+  const sinceMs = Date.now() - maxAgeH * 3600 * 1000;
+  const sinceIso = new Date(sinceMs).toISOString();
+  const minDepart = addDays(todayIso(), 2);
+
+  const byKey = new Map<string, LiveWidgetRow>();
+  const put = (r: LiveWidgetRow) => {
+    const k = rowKey(r.origin, r.dest, r.depart, r.nights);
+    const prev = byKey.get(k);
+    if (!prev || r.seenAt > prev.seenAt) byKey.set(k, r);
+  };
+
+  pruneMem();
+  for (const r of mem.values()) {
+    if (r.origin === origin && r.dest === dest && r.nights >= 2 && r.nights <= 21 && r.depart >= minDepart && Date.parse(r.seenAt) >= sinceMs) {
+      put(r);
+    }
+  }
+
+  const admin = supabaseAdmin();
+  if (admin) {
+    try {
+      const { data, error } = await admin
+        .from("price_calendar")
+        .select("depart, nights, price_try, seen_at")
+        .eq("route", pairKey(origin, dest))
+        .eq("cabin", "economy")
+        .eq("mode", WIDGET_MODE)
+        .gte("nights", 2)
+        .lte("nights", 21)
+        .gte("depart", minDepart)
+        .gte("seen_at", sinceIso)
+        .order("seen_at", { ascending: false })
+        .limit(120)
+        .returns<{ depart: string; nights: number; price_try: number; seen_at: string }[]>();
+      if (!error && data) {
+        for (const r of data) {
+          put({
+            origin,
+            dest,
+            depart: r.depart,
+            returnDate: addDays(r.depart, r.nights),
+            nights: r.nights,
+            priceTry: r.price_try,
+            seenAt: r.seen_at,
+          });
+        }
+      }
+    } catch {
+      // Hata olursa Travelpayouts önbelleği normal çalışır
+    }
+  }
+
+  return [...byKey.values()];
+}

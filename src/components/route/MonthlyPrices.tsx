@@ -132,8 +132,8 @@ export function MonthlyPrices({
                 onClick={() => setSelectedYm(m.ym)}
                 className="flex h-full cursor-pointer flex-col items-center justify-end gap-2 border-0 bg-transparent p-0 text-ink"
               >
-                <span className={`text-[12px] font-extrabold ${hasPrice ? (sel ? "text-primary" : "text-ink") : "text-muted/70"}`}>
-                  {hasPrice ? fmtShort(v) : "—"}
+                <span className={`text-[12px] font-extrabold ${hasPrice ? (sel ? "text-primary" : "text-ink") : "inline-flex h-5 w-5 items-center justify-center rounded-full bg-field text-[11px] text-muted"}`}>
+                  {hasPrice ? fmtShort(v) : "?"}
                 </span>
                 <span
                   className={`box-border w-full max-w-[48px] rounded-[14px_14px_6px_6px] transition-colors ${color}`}

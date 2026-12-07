@@ -509,6 +509,7 @@ export async function routePricesForDates(
   origin: string,
   destination: string,
   limit = 30,
+  departureAt?: string,
 ): Promise<GroupedPriceItem[]> {
   const token = travelpayoutsToken();
   if (!token) return [];
@@ -522,6 +523,7 @@ export async function routePricesForDates(
     unique: "false",
     trip_class: "0",
   });
+  if (departureAt) p.set("departure_at", departureAt);
   const res = await fetch(`${API}/aviasales/v3/prices_for_dates?${p}`, {
     headers: { "X-Access-Token": token, "Accept-Encoding": "gzip" },
     signal: AbortSignal.timeout(8_000),
@@ -531,4 +533,49 @@ export async function routePricesForDates(
   const body = (await res.json()) as { success?: boolean; data?: GroupedPriceItem[] };
   if (body.success === false || !Array.isArray(body.data)) return [];
   return body.data;
+}
+
+/** `/v2/prices/month-matrix` yanıtındaki tek gün kaydı (aylık takvim matrisi). */
+export type MonthMatrixItem = {
+  depart_date: string;
+  return_date?: string;
+  value: number;
+  number_of_changes?: number;
+  found_at?: string;
+  actual?: boolean;
+};
+
+/**
+ * Travelpayouts `v2/prices/month-matrix`: verilen ay (`YYYY-MM`) için gün gün önbellek matrisini döndürür.
+ * `grouped_prices` tek gece süresinde boş kaldığında veya yaz/sonbahar aylarında eksikleri doldurmak için kullanılır.
+ */
+export async function monthMatrix(params: {
+  origin: string;
+  destination: string;
+  month: string;
+  oneWay?: boolean;
+}): Promise<MonthMatrixItem[]> {
+  const token = travelpayoutsToken();
+  if (!token || !/^\d{4}-\d{2}$/.test(params.month)) return [];
+  const p = new URLSearchParams({
+    currency: "eur",
+    origin: params.origin.replace(/^city:/, ""),
+    destination: params.destination.replace(/^city:/, ""),
+    month: `${params.month}-01`,
+    show_to_affiliates: "true",
+    one_way: params.oneWay ? "true" : "false",
+  });
+  try {
+    const res = await fetch(`${API}/v2/prices/month-matrix?${p}`, {
+      headers: { "X-Access-Token": token, "Accept-Encoding": "gzip" },
+      signal: AbortSignal.timeout(7_000),
+      cache: "no-store",
+    });
+    if (!res.ok) return [];
+    const body = (await res.json()) as { success?: boolean; data?: MonthMatrixItem[] };
+    if (body.success === false || !Array.isArray(body.data)) return [];
+    return body.data;
+  } catch {
+    return [];
+  }
 }
