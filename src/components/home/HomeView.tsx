@@ -4,6 +4,7 @@ import { Suspense, use, useEffect, useState, type ComponentProps } from "react";
 import { useLocale } from "next-intl";
 import { coreCityByCode } from "@/data/airports-core";
 import { HomeHero } from "./HomeHero";
+import { HeroDealsStrip } from "./HeroDealsStrip";
 import { MobileDeal } from "./MobileDeal";
 import { PopularFlights } from "./PopularFlights";
 import type { AirportValue } from "./AirportField";
@@ -37,7 +38,7 @@ export function HomeView({
   const locale = useLocale();
   const [from, setFrom] = useState<AirportValue>([{ code: DEFAULT_FROM, label: coreCityByCode(DEFAULT_FROM, locale) }]);
   const [to, setTo] = useState<AirportValue>([]);
-  const [activeFco, setActiveFco] = useState<{ key: string; deal: Deal | null } | null>(null);
+  const [activeDeals, setActiveDeals] = useState<{ key: string; deals: DealMap } | null>(null);
   const fromCodes = from.length ? from.map((p) => p.code) : [DEFAULT_FROM];
   const fromKey = fromCodes.join(",");
   const fromLabel = from.map((p) => p.label).join(", ") || coreCityByCode(DEFAULT_FROM, locale);
@@ -55,12 +56,14 @@ export function HomeView({
         defaults={defaults}
         afterHero={
           <Suspense fallback={<MobileDeal deal={null} from={fromCodes} />}>
-            <MobileDealFrom
+            <HeroAfterDeals
               dealsWithMeta={dealsWithMeta}
               from={fromCodes}
+              fromLabel={fromLabel}
               fromKey={fromKey}
               defaultFrom={DEFAULT_FROM}
-              activeFco={activeFco}
+              destinations={destinations}
+              activeDeals={activeDeals}
             />
           </Suspense>
         }
@@ -71,30 +74,40 @@ export function HomeView({
           initial={dealsWithMeta}
           initialRouteLinks={routeLinks}
           defaultFrom={DEFAULT_FROM}
-          onFcoChange={setActiveFco}
+          onDealsChange={setActiveDeals}
         />
       </Suspense>
     </>
   );
 }
 
-function MobileDealFrom({
+function HeroAfterDeals({
   dealsWithMeta,
   from,
+  fromLabel,
   fromKey,
   defaultFrom,
-  activeFco,
+  destinations,
+  activeDeals,
 }: {
   dealsWithMeta: Promise<DealsPayload>;
   from: string[];
+  fromLabel: string;
   fromKey: string;
   defaultFrom: string;
-  activeFco: { key: string; deal: Deal | null } | null;
+  destinations: PopularDestination[];
+  activeDeals: { key: string; deals: DealMap } | null;
 }) {
-  const initialFco = use(dealsWithMeta).deals.fco ?? null;
+  const initialDeals = use(dealsWithMeta).deals;
   // Kalkış şehri değiştiyse varsayılan şehrin (ör. AMS) fiyatını yeni kalkış linkine (ör. DUS) bağlama
-  const deal = activeFco?.key === fromKey ? activeFco.deal : fromKey === defaultFrom ? initialFco : null;
-  return <MobileDeal deal={deal} from={from} />;
+  const currentDeals: DealMap =
+    activeDeals?.key === fromKey ? activeDeals.deals : fromKey === defaultFrom ? initialDeals : {};
+  return (
+    <>
+      <HeroDealsStrip fromCodes={from} fromLabel={fromLabel} destinations={destinations} deals={currentDeals} />
+      <MobileDeal deal={currentDeals.fco ?? null} from={from} />
+    </>
+  );
 }
 
 /** Popüler uçuş kartları: sunucudan gelen fiyatlarla başlar, kalkış yeri değişince o yer için yeniden alınır. */
@@ -102,13 +115,13 @@ function LiveFlights({
   initial,
   initialRouteLinks,
   defaultFrom: DEFAULT_FROM,
-  onFcoChange,
+  onDealsChange,
   ...props
 }: Omit<ComponentProps<typeof PopularFlights>, "deals" | "meta" | "routeLinks" | "loading"> & {
   initial: Promise<DealsPayload>;
   initialRouteLinks: RouteLinkMap;
   defaultFrom: string;
-  onFcoChange: (v: { key: string; deal: Deal | null }) => void;
+  onDealsChange: (v: { key: string; deals: DealMap }) => void;
 }) {
   const first = use(initial);
   const key = props.fromCodes.join(",");
@@ -120,8 +133,8 @@ function LiveFlights({
   });
 
   useEffect(() => {
-    onFcoChange({ key: loaded.key, deal: loaded.deals.fco ?? null });
-  }, [loaded.key, loaded.deals.fco, onFcoChange]);
+    onDealsChange({ key: loaded.key, deals: loaded.deals });
+  }, [loaded.key, loaded.deals, onDealsChange]);
 
   // Sunucunun süresi içinde bitmeyen kartlar tamamlanır, diğerleri paylaşılan önbelleğin güncel fiyatıyla eşitlenir.
   useEffect(() => {

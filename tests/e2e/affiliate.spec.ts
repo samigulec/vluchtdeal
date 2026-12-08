@@ -506,6 +506,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       ["/vluchten/rotterdam/lizbon", "/vluchten/rotterdam/lissabon"],
       ["/vluchten/bruksel/atina", "/vluchten/brussel/athene"],
       ["/tr/ucuslar/viyana/istanbul", "/tr/ucuslar/wenen/istanbul"],
+      ["/de/fluege/eindhoven/palma-de-mallorca", "/de/fluege/eindhoven/mallorca"],
     ] as const) {
       const redir = await request.get(oldPath, { maxRedirects: 0 });
       expect(redir.status(), `${oldPath} 301`).toBe(301);
@@ -592,7 +593,12 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const errors = trackErrors(page);
 
     await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("hero-deals-strip")).toBeVisible();
     await expect(page.getByTestId("travel-services-strip")).toBeVisible();
+
+    await page.goto("/vluchten/dusseldorf/lissabon", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/Lissabon/i);
 
     await page.goto("/deals", { waitUntil: "networkidle" });
     await expect(page.getByTestId("travel-services-compact")).toBeVisible();

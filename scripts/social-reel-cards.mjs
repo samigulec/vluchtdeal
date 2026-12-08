@@ -1029,6 +1029,21 @@ async function main() {
     const spotlightPath = path.join(OUT_DIR, "reel-spotlight-deal.png");
     await page.screenshot({ path: spotlightPath, type: "png" });
 
+    const dealsJsonFile = path.join(OUT_DIR, "deals-verified.json");
+    fs.writeFileSync(
+      dealsJsonFile,
+      JSON.stringify(
+        {
+          generatedDate: new Date().toISOString().slice(0, 10),
+          spotlightIdx,
+          deals,
+        },
+        null,
+        2,
+      ),
+      "utf8",
+    );
+
     const { captionTop3, captionSpotlight, pinterestTop3, pinterestSpotlight } = buildCaptions(deals);
     const captionsFile = path.join(OUT_DIR, "captions.txt");
     const captionsContent = [

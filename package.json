@@ -13,6 +13,7 @@
     "sync:prices": "node scripts/sync-live-prices.mjs",
     "deals:posts": "node scripts/daily-deal-posts.mjs",
     "deals:reels": "node scripts/social-reel-cards.mjs",
+    "deals:video": "node scripts/social-reel-video.mjs",
     "seo:indexnow": "node scripts/ping-indexnow.mjs",
     "svg": "node scripts/svg-to-tsx.mjs",
     "airports": "node scripts/build-airports.mjs",

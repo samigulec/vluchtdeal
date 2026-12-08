@@ -99,12 +99,12 @@ const PRIORITY_MARKETS = new Set(["NL", "TR", "DE"]);
 /** Türkiye'nin büyük havalimanları (7.4): kalkış merkezleri × TR varış rota sayfaları */
 const TR_MAJOR_DESTS = ["city:IST", "AYT", "ADB", "ESB", "DLM", "BJV", "GZT", "TZX", "ASR", "KYA", "SZF", "ADA", "MLX", "NAV", "GZP"] as const;
 const TR_CORRIDOR_ORIGINS = ["AMS", "EIN", "RTM", "DUS", "FRA", "city:BRU", "city:IST"] as const;
-const NL_REGIONAL_ORIGINS = ["EIN", "RTM"] as const;
+const NL_REGIONAL_ORIGINS = ["EIN", "RTM", "DUS", "city:BRU"] as const;
 const NL_REGIONAL_EU_DESTS = ["BCN", "LIS", "city:ROM", "city:LON", "MAD", "ATH", "AGP", "ALC", "FAO", "PMI"] as const;
 /** Hollanda Google Keyword Planner verisine göre en yüksek hacimli / en düşük rekabetli destinasyonlar */
 const NL_ALL_HUBS = ["AMS", "EIN", "RTM", "DUS", "city:BRU"] as const;
 const NL_HIGH_VOLUME_DESTS = ["CUR", "PMI", "AGP", "ALC", "VLC", "SVQ", "IBZ", "RAK", "NDR", "TNG", "CMN"] as const;
-const MAX_CATALOG_ROUTES = 460;
+const MAX_CATALOG_ROUTES = 520;
 
 function placeMeta(rawCode: string): { slug: string; searchCode: string; tpCode: string; airportCode: string } | null {
   const airportCode = expandCode(rawCode, 1)[0];
