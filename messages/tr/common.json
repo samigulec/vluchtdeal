@@ -85,5 +85,12 @@
     "favorites": "Favorilerim",
     "signInTextAff": "Fiyat alarmları ve favoriler için giriş yap."
   },
-  "affiliateDisclosure": "{brand}, bağlantılarımız üzerinden yapılan bazı rezervasyonlardan ortaklık komisyonu alabilir. Bu, ödediğin fiyatı değiştirmez."
+  "affiliateDisclosure": "{brand}, bağlantılarımız üzerinden yapılan bazı rezervasyonlardan ortaklık komisyonu alabilir. Bu, ödediğin fiyatı değiştirmez.",
+  "consent": {
+    "label": "Çerez izni",
+    "text": "Siteyi geliştirmek ve reklamlarımızın işe yarayıp yaramadığını ölçmek için Google Analytics ve Google Ads çerezlerini kullanmak istiyoruz. İzin vermezsen site aynen çalışır.",
+    "accept": "Kabul et",
+    "reject": "Reddet",
+    "more": "Gizlilik"
+  }
 }

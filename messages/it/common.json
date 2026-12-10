@@ -85,5 +85,12 @@
     "favorites": "I miei preferiti",
     "signInTextAff": "Accedi per avvisi di prezzo e preferiti."
   },
-  "affiliateDisclosure": "{brand} può ricevere una commissione di affiliazione su alcune prenotazioni fatte tramite i nostri link. Non cambia il prezzo che paghi."
+  "affiliateDisclosure": "{brand} può ricevere una commissione di affiliazione su alcune prenotazioni fatte tramite i nostri link. Non cambia il prezzo che paghi.",
+  "consent": {
+    "label": "Consenso ai cookie",
+    "text": "Vorremmo usare i cookie di Google Analytics e Google Ads per migliorare il sito e misurare se i nostri annunci funzionano. Se rifiuti, il sito funziona allo stesso modo.",
+    "accept": "Accetta",
+    "reject": "Rifiuta",
+    "more": "Privacy"
+  }
 }

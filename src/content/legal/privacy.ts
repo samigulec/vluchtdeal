@@ -58,7 +58,7 @@ export const privacy: Record<"tr" | "en" | "nl" | "de" | "fr" | "es" | "it", Leg
           "Sitenin çalışması için gerekli kendi çerezlerimizi kullanıyoruz: oturum (giriş), ülke, dil, para birimi ve bu tarayıcıda yaptığın son rezervasyonlar.",
           "Ortaklık ve White Label çerezleri: sonuç sayfasında açılan canlı uçuş arama bileşeni (Travelpayouts White Label widget — tpwgt.com), White Label arama sayfası ve yönlendirildiğin Aviasales / Travelpayouts sayfaları; arama geçmişini, seçtiğin filtreleri ve ortaklık yönlendirmesini hatırlamak için kendi çerezlerini yerleştirebilir.",
           "Bu üçüncü taraf çerezler ilgili sağlayıcının kendi gizlilik ve çerez politikasına tabidir ([ORTAKLIK ÇEREZ DETAYLARI]). Tarayıcı ayarlarından çerezleri istediğin zaman silebilir ya da engelleyebilirsin.",
-          "Kendi adımıza reklam çerezi kullanmıyoruz. İleride eklersek önce açık iznini isteriz.",
+          "Google Analytics ve Google Ads çerezlerini yalnızca sitedeki çerez bandında izin verirsen kullanırız (ziyaret istatistiği ve reklamlarımızın ölçümü). İzin vermezsen bu çerezler yerleştirilmez; seçimini tarayıcının site verilerini silerek değiştirebilirsin.",
         ],
       },
       {
@@ -128,7 +128,7 @@ export const privacy: Record<"tr" | "en" | "nl" | "de" | "fr" | "es" | "it", Leg
           "We use our own strictly necessary cookies so the site works: session (sign-in), country, language, currency and your recent bookings in this browser.",
           "Affiliate and White Label cookies: the embedded live flight search widget on results pages (Travelpayouts White Label widget — tpwgt.com), our White Label search page, and external Aviasales / Travelpayouts pages may set their own cookies to remember your search history, selected filters and affiliate referral.",
           "Those third-party cookies are governed by the respective provider's privacy and cookie policy ([ORTAKLIK ÇEREZ DETAYLARI]). You can delete or block cookies at any time in your browser settings.",
-          "We do not run our own advertising cookies. If we ever add them, we will ask for your consent first.",
+          "We use Google Analytics and Google Ads cookies only if you allow them in the cookie banner (visit statistics and measuring our ads). If you decline, these cookies are not set; you can change your choice by clearing this site's data in your browser.",
         ],
       },
       {
@@ -198,7 +198,7 @@ export const privacy: Record<"tr" | "en" | "nl" | "de" | "fr" | "es" | "it", Leg
           "We gebruiken eigen noodzakelijke cookies om de site te laten werken: sessie (inloggen), land, taal, valuta en je recente boekingen in deze browser.",
           "Affiliate- en White Label-cookies: de live zoekwidget op de resultatenpagina (Travelpayouts White Label widget — tpwgt.com), onze White Label-zoekpagina en pagina's van Aviasales / Travelpayouts kunnen eigen cookies plaatsen om je zoekgeschiedenis, filters en affiliateverwijzing te onthouden.",
           "Op die cookies van derden is het privacy- en cookiebeleid van de betreffende aanbieder van toepassing ([ORTAKLIK ÇEREZ DETAYLARI]). Je kunt cookies altijd verwijderen of blokkeren via je browserinstellingen.",
-          "We plaatsen zelf geen advertentiecookies. Als we dat ooit doen, vragen we eerst je toestemming.",
+          "We gebruiken cookies van Google Analytics en Google Ads alleen als je daar in de cookiebalk toestemming voor geeft (bezoekstatistieken en het meten van onze advertenties). Weiger je, dan worden deze cookies niet geplaatst; je kunt je keuze wijzigen door de sitegegevens in je browser te wissen.",
         ],
       },
       {
@@ -268,7 +268,7 @@ export const privacy: Record<"tr" | "en" | "nl" | "de" | "fr" | "es" | "it", Leg
           "Wir verwenden eigene technisch notwendige Cookies für den Betrieb der Website: Sitzung (Anmeldung), Land, Sprache, Währung und deine letzten Buchungen in diesem Browser.",
           "Partner- und White-Label-Cookies: Das eingebettete Live-Suchwidget auf der Ergebnisseite (Travelpayouts White Label Widget — tpwgt.com), unsere White-Label-Suchseite sowie Seiten von Aviasales / Travelpayouts können eigene Cookies setzen, um deinen Suchverlauf, gewählte Filter und die Partnerzuordnung zu speichern.",
           "Für diese Drittanbieter-Cookies gelten die Datenschutz- und Cookie-Richtlinien des jeweiligen Anbieters ([ORTAKLIK ÇEREZ DETAYLARI]). Du kannst Cookies jederzeit in deinen Browsereinstellungen löschen oder blockieren.",
-          "Wir setzen selbst keine Werbe-Cookies ein. Sollten wir das künftig tun, holen wir vorher deine Einwilligung ein.",
+          "Cookies von Google Analytics und Google Ads setzen wir nur, wenn du im Cookie-Banner zustimmst (Besuchsstatistik und Messung unserer Anzeigen). Lehnst du ab, werden diese Cookies nicht gesetzt; deine Wahl änderst du, indem du die Website-Daten in deinem Browser löschst.",
         ],
       },
       {
@@ -352,7 +352,7 @@ export const privacy: Record<"tr" | "en" | "nl" | "de" | "fr" | "es" | "it", Leg
           "On utilise nos propres cookies strictement nécessaires au fonctionnement du site : session (connexion), pays, langue, devise et tes réservations récentes dans ce navigateur.",
           "Cookies d'affiliation et White Label : le widget de recherche en direct intégré sur la page de résultats (Travelpayouts White Label widget — tpwgt.com), notre page de recherche White Label et les pages d'Aviasales / Travelpayouts peuvent déposer leurs propres cookies pour mémoriser ton historique de recherche, tes filtres et le suivi d'affiliation.",
           "Ces cookies tiers relèvent de la politique de confidentialité et de cookies du prestataire concerné ([ORTAKLIK ÇEREZ DETAYLARI]). Tu peux supprimer ou bloquer les cookies à tout moment depuis les réglages de ton navigateur.",
-          "On n'utilise pas de cookies publicitaires propres. Si un jour c'est le cas, on te demandera d'abord ton consentement."
+          "On utilise les cookies de Google Analytics et Google Ads uniquement si tu les acceptes dans le bandeau cookies (statistiques de visite et mesure de nos annonces). Si tu refuses, ces cookies ne sont pas déposés ; tu peux changer ton choix en effaçant les données du site dans ton navigateur."
         ]
       },
       {
@@ -442,7 +442,7 @@ export const privacy: Record<"tr" | "en" | "nl" | "de" | "fr" | "es" | "it", Leg
           "Usamos cookies propias estrictamente necesarias para que el sitio funcione: sesión (inicio de sesión), país, idioma, moneda y tus reservas recientes en este navegador.",
           "Cookies de afiliación y White Label: el widget de búsqueda en vivo integrado en la página de resultados (Travelpayouts White Label widget — tpwgt.com), nuestra página White Label y las páginas de Aviasales / Travelpayouts pueden colocar sus propias cookies para recordar tu historial de búsqueda, filtros y referencia de afiliación.",
           "Estas cookies de terceros se rigen por la política de privacidad y cookies del proveedor correspondiente ([ORTAKLIK ÇEREZ DETAYLARI]). Puedes eliminar o bloquear las cookies en cualquier momento desde los ajustes de tu navegador.",
-          "No usamos cookies publicitarias propias. Si algún día las añadimos, primero te pediremos tu consentimiento."
+          "Usamos cookies de Google Analytics y Google Ads solo si las aceptas en el aviso de cookies (estadísticas de visitas y medición de nuestros anuncios). Si las rechazas, no se instalan; puedes cambiar tu elección borrando los datos del sitio en tu navegador."
         ]
       },
       {
@@ -532,7 +532,7 @@ export const privacy: Record<"tr" | "en" | "nl" | "de" | "fr" | "es" | "it", Leg
           "Usiamo i nostri cookie strettamente necessari al funzionamento del sito: sessione (accesso), paese, lingua, valuta e le tue prenotazioni recenti in questo browser.",
           "Cookie di affiliazione e White Label: il widget di ricerca in tempo reale integrato nella pagina dei risultati (Travelpayouts White Label widget — tpwgt.com), la nostra pagina di ricerca White Label e le pagine di Aviasales / Travelpayouts possono impostare propri cookie per ricordare la cronologia di ricerca, i filtri selezionati e il riferimento di affiliazione.",
           "Tali cookie di terze parti sono regolati dall'informativa su privacy e cookie del rispettivo fornitore ([ORTAKLIK ÇEREZ DETAYLARI]). Puoi eliminare o bloccare i cookie in qualsiasi momento dalle impostazioni del browser.",
-          "Non utilizziamo nostri cookie pubblicitari. Se mai li introdurremo, ti chiederemo prima il consenso."
+          "Usiamo i cookie di Google Analytics e Google Ads solo se li accetti nel banner dei cookie (statistiche delle visite e misurazione dei nostri annunci). Se rifiuti, questi cookie non vengono installati; puoi cambiare la tua scelta cancellando i dati del sito nel browser."
         ]
       },
       {

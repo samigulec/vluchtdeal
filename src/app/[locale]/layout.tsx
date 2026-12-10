@@ -9,7 +9,16 @@ import { brand, siteUrl } from "@/config/brand";
 import { isAffiliate } from "@/config/affiliate";
 import { baloo, fredoka, nunito } from "@/config/fonts";
 import { routing } from "@/i18n/routing";
+import { OutboundTracker } from "@/components/OutboundTracker";
+import { ConsentBanner } from "@/components/ConsentBanner";
+
 import "../globals.css";
+
+/** Google Ads kimliği (AW-123456789): Cloudflare build değişkeni NEXT_PUBLIC_GOOGLE_ADS_ID. Biçimi bozuksa yok sayılır. */
+const googleAdsId = () => {
+  const v = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim();
+  return v && /^AW-\d+$/.test(v) ? v : null;
+};
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -54,11 +63,12 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} className={`${fredoka.variable} ${baloo.variable} ${nunito.variable}`}>
       <head>
-        {/* Yalnızca gerçek canlı alan adında (vluchtdeal.nl / www.vluchtdeal.nl) yükle: Cloudflare/Vercel fark etmez, localhost E2E ve preview'lar GA4'ü kirletmez */}
+        {/* Google etiketi (GA4 + isteğe bağlı Google Ads): yalnızca gerçek canlı alan adında (vluchtdeal.nl / www.vluchtdeal.nl)
+            yüklenir; localhost, E2E ve önizlemeler ölçümü kirletmez. Consent Mode v2: izin verilene kadar çerezsiz (denied). */}
         {process.env.NODE_ENV === "production" && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){var h=location.hostname;if(h!=="www.vluchtdeal.nl"&&h!=="vluchtdeal.nl")return;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','G-DWSDH6GMSF');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF';document.head.appendChild(s);})();`,
+              __html: `(function(){var h=location.hostname;if(h!=="www.vluchtdeal.nl"&&h!=="vluchtdeal.nl")return;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;var c=null;try{c=localStorage.getItem('vd-consent')}catch(e){}var g=c==='granted'?'granted':'denied';gtag('consent','default',{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g,wait_for_update:500});gtag('js',new Date());gtag('config','G-DWSDH6GMSF');var a=${JSON.stringify(googleAdsId())};if(a)gtag('config',a);var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF';document.head.appendChild(s);})();`,
             }}
           />
         )}
@@ -67,6 +77,8 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <CurrencyProvider rates={rates}>
             <LoginModalProvider>{children}</LoginModalProvider>
+            <OutboundTracker />
+            <ConsentBanner />
           </CurrencyProvider>
         </NextIntlClientProvider>
       </body>
