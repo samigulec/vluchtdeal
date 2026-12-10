@@ -394,15 +394,15 @@ async function interceptWidget(page: Page) {
 }
 
 test.describe("Canlı widget (8.1–12.8)", () => {
-  test("Widget kimliği: ayar yoksa yeni kimlik (25152), silinmiş eski 25161 yeni kimliğe çevrilir, boş ayar kapatır", async () => {
+  test("Widget kimliği: ayar yoksa yeni kimlik (25244), silinmiş eski 25161 yeni kimliğe çevrilir, boş ayar kapatır", async () => {
     const keep = { pub: process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID, run: process.env.TP_WL_WIDGET_ID, off: process.env.PIRPIR_DISABLE_LIVE_WIDGET };
     try {
       delete process.env.TP_WL_WIDGET_ID;
       delete process.env.PIRPIR_DISABLE_LIVE_WIDGET;
       delete process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID;
-      expect(liveWidgetId()).toBe("25152");
+      expect(liveWidgetId()).toBe("25244");
       process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID = "25161";
-      expect(liveWidgetId()).toBe("25152");
+      expect(liveWidgetId()).toBe("25244");
       process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID = "";
       expect(liveWidgetId()).toBeNull();
       process.env.NEXT_PUBLIC_TP_WL_WIDGET_ID = "30000";

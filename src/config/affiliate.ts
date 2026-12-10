@@ -42,11 +42,11 @@ export const outboundPartner = (): OutboundPartner =>
  * Sunucuda test ortamı için `PIRPIR_DISABLE_LIVE_WIDGET=1` veya çalışma zamanı `TP_WL_WIDGET_ID` desteklenir.
  */
 /**
- * Bilinen üretim widget kimliği (Travelpayouts projesi 608596, vluchtdeal.nl). Ortam değişkeni hiç tanımlı değilse ya da
+ * Bilinen üretim widget kimliği (Travelpayouts projesi 608596, vluchtdeal.nl; canlıda Cloudflare ayarıyla aynı). Ortam değişkeni hiç tanımlı değilse ya da
  * silinmiş eski bir kimlikte kaldıysa bu kullanılır. Eski 25161 (flypirpir projesi) Travelpayouts'ta silindi: betiği
  * "whitelabel web not found" döner ve sonuç sayfası canlı liste yerine önbellekli listeye düşüyordu.
  */
-const DEFAULT_WL_WIDGET_ID = "25152";
+const DEFAULT_WL_WIDGET_ID = "25244";
 const RETIRED_WL_WIDGET_IDS = new Set(["25161"]);
 
 export function liveWidgetId(): string | null {
