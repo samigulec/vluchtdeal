@@ -108,7 +108,18 @@ export async function postDealToTelegram(
       signal: AbortSignal.timeout(8_000),
     });
     if (!res.ok) {
-      console.error("Telegram fırsat gönderimi başarısız:", res.status);
+      console.error("Telegram sendPhoto başarısız:", res.status);
+      // Görsel geçici olarak alınamazsa metin mesajına düş (yalnızca 4xx görsel hatalarında; 5xx/ağ hatası doğrudan döner)
+      if (res.status === 400) {
+        const fallback = await fetchFn(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: channelId, text: caption, disable_web_page_preview: false }),
+          signal: AbortSignal.timeout(8_000),
+        });
+        if (fallback.ok) return { sent: true };
+        return { sent: false, reason: "error", status: fallback.status };
+      }
       return { sent: false, reason: "error", status: res.status };
     }
     return { sent: true };

@@ -9,6 +9,7 @@ next-env.d.ts
 scripts/.og-html.json
 playwright-report/
 test-results/
+social-output/
 
 # Cloudflare
 .open-next

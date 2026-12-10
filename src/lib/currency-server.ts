@@ -29,7 +29,7 @@ export function parseEcbXml(xml: string): Rates | null {
 }
 
 async function fetchEcbRates(): Promise<Rates> {
-  const res = await fetch(ECB_URL(), { signal: AbortSignal.timeout(8_000), cache: "no-store" });
+  const res = await fetch(ECB_URL(), { signal: AbortSignal.timeout(2_500), cache: "no-store" });
   if (!res.ok) throw new Error(`ECB ${res.status}`);
   const parsed = parseEcbXml(await res.text());
   if (!parsed) throw new Error("ECB XML ayrıştırılamadı");
@@ -37,15 +37,25 @@ async function fetchEcbRates(): Promise<Rates> {
 }
 
 const cachedRates = unstable_cache(fetchEcbRates.bind(null), ["ecb-rates-v1"], { revalidate: RATES_TTL });
+const MEM_TTL_MS = 6 * 3600 * 1000;
+const FALLBACK_TTL_MS = 5 * 60 * 1000;
+let memRates: { rates: Rates; expiresAt: number } | null = null;
 let ratesInFlight: Promise<Rates> | null = null;
 
-/** Güncel ECB kurları (günde bir önbellekte yenilenir); ağ/ayrıştırma hatasında örnek kurlara düşer. */
+/** Güncel ECB kurları (bellek + önbellekte yenilenir); ağ/ayrıştırma hatasında örnek kurlara düşer. */
 export async function getRates(): Promise<Rates> {
+  if (memRates && Date.now() < memRates.expiresAt) return memRates.rates;
   if (!ratesInFlight) {
     ratesInFlight = cachedRates()
+      .then((fresh) => {
+        memRates = { rates: fresh, expiresAt: Date.now() + MEM_TTL_MS };
+        return fresh;
+      })
       .catch((e) => {
         console.warn("Döviz kurları alınamadı, yedek kurlar kullanılıyor:", e instanceof Error ? e.message : e);
-        return RATES;
+        const fallback = memRates?.rates ?? RATES;
+        memRates = { rates: fallback, expiresAt: Date.now() + FALLBACK_TTL_MS };
+        return fallback;
       })
       .finally(() => {
         ratesInFlight = null;

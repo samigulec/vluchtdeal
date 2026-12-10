@@ -12,7 +12,8 @@ import { RATES, toTry } from "./currency";
 import { getRates } from "./currency-server";
 import { itemSeenAt, targetMonths } from "./deal-scanner";
 import { priceSource } from "./flights";
-import { airlineName, groupedPrices, routePricesForDates, type GroupedPriceItem } from "./providers/travelpayouts";
+import { readLiveWidgetPricesForRoute } from "./live-price-store";
+import { airlineName, groupedPrices, monthMatrix, routePricesForDates, type GroupedPriceItem } from "./providers/travelpayouts";
 import { addDays, todayIso } from "./search";
 
 const daysBetween = (a: string, b: string) =>
@@ -98,12 +99,12 @@ const PRIORITY_MARKETS = new Set(["NL", "TR", "DE"]);
 /** Türkiye'nin büyük havalimanları (7.4): kalkış merkezleri × TR varış rota sayfaları */
 const TR_MAJOR_DESTS = ["city:IST", "AYT", "ADB", "ESB", "DLM", "BJV", "GZT", "TZX", "ASR", "KYA", "SZF", "ADA", "MLX", "NAV", "GZP"] as const;
 const TR_CORRIDOR_ORIGINS = ["AMS", "EIN", "RTM", "DUS", "FRA", "city:BRU", "city:IST"] as const;
-const NL_REGIONAL_ORIGINS = ["EIN", "RTM"] as const;
+const NL_REGIONAL_ORIGINS = ["EIN", "RTM", "DUS", "city:BRU"] as const;
 const NL_REGIONAL_EU_DESTS = ["BCN", "LIS", "city:ROM", "city:LON", "MAD", "ATH", "AGP", "ALC", "FAO", "PMI"] as const;
 /** Hollanda Google Keyword Planner verisine göre en yüksek hacimli / en düşük rekabetli destinasyonlar */
 const NL_ALL_HUBS = ["AMS", "EIN", "RTM", "DUS", "city:BRU"] as const;
 const NL_HIGH_VOLUME_DESTS = ["CUR", "PMI", "AGP", "ALC", "VLC", "SVQ", "IBZ", "RAK", "NDR", "TNG", "CMN"] as const;
-const MAX_CATALOG_ROUTES = 460;
+const MAX_CATALOG_ROUTES = 520;
 
 function placeMeta(rawCode: string): { slug: string; searchCode: string; tpCode: string; airportCode: string } | null {
   const airportCode = expandCode(rawCode, 1)[0];
@@ -331,6 +332,7 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
   if (datesRes.status === "fulfilled") {
     for (const item of datesRes.value) {
       if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at || !item.return_at) continue;
+      if (item.airline?.trim().toUpperCase() === "MW") continue;
       const dep = item.departure_at.slice(0, 10);
       const ret = item.return_at.slice(0, 10);
       const nights = daysBetween(dep, ret);
@@ -342,7 +344,9 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
   const today = todayIso();
   const monthlyByYm: Record<string, MonthlyRouteEntry> = {};
   for (const { ym, item } of pool) {
+    if (item.airline?.trim().toUpperCase() === "MW") continue;
     const entry = toMonthlyEntry(item);
+    if (entry.date < today) continue;
     const prev = monthlyByYm[ym];
     const isUltraFresh =
       !!entry.seenAt &&
@@ -366,6 +370,40 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
     monthlyByYm[ym] = next;
   }
 
+  // Eksik kalan yaz/sonbahar aylarını v2/prices/month-matrix ile paralel doldur (en fazla 6 eksik ay)
+  const missingYms = upcomingYearMonths(today)
+    .filter((ym) => !monthlyByYm[ym])
+    .slice(0, 6);
+  if (missingYms.length > 0) {
+    const matrixResults = await Promise.all(
+      missingYms.map(async (ym) => ({
+        ym,
+        items: await monthMatrix({ origin, destination, month: ym, oneWay: false }).catch(() => []),
+      })),
+    );
+    for (const { ym, items } of matrixResults) {
+      let best: MonthlyRouteEntry | null = null;
+      for (const m of items) {
+        if (!m || typeof m.value !== "number" || m.value <= 0 || !m.depart_date || !m.return_date) continue;
+        const dep = m.depart_date.slice(0, 10);
+        const ret = m.return_date.slice(0, 10);
+        if (dep < today || ret <= dep) continue;
+        const nights = daysBetween(dep, ret);
+        if (nights < 2 || nights > 21) continue;
+        if (!best || m.value < best.priceEur) {
+          best = {
+            priceEur: m.value,
+            date: dep,
+            returnDate: ret,
+            transfers: typeof m.number_of_changes === "number" ? m.number_of_changes : undefined,
+            seenAt: m.found_at && /^\d{4}-\d{2}-\d{2}/.test(m.found_at) ? m.found_at.slice(0, 10) : null,
+          };
+        }
+      }
+      if (best) monthlyByYm[ym] = best;
+    }
+  }
+
   // `fresh` ana kayıtla aynıysa kopyayı sil (önbellek boyutunu küçük tut)
   for (const ym of Object.keys(monthlyByYm)) {
     const m = monthlyByYm[ym];
@@ -379,9 +417,9 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
 
 /**
  * Rota sayfaları (/ucuslar/...) ve ana sayfa popüler uçuş kartlarının paylaştığı 12 aylık Travelpayouts önbelleği.
- * Aynı (kalkış, varış) çifti için `grouped_prices` + `prices_for_dates` birleşir; ana sayfa ile rota sayfası aynı veriyi okur.
+ * Aynı (kalkış, varış) çifti için `grouped_prices` + `prices_for_dates` + `month-matrix` birleşir.
  */
-export const cachedRouteMonthly = unstable_cache(fetchRouteMonthly.bind(null), ["route-monthly-v2"], {
+export const cachedRouteMonthly = unstable_cache(fetchRouteMonthly.bind(null), ["route-monthly-v4"], {
   revalidate: ROUTE_CACHE_TTL,
   tags: ["route-monthly"],
 });
@@ -413,6 +451,7 @@ async function fetchRouteLiveRaw(origin: string, destination: string): Promise<R
     if (r.status !== "fulfilled") continue;
     for (const item of Object.values(r.value)) {
       if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at || !item.return_at) continue;
+      if (item.airline?.trim().toUpperCase() === "MW") continue;
       const dep = item.departure_at.slice(0, 10);
       const ret = item.return_at.slice(0, 10);
       if (dep < minDate || ret <= dep) continue;
@@ -437,7 +476,7 @@ async function fetchRouteLiveRaw(origin: string, destination: string): Promise<R
   return { monthlyByYm, dailyItems };
 }
 
-const cachedRouteLive = unstable_cache(fetchRouteLiveRaw.bind(null), ["route-live-v1"], { revalidate: ROUTE_CACHE_TTL });
+const cachedRouteLive = unstable_cache(fetchRouteLiveRaw.bind(null), ["route-live-v3"], { revalidate: ROUTE_CACHE_TTL });
 
 /** Bugünden başlayarak önümüzdeki 12 ayın her takvim ayı (0..11) için karşılık gelen YYYY-MM değeri. */
 function upcomingYearMonths(today: string): string[] {
@@ -615,21 +654,43 @@ export async function getRoutePageData(fromSlug: string, toSlug: string): Promis
   }
 
   // ---- Gerçek ortaklık (Travelpayouts) modu ----
-  const [raw, rates] = await Promise.all([
+  const [raw, rates, liveWidgetRows] = await Promise.all([
     cachedRouteLive(entry.from.tpCode, entry.to.tpCode).catch((e) => {
       console.error("Rota sayfası Travelpayouts verisi alınamadı:", entry.from.tpCode, entry.to.tpCode, e instanceof Error ? e.message : e);
       return { monthlyByYm: {}, dailyItems: [] } as RawLiveRouteData;
     }),
     getRates(),
+    readLiveWidgetPricesForRoute(entry.from.tpCode, entry.to.tpCode, 168).catch(() => []),
   ]);
+
+  // Ziyaretçilerin canlı widget aramalarından biriken gerçek fiyatları ay bazında indeksle
+  const liveByYm = new Map<string, (typeof liveWidgetRows)[number]>();
+  for (const r of liveWidgetRows) {
+    if (!r.returnDate || r.depart < today || r.returnDate <= r.depart) continue;
+    const ym = r.depart.slice(0, 7);
+    const prev = liveByYm.get(ym);
+    if (!prev || r.priceTry < prev.priceTry) liveByYm.set(ym, r);
+  }
 
   const months: MonthPoint[] = yms.map((ym, i) => {
     const item = raw.monthlyByYm[ym];
-    if (!item) return { month: i, ym, price: null };
+    const liveRow = liveByYm.get(ym);
+    const tpTry = item ? toTry(item.priceEur, "EUR", rates) : null;
+    if (liveRow && (tpTry === null || liveRow.priceTry < tpTry || !item?.seenAt || liveRow.seenAt.slice(0, 10) > item.seenAt)) {
+      return {
+        month: i,
+        ym,
+        price: liveRow.priceTry,
+        date: liveRow.depart,
+        returnDate: liveRow.returnDate ?? undefined,
+        seenAt: liveRow.seenAt.slice(0, 10),
+      };
+    }
+    if (!item || tpTry === null) return { month: i, ym, price: null };
     return {
       month: i,
       ym,
-      price: toTry(item.priceEur, "EUR", rates),
+      price: tpTry,
       date: item.date,
       returnDate: item.returnDate,
       seenAt: item.seenAt,
@@ -640,8 +701,11 @@ export async function getRoutePageData(fromSlug: string, toSlug: string): Promis
   const cheapestMonth = knownMonths.length ? [...knownMonths].sort((a, b) => a.price - b.price)[0] : null;
   const defaultMonth = cheapestMonth ? cheapestMonth.month : Number(today.slice(5, 7)) - 1;
 
-  // En ucuz yaklaşan tarihler: 3 aylık gün verisinden en fazla 6 adet; yetersizse aylık kayıtlardan tamamla
-  let deals: RouteDealView[] = raw.dailyItems.slice(0, 6).map((d) => ({
+  // En ucuz yaklaşan tarihler: 3 aylık gün verisinden en fazla 6 adet (geçmiş tarihler ve "MW" hayalet kayıtlar hariç)
+  let deals: RouteDealView[] = raw.dailyItems
+    .filter((d) => d.date >= today && d.returnDate > d.date && d.airline.trim().toUpperCase() !== "MW")
+    .slice(0, 6)
+    .map((d) => ({
     date: d.date,
     returnDate: d.returnDate,
     nightsCount: Math.max(1, daysBetween(d.date, d.returnDate)),
@@ -651,6 +715,28 @@ export async function getRoutePageData(fromSlug: string, toSlug: string): Promis
     seenAt: d.seenAt,
     deep: d.link,
   }));
+
+  // Canlı widget'ta yakın tarihlerde görülen gerçek fiyatları da yaklaşan fırsatlara ekle
+  if (liveWidgetRows.length > 0) {
+    const existingDates = new Set(deals.map((d) => `${d.date}|${d.returnDate}`));
+    const liveExtras: RouteDealView[] = liveWidgetRows
+      .filter((r) => r.returnDate && r.depart >= addDays(today, 2) && r.returnDate > r.depart && !existingDates.has(`${r.depart}|${r.returnDate}`))
+      .sort((a, b) => a.priceTry - b.priceTry)
+      .slice(0, 3)
+      .map((r) => ({
+        date: r.depart,
+        returnDate: r.returnDate!,
+        nightsCount: r.nights,
+        airline: "",
+        transfers: null,
+        price: r.priceTry,
+        seenAt: r.seenAt.slice(0, 10),
+        deep: null,
+      }));
+    if (liveExtras.length > 0) {
+      deals = [...deals, ...liveExtras].sort((a, b) => a.price - b.price).slice(0, 6);
+    }
+  }
 
   if (deals.length < 3) {
     const seenDates = new Set(deals.map((d) => d.date));

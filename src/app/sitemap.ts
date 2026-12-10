@@ -3,6 +3,7 @@ import { siteUrl } from "@/config/brand";
 import { getAllAirlineHubSlugs } from "@/data/airline-hubs";
 import { getAllAirportHubSlugs } from "@/data/airport-hubs";
 import { getAllCountryHubSlugs } from "@/data/country-hubs";
+import { getAllGuideSlugs } from "@/data/guides";
 import { getAllHolidaySlugs } from "@/data/holidays";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -11,12 +12,15 @@ import { getAllRouteSlugs } from "@/lib/route-data";
 type Href =
   | "/"
   | "/firsatlar"
+  | "/arac-kiralama"
+  | "/rehber"
   | "/gizlilik"
   | "/kosullar"
   | { pathname: "/tatiller/[sezon]"; params: { sezon: string } }
   | { pathname: "/kalkis/[havalimani]"; params: { havalimani: string } }
   | { pathname: "/ulkeler/[ulke]"; params: { ulke: string } }
   | { pathname: "/havayollari/[havayolu]"; params: { havayolu: string } }
+  | { pathname: "/rehber/[konu]"; params: { konu: string } }
   | { pathname: "/ucuslar/[nereden]/[nereye]"; params: { nereden: string; nereye: string } };
 
 // Arama motorları için öncelikli pazar dilleri (nl ana hedef + tr + en).
@@ -29,6 +33,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const pages: Href[] = [
     "/",
     "/firsatlar",
+    "/arac-kiralama",
+    "/rehber",
+    ...getAllGuideSlugs().map((konu) => ({ pathname: "/rehber/[konu]" as const, params: { konu } })),
     ...getAllAirportHubSlugs().map((havalimani) => ({ pathname: "/kalkis/[havalimani]" as const, params: { havalimani } })),
     ...getAllCountryHubSlugs().map((ulke) => ({ pathname: "/ulkeler/[ulke]" as const, params: { ulke } })),
     ...getAllAirlineHubSlugs().map((havayolu) => ({ pathname: "/havayollari/[havayolu]" as const, params: { havayolu } })),

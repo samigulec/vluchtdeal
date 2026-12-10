@@ -6,6 +6,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { Bulut } from "@/components/characters";
 import { DealNormalPrice, DealPrice } from "@/components/deals/DealPrice";
 import { DealShare } from "@/components/deals/DealShare";
+import { PostClickCrossSell } from "@/components/route/PostClickCrossSell";
+import { TripExtras, TripExtrasBar } from "@/components/route/TripExtras";
 import { siteUrl } from "@/config/brand";
 import { getPathname, Link } from "@/i18n/navigation";
 import { cityByCode } from "@/data/airports";
@@ -14,8 +16,8 @@ import { getRates, serverCurrency } from "@/lib/currency-server";
 import { getPublishedDeal } from "@/lib/deal-store";
 import { formatDayWithWeekday, formatRange } from "@/lib/dates";
 import { intlLocale } from "@/lib/intl";
+import { knownAirlineName } from "@/lib/airlines";
 import { goHref } from "@/lib/outbound";
-import { airlineName } from "@/lib/providers/travelpayouts";
 import { alternatesFor, socialMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -119,6 +121,14 @@ export default async function DealDetailPage({
           <Bulut aria-hidden width={128} height={96} className="flex-none" />
         </section>
 
+        <TripExtrasBar
+          city={toCity}
+          iata={deal.destination}
+          checkin={deal.depart}
+          checkout={deal.return_date ?? undefined}
+          locale={locale}
+        />
+
         <section className="flex flex-col gap-3">
           <h2 className="m-0 font-display text-2xl font-bold text-ink">{t("datesTitle")}</h2>
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
@@ -152,7 +162,7 @@ export default async function DealDetailPage({
                     <span className="text-sm font-bold text-muted">
                       {[
                         d.return_date ? t("roundTrip") : t("oneWay"),
-                        d.airline ? airlineName(d.airline) : null,
+                        d.airline ? knownAirlineName(d.airline) ?? null : null,
                         stops,
                         d.seen_at ? t("seenOn", { date: formatDayWithWeekday(d.seen_at, loc) }) : null,
                       ]
@@ -180,7 +190,23 @@ export default async function DealDetailPage({
 
         <DealShare route={route} priceTry={priceTry} dates={dates} url={shareUrl} />
 
+        <TripExtras
+          city={toCity}
+          iata={deal.destination}
+          checkin={deal.depart}
+          checkout={deal.return_date ?? undefined}
+          locale={locale}
+          compact
+        />
+
         <p className="m-0 rounded-[20px] bg-field px-5 py-4 text-sm font-semibold text-muted">{t("priceNote")}</p>
+        <PostClickCrossSell
+          city={toCity}
+          iata={deal.destination}
+          checkin={deal.depart}
+          checkout={deal.return_date ?? undefined}
+          locale={locale}
+        />
       </main>
       <SiteFooter />
     </div>

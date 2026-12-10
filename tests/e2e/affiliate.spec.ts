@@ -35,7 +35,7 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await page.goto("/tr/ucuslar/wenen/istanbul", { waitUntil: "networkidle" });
 
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.getByText(/Aviasales önbelleğinde/i)).toBeVisible();
+    await expect(page.getByText(/vluchtdeal\.nl'de son günlerde görülen/i)).toBeVisible();
 
     // 12 ay grafiğinde 4 ayda fiyat, kalan aylarda '—' / 'Fiyata bak' olmalı
     const group = page.getByRole("radiogroup", { name: /Ay seçimi/i });
@@ -166,8 +166,9 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       mk(8, 120), // aday 2
       mk(9, 130), // aday 3
       mk(10, 140), // 4. ucuz -> max 3 sınırı nedeniyle dışarıda
-      mk(11, 100, "2027-01-01T10:00:00Z"), // 9 gün önce görülmüş -> reddedilmeli
+      mk(11, 100, "2027-01-01T10:00:00Z"), // eski seen_at -> reddedilmeli
       mk(12, 160), // %80 -> %75 eşiğinin üstünde -> reddedilmeli
+      { ...mk(13, 95), airline: "MW" }, // çoklu-havayolu (MW) hayalet fiyat -> reddedilmeli
     ];
 
     const picked = pickDealCandidates("AMS", "IST", items, today);
@@ -458,12 +459,16 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     const dlmHtml = await (await request.get("/vluchten/amsterdam/dalaman", { headers: { "accept-language": "" } })).text();
     expect(dlmHtml).toContain("Dalaman Turkije");
 
-    // Havayolu SEO hub sayfaları (Corendon, Transavia, Pegasus, SunExpress)
+    // Havayolu SEO hub sayfaları (8 NL havayolu)
     for (const [slug, label] of [
       ["corendon", "Corendon"],
       ["transavia", "Transavia"],
       ["pegasus", "Pegasus"],
       ["sunexpress", "SunExpress"],
+      ["ryanair", "Ryanair"],
+      ["klm", "KLM"],
+      ["tui", "TUI fly"],
+      ["easyjet", "easyJet"],
     ] as const) {
       await page.goto(`/vliegtickets/${slug}`, { waitUntil: "networkidle" });
       await expect(page.locator("html")).toHaveAttribute("lang", "nl");
@@ -471,7 +476,30 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+      await expect(page.getByTestId("compensation-banner")).toBeVisible();
     }
+
+    // Yeni Akdeniz ülke hub sayfaları (Yunanistan, İtalya, Portekiz)
+    for (const [slug, city] of [
+      ["griekenland", "Kreta"],
+      ["italie", "Rome"],
+      ["portugal", "Lissabon"],
+    ] as const) {
+      await page.goto(`/bestemmingen/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("main")).toContainText(city);
+      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+    }
+
+    // AB rota sayfasında el bagajı tablosu ve /gids/handbagage-regels iç bağlantısı
+    await page.goto("/vluchten/eindhoven/barcelona", { waitUntil: "networkidle" });
+    await expect(page.locator("#baggage-guide-title")).toBeVisible();
+    await expect(page.locator('a[href="/gids/handbagage-regels"]')).toBeVisible();
+
+    // ?from= parametreli hub sürümleri noindex, follow + parametresiz canonical taşır
+    await page.goto("/en/destinations/turkije?from=DUS", { waitUntil: "networkidle" });
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex,\s*follow/i);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/destinations\/turkije$/);
 
     // Eski Türkçe şehir slug'larından kanonik Felemenkçe slug'lara kalıcı 301 yönlendirme
     for (const [oldPath, expectedPath] of [
@@ -479,13 +507,67 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       ["/vluchten/rotterdam/lizbon", "/vluchten/rotterdam/lissabon"],
       ["/vluchten/bruksel/atina", "/vluchten/brussel/athene"],
       ["/tr/ucuslar/viyana/istanbul", "/tr/ucuslar/wenen/istanbul"],
+      ["/de/fluege/eindhoven/palma-de-mallorca", "/de/fluege/eindhoven/mallorca"],
     ] as const) {
       const redir = await request.get(oldPath, { maxRedirects: 0 });
       expect(redir.status(), `${oldPath} 301`).toBe(301);
       expect(redir.headers()["location"], `${oldPath} location`).toContain(expectedPath);
     }
 
+    // Auto huren (araç kiralama) sekmesi ve sayfası
+    await page.goto("/auto-huren", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/Auto huren/i);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2);
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+    await expect(page.locator('footer a[href="https://t.me/vluchtdealnl"]')).toBeVisible();
+    await expect(page.locator('footer a[href="https://www.instagram.com/vluchtdealnl"]')).toBeVisible();
+    await expect(page.locator('footer a[href="https://www.tiktok.com/@vluchtdeal"]')).toBeVisible();
+    await expect(page.locator('footer a[href="https://www.pinterest.com/vluchtdealnl/"]')).toBeVisible();
+    await expect(page.locator('meta[name="p:domain_verify"]')).toHaveAttribute("content", "c3d63d5ba150e94b96bef6b892dee93d");
+    await expect(page.getByRole("link", { name: "Auto huren" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Vlucht vertraagd?" }).first()).toBeVisible();
+
+    // Evergreen Felemenkçe seyahat rehberleri (/gids/*)
+    for (const [slug, headingRe] of [
+      ["handbagage-regels", /Handbagage regels/i],
+      ["luchthavens-vergelijken", /Schiphol, Eindhoven, Rotterdam/i],
+      ["goedkoop-vliegen-tips", /Goedkope vliegtickets vinden/i],
+      ["vlucht-vertraagd-vergoeding", /Vlucht vertraagd of geannuleerd/i],
+    ] as const) {
+      await page.goto(`/gids/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("h1")).toContainText(headingRe);
+      await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "nl_NL");
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/og\/home-nl\.png$/);
+      const guideLdTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+        els.map((el) => (JSON.parse(el.textContent || "{}") as { "@type"?: string })["@type"]),
+      );
+      expect(guideLdTypes).toContain("BreadcrumbList");
+      expect(guideLdTypes).toContain("Article");
+      expect(guideLdTypes).toContain("FAQPage");
+      await expect(page.getByTestId("telegram-cta")).toBeVisible();
+    }
+
     const sm = await (await request.get("/sitemap.xml")).text();
+    expect(sm).toContain("/auto-huren");
+    expect(sm).toContain("/gids/handbagage-regels");
+    expect(sm).toContain("/gids/luchthavens-vergelijken");
+    expect(sm).toContain("/gids/goedkoop-vliegen-tips");
+    expect(sm).toContain("/gids/vlucht-vertraagd-vergoeding");
+
+    // IndexNow doğrulama dosyası 200 döner
+    const inRes = await request.get("/vluchtdeal-indexnow-key-2026.txt");
+    expect(inRes.status()).toBe(200);
+    expect((await inRes.text()).trim()).toBe("vluchtdeal-indexnow-key-2026");
+
+    // Telegram Spotlight OG kartı imzasız / hatalı imzalı istekleri reddeder
+    const ogMissing = await request.get("/api/og/telegram-deal");
+    expect(ogMissing.status()).toBe(400);
+    const routeOg = await request.get("/nl/ucuslar/eindhoven/barcelona/opengraph-image");
+    expect(routeOg.status()).toBe(200);
+    expect(routeOg.headers()["content-type"]).toContain("image/png");
     expect(sm).toContain("/vanaf/eindhoven");
     expect(sm).toContain("/vanaf/dusseldorf");
     expect(sm).toContain("/bestemmingen/curacao");
@@ -497,6 +579,57 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(sm).toContain("/vliegtickets/transavia");
     expect(sm).toContain("/vliegtickets/pegasus");
     expect(sm).toContain("/vliegtickets/sunexpress");
+    expect(sm).toContain("/vliegtickets/ryanair");
+    expect(sm).toContain("/vliegtickets/klm");
+    expect(sm).toContain("/vliegtickets/tui");
+    expect(sm).toContain("/vliegtickets/easyjet");
+    expect(sm).toContain("/bestemmingen/griekenland");
+    expect(sm).toContain("/bestemmingen/italie");
+    expect(sm).toContain("/bestemmingen/portugal");
+
+    expect(errors).toEqual([]);
+  });
+
+  test("Ortaklık görünürlük şeritleri (ana sayfa, /deals, /gids vitrini ve 4 yeni rehber) hatasız görünür", async ({ page, request }) => {
+    const errors = trackErrors(page);
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("hero-deals-strip")).toBeVisible();
+    await expect(page.getByTestId("travel-services-strip")).toBeVisible();
+
+    await page.goto("/vluchten/dusseldorf/lissabon", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/Lissabon/i);
+
+    await page.goto("/deals", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("travel-services-compact")).toBeVisible();
+
+    await page.goto("/gids", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+    await expect(page.locator("h1")).toContainText(/reisgidsen/i);
+    await expect(page.getByTestId("travel-services-compact")).toBeVisible();
+
+    for (const [slug, headingRe] of [
+      ["esim-buiten-de-eu", /eSIM buiten de EU/i],
+      ["parkeren-luchthaven-nederland", /Parkeren bij Schiphol/i],
+      ["beste-reistijd-turkije-spanje-griekenland", /Beste reistijd/i],
+      ["vliegen-met-kinderen-tips", /Vliegen met kinderen/i],
+    ] as const) {
+      await page.goto(`/gids/${slug}`, { waitUntil: "networkidle" });
+      await expect(page.locator("html")).toHaveAttribute("lang", "nl");
+      await expect(page.locator("h1")).toContainText(headingRe);
+      await expect(page.getByTestId("compensation-banner")).toBeVisible();
+    }
+
+    await page.goto("/gids/handbagage-regels", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("compensation-banner")).toBeVisible();
+
+    const sm = await (await request.get("/sitemap.xml")).text();
+    expect(sm).toContain("/gids");
+    expect(sm).toContain("/gids/esim-buiten-de-eu");
+    expect(sm).toContain("/gids/parkeren-luchthaven-nederland");
+    expect(sm).toContain("/gids/beste-reistijd-turkije-spanje-griekenland");
+    expect(sm).toContain("/gids/vliegen-met-kinderen-tips");
 
     expect(errors).toEqual([]);
   });

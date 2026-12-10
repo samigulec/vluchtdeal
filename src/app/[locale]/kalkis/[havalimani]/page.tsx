@@ -4,28 +4,26 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
+import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, expandCode, findAirport } from "@/data/airports";
-import { AIRPORT_HUBS, airportHubBySlug, getAllAirportHubSlugs } from "@/data/airport-hubs";
+import { AIRPORT_HUBS, airportHubBySlug } from "@/data/airport-hubs";
 import { COUNTRY_HUBS } from "@/data/country-hubs";
+import { GUIDES } from "@/data/guides";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
+import { knownAirlineName } from "@/lib/airlines";
 import { toTry } from "@/lib/currency";
 import { getRates } from "@/lib/currency-server";
 import { formatDayShort, formatRangeShort } from "@/lib/dates";
 import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
-import { airlineName } from "@/lib/providers/travelpayouts";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
 import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; havalimani: string };
 
-export const revalidate = 21600; // 6 saat ISR
-
-export function generateStaticParams() {
-  return getAllAirportHubSlugs().map((havalimani) => ({ havalimani }));
-}
+export const dynamic = "force-dynamic";
 
 const UI = {
   home: { tr: "Ana sayfa", en: "Home", nl: "Home", de: "Startseite", fr: "Accueil", es: "Inicio", it: "Home" } satisfies L,
@@ -107,7 +105,7 @@ export default async function AirportHubPage({ params }: { params: Promise<Param
             date = chosen.date;
             returnDate = chosen.returnDate!;
             seenDate = chosen.seenAt;
-            airline = chosen.airline ? airlineName(chosen.airline) : null;
+            airline = chosen.airline ? (knownAirlineName(chosen.airline) ?? null) : null;
           }
         }
       }
@@ -133,6 +131,9 @@ export default async function AirportHubPage({ params }: { params: Promise<Param
     if (a.priceTry !== null && b.priceTry !== null) return a.priceTry - b.priceTry;
     return 0;
   });
+
+  const extrasTarget =
+    cards.find((c) => ["TR", "ES", "PT", "GR", "IT", "MA", "AE"].includes(findAirport(c.destTp)?.country ?? "")) ?? cards[0];
 
   const canonical = absoluteUrl({ pathname: "/kalkis/[havalimani]", params: { havalimani } }, locale);
   const breadcrumbJsonLd = {
@@ -289,6 +290,16 @@ export default async function AirportHubPage({ params }: { params: Promise<Param
           <p className="m-0 text-sm font-semibold text-muted">{pick(UI.priceNote, locale)}</p>
         </section>
 
+        {extrasTarget && (
+          <TripExtras
+            city={extrasTarget.city}
+            iata={extrasTarget.destTp}
+            checkin={extrasTarget.date}
+            checkout={extrasTarget.returnDate}
+            locale={locale}
+          />
+        )}
+
         <section className="flex flex-col gap-4">
           <h2 className="m-0 font-display text-[26px] font-bold text-ink md:text-[32px]">{pick(UI.faqTitle, locale)}</h2>
           <div className="flex flex-col gap-3">
@@ -326,6 +337,15 @@ export default async function AirportHubPage({ params }: { params: Promise<Param
                   className="inline-flex min-h-[42px] items-center rounded-pill border-2 border-solid border-line bg-white px-4 py-1.5 text-sm font-extrabold text-ink no-underline hover:border-primary hover:text-primary"
                 >
                   {pick(c.badge, locale)}
+                </Link>
+              ))}
+              {GUIDES.map((g) => (
+                <Link
+                  key={g.slug}
+                  href={{ pathname: "/rehber/[konu]", params: { konu: g.slug } }}
+                  className="inline-flex min-h-[42px] items-center rounded-pill border-2 border-solid border-line bg-white px-4 py-1.5 text-sm font-extrabold text-primary no-underline hover:border-primary"
+                >
+                  {pick(g.badge, locale)}
                 </Link>
               ))}
             </div>

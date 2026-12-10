@@ -92,6 +92,17 @@ export const coreAirports: Airport[] = [
   { code: "TNG", city: "Tanca", name: "Tanger Ibn Battuta", country: "MA", slug: "tanger", lat: 35.73, lon: -5.92, size: 2, aliases: ["Tanger", "Tangier"], i18n: { en: "Tangier", nl: "Tanger", de: "Tanger", fr: "Tanger", es: "Tánger", it: "Tangeri" } },
   { code: "CMN", city: "Kazablanka", name: "Mohammed V", country: "MA", slug: "casablanca", lat: 33.37, lon: -7.59, size: 3, aliases: ["Casablanca"], i18n: { en: "Casablanca", nl: "Casablanca", de: "Casablanca", fr: "Casablanca", es: "Casablanca", it: "Casablanca" } },
   { code: "GZP", city: "Alanya", name: "Gazipaşa-Alanya", country: "TR", slug: "alanya", lat: 36.3, lon: 32.3, size: 2, aliases: ["Gazipaşa", "Gazipasa"] },
+  // Yunanistan, İtalya ve Portekiz yüksek hacimli Hollanda güneş destinasyonları
+  { code: "HER", city: "Kandiye (Girit)", name: "Heraklion Nikos Kazantzakis", country: "GR", slug: "kreta", lat: 35.34, lon: 25.18, size: 3, aliases: ["Crete", "Kreta", "Heraklion"], i18n: { en: "Crete (Heraklion)", nl: "Kreta", de: "Kreta", fr: "Crète", es: "Creta", it: "Creta" } },
+  { code: "RHO", city: "Rodos", name: "Diagoras", country: "GR", slug: "rhodos", lat: 36.41, lon: 28.09, size: 2, aliases: ["Rhodes", "Rhodos"], i18n: { en: "Rhodes", nl: "Rhodos", de: "Rhodos", fr: "Rhodes", es: "Rodas", it: "Rodi" } },
+  { code: "KGS", city: "Kos", name: "Kos Hippocrates", country: "GR", slug: "kos", lat: 36.79, lon: 27.09, size: 2, aliases: ["Kos Island"] },
+  { code: "CFU", city: "Korfu", name: "Ioannis Kapodistrias", country: "GR", slug: "corfu", lat: 39.6, lon: 19.91, size: 2, aliases: ["Corfu", "Kerkyra"], i18n: { en: "Corfu", nl: "Corfu", de: "Korfu", fr: "Corfou", es: "Corfú", it: "Corfù" } },
+  { code: "VCE", city: "Venedik", name: "Marco Polo", country: "IT", slug: "venetie", lat: 45.51, lon: 12.35, size: 3, aliases: ["Venice", "Venezia", "Venetië"], i18n: { en: "Venice", nl: "Venetië", de: "Venedig", fr: "Venise", es: "Venecia", it: "Venezia" } },
+  { code: "NAP", city: "Napoli", name: "Capodichino", country: "IT", slug: "napels", lat: 40.89, lon: 14.29, size: 2, aliases: ["Naples", "Napels"], i18n: { en: "Naples", nl: "Napels", de: "Neapel", fr: "Naples", es: "Nápoles", it: "Napoli" } },
+  { code: "CTA", city: "Katanya", name: "Fontanarossa (Sicilya)", country: "IT", slug: "catania", lat: 37.47, lon: 15.07, size: 2, aliases: ["Catania", "Sicily", "Sicilië"], i18n: { en: "Catania", nl: "Catania", de: "Catania", fr: "Catane", es: "Catania", it: "Catania" } },
+  { code: "FAO", city: "Faro", name: "Algarve", country: "PT", slug: "faro", lat: 37.02, lon: -7.97, size: 3, aliases: ["Algarve"] },
+  { code: "OPO", city: "Porto", name: "Francisco Sá Carneiro", country: "PT", slug: "porto", lat: 41.25, lon: -8.68, size: 3, aliases: ["Oporto"] },
+  { code: "FNC", city: "Madeira", name: "Funchal", country: "PT", slug: "madeira", lat: 32.7, lon: -16.77, size: 2, aliases: ["Funchal"] },
 ];
 
 /** Birden çok havalimanı olan şehirler: "Tüm havalimanları" seçeneği. Anahtarlar havalimanı kodlarıyla çakışmasın diye "city:" önekiyle kullanılır. */

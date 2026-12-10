@@ -2,7 +2,14 @@
 // (/bestemmingen/spanje, /bestemmingen/curacao, /bestemmingen/marokko, /bestemmingen/turkije).
 import type { L } from "./mock/routes";
 
-export type CountryHubSlug = "spanje" | "curacao" | "marokko" | "turkije";
+export type CountryHubSlug =
+  | "spanje"
+  | "curacao"
+  | "marokko"
+  | "turkije"
+  | "griekenland"
+  | "italie"
+  | "portugal";
 
 export type CountryHubFaq = { q: L; a: L };
 
@@ -306,6 +313,201 @@ export const COUNTRY_HUBS: CountryHubSpec[] = [
           "Januari, februari, maart en november zijn doorgaans het voordeligst voor Istanbul, Ankara en Anatolië; voor Antalya, Bodrum en Dalaman bieden mei en oktober de beste combinatie van zon en lage prijzen.",
           "İstanbul ve Anadolu şehirleri için Ocak–Mart ve Kasım en ucuz dönemlerdir; Antalya, Bodrum ve Dalaman'da Mayıs ve Ekim hem sıcak hem uygundur.",
           "January–March and November are cheapest for Istanbul and inland cities; May and October offer the best value for Antalya, Bodrum and Dalaman.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "griekenland",
+    badge: l("Vliegtickets Griekenland", "Yunanistan Uçak Biletleri", "Flights to Greece", "Flüge nach Griechenland"),
+    metaTitle: l(
+      "Vliegtickets Griekenland — Goedkoop vliegen naar Kreta, Rhodos, Athene, Kos & Corfu",
+      "Yunanistan uçak biletleri — Hollanda'dan Atina, Girit, Rodos, Kos ve Korfu",
+      "Cheap flights to Greece — Compare Crete, Rhodes, Athens, Kos & Corfu",
+      "Günstige Flüge nach Griechenland — Kreta, Rhodos, Athen, Kos & Korfu",
+    ),
+    metaDescription: l(
+      "Vergelijk goedkope vliegtickets naar Griekenland vanaf Amsterdam, Eindhoven, Rotterdam en Düsseldorf. Bekijk actuele prijzen voor Athene, Kreta (Heraklion), Rhodos, Kos en Corfu.",
+      "Amsterdam, Eindhoven, Rotterdam ve Düsseldorf'tan Atina, Girit, Rodos, Kos ve Korfu'ya ucuz uçak biletlerini canlı fiyatlarla karşılaştır.",
+      "Compare cheap flights to Greece from Amsterdam, Eindhoven, Rotterdam and Düsseldorf: Athens, Crete (Heraklion), Rhodes, Kos and Corfu.",
+      "Vergleiche günstige Flugtickets nach Griechenland: Athen, Kreta (Heraklion), Rhodos, Kos und Korfu.",
+    ),
+    h1: l(
+      "Goedkope vliegtickets naar Griekenland vergelijken",
+      "Hollanda'dan Yunanistan'a ucuz uçak biletleri",
+      "Compare cheap flights to Greece",
+      "Günstige Flugtickets nach Griechenland vergleichen",
+    ),
+    lead: l(
+      "Of je nu kiest voor een stedentrip Athene of zonvakantie op Kreta, Rhodos, Kos of Corfu: vergelijk live retourprijzen naar Griekenland vanaf 5 luchthavens (Amsterdam, Eindhoven, Rotterdam, Düsseldorf en Brussel) zonder extra boekingskosten.",
+      "Atina şehir kaçamağı ya da Girit, Rodos, Kos ve Korfu yaz tatili için 5 havalimanından (Amsterdam, Eindhoven, Rotterdam, Düsseldorf, Brüksel) güncel Yunanistan uçuşlarını karşılaştır.",
+      "From city breaks in Athens to island holidays in Crete, Rhodes, Kos and Corfu: compare live return flights to Greece across 5 departure hubs.",
+      "Von Athen bis Kreta, Rhodos, Kos und Korfu: vergleiche aktuelle Hin- und Rückflüge nach Griechenland ab 5 Flughäfen.",
+    ),
+    airlines: ["Transavia", "TUI fly", "Corendon", "KLM", "Aegean", "Ryanair"],
+    mode: "cities",
+    destinations: ["ATH", "HER", "RHO", "KGS", "CFU"],
+    faqs: [
+      {
+        q: l(
+          "Wanneer zijn vliegtickets naar Griekenland het goedkoopst?",
+          "Yunanistan uçak biletleri hangi aylarda en ucuzdur?",
+          "When are flights to Greece cheapest?",
+        ),
+        a: l(
+          "Voor de Griekse eilanden (Kreta, Rhodos, Kos, Corfu) zijn april, mei, begin juni en oktober veruit het voordeligst. Naar Athene vind je ook in de winter vaak retourtjes onder €120.",
+          "Yunan adaları (Girit, Rodos, Kos, Korfu) için Nisan, Mayıs, Haziran başı ve Ekim en ucuz aylardır. Atina'ya kışın da €120 altı biletler sık çıkar.",
+          "For the Greek islands (Crete, Rhodes, Kos, Corfu), April, May, early June and October are cheapest. Athens also offers winter deals under €120.",
+        ),
+      },
+      {
+        q: l(
+          "Vanaf welke luchthavens vlieg je direct naar Kreta en Rhodos?",
+          "Girit ve Rodos'a hangi havalimanlarından direkt uçuş var?",
+          "Which airports fly direct to Crete and Rhodes?",
+        ),
+        a: l(
+          "Transavia, TUI fly en Corendon bieden in het seizoen directe vluchten vanaf Amsterdam (AMS), Eindhoven (EIN), Rotterdam (RTM), Düsseldorf (DUS) en Brussel (BRU).",
+          "Sezonda Transavia, TUI fly ve Corendon; Amsterdam, Eindhoven, Rotterdam, Düsseldorf ve Brüksel'den direkt uçar.",
+          "Transavia, TUI fly and Corendon operate seasonal nonstop flights from Amsterdam (AMS), Eindhoven (EIN), Rotterdam (RTM), Düsseldorf (DUS) and Brussels (BRU).",
+        ),
+      },
+      {
+        q: l(
+          "Hoe lang is het vliegen van Nederland naar Griekenland?",
+          "Hollanda'dan Yunanistan'a uçuş ne kadar sürer?",
+          "How long is the flight from the Netherlands to Greece?",
+        ),
+        a: l(
+          "Rechtstreeks duurt de vlucht naar Corfu ca. 2 uur 45 min, Athene ~3 uur 15 min en Kreta of Rhodos ongeveer 3 uur 30 min.",
+          "Direkt uçuş Korfu'ya ~2 sa 45 dk, Atina'ya ~3 sa 15 dk, Girit ve Rodos'a ~3 sa 30 dk sürer.",
+          "Direct flights take ~2h 45m to Corfu, ~3h 15m to Athens, and ~3h 30m to Crete or Rhodes.",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "italie",
+    badge: l("Vliegtickets Italië", "İtalya Uçak Biletleri", "Flights to Italy", "Flüge nach Italien"),
+    metaTitle: l(
+      "Vliegtickets Italië — Goedkoop vliegen naar Rome, Milaan, Venetië, Napels & Sicilië",
+      "İtalya uçak biletleri — Hollanda'dan Roma, Milano, Venedik, Napoli ve Katanya",
+      "Cheap flights to Italy — Compare Rome, Milan, Venice, Naples & Sicily",
+      "Günstige Flüge nach Italien — Rom, Mailand, Venedig, Neapel & Sizilien",
+    ),
+    metaDescription: l(
+      "Goedkoop vliegen naar Italië? Vergelijk live vliegtickets vanaf Amsterdam, Eindhoven, Rotterdam en Düsseldorf naar Rome, Milaan, Venetië, Napels en Catania (Sicilië).",
+      "Amsterdam, Eindhoven, Rotterdam ve Düsseldorf'tan Roma, Milano, Venedik, Napoli ve Katanya'ya (Sicilya) ucuz uçak biletlerini canlı karşılaştır.",
+      "Compare cheap live flights to Italy from Amsterdam, Eindhoven, Rotterdam and Düsseldorf to Rome, Milan, Venice, Naples and Catania (Sicily).",
+      "Vergleiche günstige Flüge nach Italien ab Amsterdam, Eindhoven, Rotterdam und Düsseldorf nach Rom, Mailand, Venedig, Neapel und Catania.",
+    ),
+    h1: l(
+      "Goedkope vliegtickets naar Italië vergelijken",
+      "Hollanda'dan İtalya'ya ucuz uçak biletleri",
+      "Compare cheap flights to Italy",
+      "Günstige Flugtickets nach Italien vergleichen",
+    ),
+    lead: l(
+      "Van een weekendje Rome, Milaan of Venetië tot de Amalfikust (Napels) en Sicilië (Catania): vergelijk actuele retourprijzen naar Italië met Ryanair, easyJet, Transavia, KLM en ITA Airways vanaf 5 luchthavens.",
+      "Roma, Milano ve Venedik hafta sonu kaçamaklarından Napoli (Amalfi) ve Sicilya'ya (Katanya): 5 havalimanından Ryanair, easyJet, Transavia ve KLM fiyatlarını canlı karşılaştır.",
+      "From city breaks in Rome, Milan and Venice to Naples and Sicily (Catania): compare live return fares to Italy across 5 airports.",
+      "Von Rom, Mailand und Venedig bis Neapel und Sizilien (Catania): vergleiche aktuelle Rückflüge nach Italien ab 5 Flughäfen.",
+    ),
+    airlines: ["Ryanair", "easyJet", "Transavia", "KLM", "ITA Airways", "Eurowings"],
+    mode: "cities",
+    destinations: ["FCO", "MXP", "VCE", "NAP", "CTA"],
+    faqs: [
+      {
+        q: l(
+          "Vanaf welke luchthaven vlieg je het goedkoopst naar Italië?",
+          "İtalya'ya en ucuz hangi havalimanından uçulur?",
+          "Which airport is cheapest for flights to Italy?",
+        ),
+        a: l(
+          "Eindhoven (EIN) met Ryanair en Transavia biedt vaak de laagste prijzen voor Rome, Milaan (Bergamo), Napels en Catania. Vanaf Amsterdam Schiphol (AMS) concurreren easyJet, KLM en ITA Airways sterk.",
+          "Roma, Milano, Napoli ve Katanya için Eindhoven (EIN) çıkışlı Ryanair ve Transavia sıkça en ucuzdur; Amsterdam'da (AMS) easyJet, KLM ve ITA Airways rekabet eder.",
+          "Eindhoven (EIN) with Ryanair and Transavia often has the lowest fares to Rome, Milan, Naples and Catania; easyJet, KLM and ITA Airways compete strongly from Amsterdam (AMS).",
+        ),
+      },
+      {
+        q: l(
+          "Hoe lang is het vliegen van Nederland naar Italië?",
+          "Hollanda'dan İtalya'ya uçuş kaç saat sürer?",
+          "How long is the flight from the Netherlands to Italy?",
+        ),
+        a: l(
+          "Naar Milaan en Venetië vlieg je in ca. 1 uur 45 min; Rome duurt ca. 2 uur 15 min; Napels ~2 uur 25 min en Catania (Sicilië) ~2 uur 55 min.",
+          "Milano ve Venedik ~1 sa 45 dk, Roma ~2 sa 15 dk, Napoli ~2 sa 25 dk, Katanya (Sicilya) ~2 sa 55 dk sürer.",
+          "Direct flights take ~1h 45m to Milan/Venice, ~2h 15m to Rome, ~2h 25m to Naples, and ~2h 55m to Catania (Sicily).",
+        ),
+      },
+    ],
+  },
+  {
+    slug: "portugal",
+    badge: l("Vliegtickets Portugal", "Portekiz Uçak Biletleri", "Flights to Portugal", "Flüge nach Portugal"),
+    metaTitle: l(
+      "Vliegtickets Portugal — Goedkoop vliegen naar Lissabon, Faro (Algarve), Porto & Madeira",
+      "Portekiz uçak biletleri — Hollanda'dan Lizbon, Faro (Algarve), Porto ve Madeira",
+      "Cheap flights to Portugal — Compare Lisbon, Faro (Algarve), Porto & Madeira",
+      "Günstige Flüge nach Portugal — Lissabon, Faro (Algarve), Porto & Madeira",
+    ),
+    metaDescription: l(
+      "Vergelijk goedkope vliegtickets naar Portugal vanaf Amsterdam, Eindhoven, Rotterdam en Düsseldorf. Bekijk actuele prijzen voor Lissabon, Faro (Algarve), Porto en Madeira.",
+      "Amsterdam, Eindhoven, Rotterdam ve Düsseldorf'tan Lizbon, Faro (Algarve), Porto ve Madeira'ya ucuz uçak biletlerini canlı karşılaştır.",
+      "Compare cheap flights to Portugal from Amsterdam, Eindhoven, Rotterdam and Düsseldorf to Lisbon, Faro (Algarve), Porto and Madeira.",
+      "Vergleiche günstige Flüge nach Portugal ab Amsterdam, Eindhoven, Rotterdam und Düsseldorf nach Lissabon, Faro, Porto und Madeira.",
+    ),
+    h1: l(
+      "Goedkope vliegtickets naar Portugal vergelijken",
+      "Hollanda'dan Portekiz'e ucuz uçak biletleri",
+      "Compare cheap flights to Portugal",
+      "Günstige Flugtickets nach Portugal vergleichen",
+    ),
+    lead: l(
+      "Ontdek stedentrips naar Lissabon en Porto, de zonnige stranden van de Algarve (Faro) of bloemeneiland Madeira: vergelijk actuele retourtickets naar Portugal met Transavia, Ryanair, TAP Air Portugal, KLM en easyJet.",
+      "Lizbon ve Porto şehir gezileri, Algarve'nin güneşi (Faro) veya Madeira adası için Transavia, Ryanair, TAP Air Portugal, KLM ve easyJet fiyatlarını 5 havalimanından karşılaştır.",
+      "Explore city breaks in Lisbon and Porto, sunny Algarve beaches (Faro) or Madeira island: compare live return flights with Transavia, Ryanair, TAP, KLM and easyJet.",
+      "Entdecke Lissabon, Porto, die Algarve (Faro) oder Madeira: vergleiche aktuelle Rückflüge ab 5 Flughäfen.",
+    ),
+    airlines: ["Transavia", "Ryanair", "TAP Air Portugal", "KLM", "easyJet", "TUI fly"],
+    mode: "cities",
+    destinations: ["LIS", "FAO", "OPO", "FNC"],
+    faqs: [
+      {
+        q: l(
+          "Vanaf welke luchthavens vlieg je direct naar Faro (Algarve)?",
+          "Faro'ya (Algarve) hangi havalimanlarından direkt uçulur?",
+          "Which airports fly direct to Faro (Algarve)?",
+        ),
+        a: l(
+          "Naar Faro (FAO) vertrekken directe vluchten vanaf Amsterdam (AMS), Eindhoven (EIN), Rotterdam (RTM), Düsseldorf (DUS) en Brussel (BRU) met Transavia, Ryanair, TUI fly en Eurowings.",
+          "Faro'ya (FAO) Amsterdam, Eindhoven, Rotterdam, Düsseldorf ve Brüksel'den Transavia, Ryanair, TUI fly ve Eurowings ile direkt uçuşlar bulunur.",
+          "Direct flights to Faro (FAO) operate from Amsterdam (AMS), Eindhoven (EIN), Rotterdam (RTM), Düsseldorf (DUS) and Brussels (BRU).",
+        ),
+      },
+      {
+        q: l(
+          "Wanneer zijn vliegtickets naar Lissabon en Porto het voordeligst?",
+          "Lizbon ve Porto biletleri ne zaman en ucuzdur?",
+          "When are flights to Lisbon and Porto cheapest?",
+        ),
+        a: l(
+          "In januari, februari, maart en november liggen directe retourvluchten vanaf Eindhoven, Rotterdam en Amsterdam vaak rond €60–€120.",
+          "Ocak–Mart ve Kasım aylarında Eindhoven, Rotterdam ve Amsterdam'dan direkt gidiş-dönüş fiyatları sıkça €60–€120 bandındadır.",
+          "In January–March and November, direct return fares from Eindhoven, Rotterdam and Amsterdam regularly sit around €60–€120.",
+        ),
+      },
+      {
+        q: l(
+          "Hoe lang is het vliegen naar Portugal en Madeira?",
+          "Hollanda'dan Portekiz ve Madeira'ya uçuş kaç saat sürer?",
+          "How long is the flight to Portugal and Madeira?",
+        ),
+        a: l(
+          "Lissabon, Porto en Faro liggen op ca. 2 uur 50 min tot 3 uur vliegen vanaf Nederland; Madeira (Funchal) duurt ongeveer 4 uur rechtstreeks.",
+          "Lizbon, Porto ve Faro ~2 sa 50 dk–3 sa, Madeira (Funchal) ise direkt ~4 saat sürer.",
+          "Lisbon, Porto and Faro take ~2h 50m–3h direct; Madeira (Funchal) takes around 4 hours nonstop.",
         ),
       },
     ],

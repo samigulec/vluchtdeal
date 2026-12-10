@@ -12,6 +12,7 @@ import { DateRangePicker } from "./DateRangePicker";
 import { formatRangeShort } from "@/lib/dates";
 import { CabinBagIcon, CheckedBagIcon } from "../results/BagIcons";
 import { CABINS, MAX_PASSENGERS, MAX_SEARCH_BAGS, addDays, paxTotal, searchHref, validateSearch, type CabinClass, type Flex, type Passengers, type SearchError } from "@/lib/search";
+import { trackEvent } from "@/lib/analytics";
 import { aviasalesRoute } from "@/lib/outbound";
 import { readWidgetBags, saveWidgetBags, subscribeWidgetBags } from "@/lib/live-widget-bags";
 
@@ -162,6 +163,13 @@ export function SearchForm({
         return;
       }
     }
+    trackEvent("flight_search", {
+      origin: q.from.join(","),
+      destination: q.to.join(","),
+      trip_type: q.returnDate ? "round_trip" : "one_way",
+      pax: paxTotal(q.pax),
+      surface: compact ? "results_bar" : "home_hero",
+    });
     router.push(searchHref({ ...q, returnDate: q.returnDate ?? "" }));
   };
 

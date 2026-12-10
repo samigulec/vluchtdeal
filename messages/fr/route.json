@@ -32,7 +32,7 @@
     "noData": "Aucun prix en cache pour ce mois",
     "searchMonth": "Chercher ce mois-ci",
     "note": "Prix donnés à titre d'exemple. Les vrais prix se mettent à jour quand tu lances une recherche.",
-    "noteLive": "Tarifs aller-retour les plus bas vus récemment dans le cache Aviasales. Les prix en direct s'affichent lors de la recherche."
+    "noteLive": "Tarifs aller-retour les plus bas vus récemment sur vluchtdeal.nl. Les prix en direct s'affichent lors de la recherche."
   },
   "deals": {
     "title": "Prochaines dates les moins chères",

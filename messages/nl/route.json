@@ -32,7 +32,7 @@
     "noData": "Geen opgeslagen prijs voor deze maand",
     "searchMonth": "Zoek in deze maand",
     "note": "Voorbeeldprijzen. Echte prijzen worden bij het zoeken bijgewerkt.",
-    "noteLive": "Laagste retourprijzen die onlangs in de Aviasales-cache zijn gezien. Live prijzen openen bij het zoeken."
+    "noteLive": "Laagste retourprijzen die recent zijn gezien op vluchtdeal.nl. Klik op een maand voor live prijzen."
   },
   "deals": {
     "title": "Goedkoopste data binnenkort",

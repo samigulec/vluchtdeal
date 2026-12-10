@@ -25,6 +25,7 @@ test.describe("Ana sayfalar ve gezinme", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "nl");
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("#populer")).toBeVisible();
+    await expect(page.locator('[data-testid="telegram-cta"] a[href="https://t.me/vluchtdealnl"]')).toBeVisible();
 
     // Kategori filtresi (NL): Turkije / Europa / Zon & zee / Stedentrips / Alles
     for (const label of ["Turkije", "Europa", "Zon & zee", "Stedentrips", "Alles"]) {
@@ -154,11 +155,11 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     await expect(page.locator("h1")).toContainText(/Ankara/i);
     await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(1);
 
-    // Rehberi olmayan katalog rota sayfası (Eindhoven → Faro): açılır ama havalimanı/ipucu uydurmaz (bölümler gizli)
+    // Zengin rehberli Algarve rota sayfası (Eindhoven → Faro): havalimanı ve ipucu bölümleri görünür
     await page.goto("/tr/ucuslar/eindhoven/faro", { waitUntil: "networkidle" });
     await expect(page.locator("h1")).toContainText(/Faro/i);
-    await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: /için ipuçları/i })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /Hangi havalimanı/i })).toHaveCount(1);
+    await expect(page.getByRole("heading", { name: /için ipuçları/i })).toHaveCount(1);
 
     // Ana sayfadaki Popüler rotalar iç bağlantıları Hollandaca rota sayfalarına gider
     await page.goto("/", { waitUntil: "networkidle" });
@@ -220,7 +221,7 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
   });
 
   test("/api/cron/* anahtarsız 401 döner", async ({ request }) => {
-    for (const path of ["/api/cron/price-alerts", "/api/cron/deals", "/api/cron/refresh-prices"]) {
+    for (const path of ["/api/cron/price-alerts", "/api/cron/deals", "/api/cron/refresh-prices", "/api/cron/telegram-daily"]) {
       const res = await request.get(path);
       expect(res.status(), `${path} durum kodu`).toBe(401);
     }

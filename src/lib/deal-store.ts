@@ -1,7 +1,11 @@
 // Fırsat motoru veri katmanı: Supabase `deals` tablosu okuma/yazma (yalnızca service role).
 import "server-only";
 import { supabaseAdmin } from "./auth/supabase-server";
-import { todayIso } from "./search";
+import { DEAL_MAX_SEEN_AGE_DAYS } from "./deal-rules";
+import { addDays, todayIso } from "./search";
+
+/** Hollanda ve sınır havalimanları: /deals sayfasında yalnızca hedef pazar kalkışları gösterilir. */
+const ALLOWED_DEAL_ORIGINS = new Set(["AMS", "EIN", "RTM", "DUS", "BRU", "CRL"]);
 
 export type DealStatus = "candidate" | "published" | "rejected";
 
@@ -133,18 +137,23 @@ export async function listDeals(status?: DealStatus, limit = 150): Promise<DealR
     console.error("Fırsatlar listelenemedi:", error.message);
     return [];
   }
-  return (data ?? []).map(normalize);
+  const minSeen = addDays(todayIso(), -DEAL_MAX_SEEN_AGE_DAYS);
+  return (data ?? [])
+    .map(normalize)
+    .filter((d) => d.airline?.trim().toUpperCase() !== "MW" && (!d.seen_at || d.seen_at.slice(0, 10) >= minSeen));
 }
 
-/** Yayınlanmış, tarihi geçmemiş fırsatlar (fiyata göre ucuzdan pahalıya). */
+/** Yayınlanmış, tarihi geçmemiş, taze ve hedef pazar (NL + sınır) fırsatları (fiyata göre ucuzdan pahalıya). */
 export async function listPublishedDeals(limit = 100): Promise<DealRow[]> {
   const admin = supabaseAdmin();
   if (!admin) return [];
+  const today = todayIso();
+  const minSeen = addDays(today, -DEAL_MAX_SEEN_AGE_DAYS);
   const { data, error } = await admin
     .from("deals")
     .select("*")
     .eq("status", "published")
-    .gte("depart", todayIso())
+    .gte("depart", today)
     .order("published_at", { ascending: false })
     .order("price_eur", { ascending: true })
     .limit(limit)
@@ -153,7 +162,14 @@ export async function listPublishedDeals(limit = 100): Promise<DealRow[]> {
     console.error("Yayınlanmış fırsatlar okunamadı:", error.message);
     return [];
   }
-  return (data ?? []).map(normalize);
+  return (data ?? [])
+    .map(normalize)
+    .filter((d) => {
+      if (!ALLOWED_DEAL_ORIGINS.has(d.origin.trim().toUpperCase())) return false;
+      if (d.airline?.trim().toUpperCase() === "MW") return false;
+      if (d.seen_at && d.seen_at.slice(0, 10) < minSeen) return false;
+      return true;
+    });
 }
 
 /** Verilen kalkış kodlarından yayınlanmış, tarihi geçmemiş gidiş-dönüş fırsatları (ucuzdan pahalıya). */
@@ -175,7 +191,10 @@ export async function publishedDealsForOrigins(origins: string[]): Promise<DealR
     console.error("Kalkış fırsatları okunamadı:", error.message);
     return [];
   }
-  return (data ?? []).map(normalize);
+  const minSeen = addDays(todayIso(), -DEAL_MAX_SEEN_AGE_DAYS);
+  return (data ?? [])
+    .map(normalize)
+    .filter((d) => d.airline?.trim().toUpperCase() !== "MW" && (!d.seen_at || d.seen_at.slice(0, 10) >= minSeen));
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -10,8 +10,9 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { toTry } from "@/lib/currency";
 import { getRates } from "@/lib/currency-server";
 import { listDeals } from "@/lib/deal-store";
+import { knownAirlineName } from "@/lib/airlines";
 import { asLocale } from "@/lib/intl";
-import { airlineName } from "@/lib/providers/travelpayouts";
+import { goHref } from "@/lib/outbound";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,22 @@ export default async function AdminDealsPage({ params }: { params: Promise<{ loc
     ...d,
     originCity: cityByCode(d.origin, locale),
     destinationCity: cityByCode(d.destination, locale),
-    airlineLabel: d.airline ? airlineName(d.airline) : null,
+    airlineLabel: d.airline ? (knownAirlineName(d.airline) ?? "Çoklu havayolu") : null,
+    checkHref: goHref(
+      {
+        from: d.origin,
+        to: d.destination,
+        date: d.depart,
+        returnDate: d.return_date ?? undefined,
+        adults: 1,
+        children: 0,
+        infants: 0,
+        cabin: "economy",
+        deep: d.link ?? undefined,
+      },
+      `admin-check:${d.id}`,
+      "nl",
+    ),
     priceTry: toTry(d.price_eur, "EUR", rates),
     medianTry: toTry(d.median_eur, "EUR", rates),
   }));

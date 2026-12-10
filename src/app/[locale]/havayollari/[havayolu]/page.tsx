@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SimpleFooter } from "@/components/SiteFooter";
 import { Price } from "@/components/Price";
+import { CompensationBanner } from "@/components/route/CompensationBanner";
 import { TripExtras } from "@/components/route/TripExtras";
 import { cityByCode, countryName, expandCode, findAirport } from "@/data/airports";
 import { AIRLINE_HUBS, airlineHubBySlug, getAllAirlineHubSlugs } from "@/data/airline-hubs";
@@ -68,17 +69,25 @@ const UI = {
 const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
-export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const { locale, havayolu } = await params;
+export async function generateMetadata({
+  params,
+  searchParams,
+}: {
+  params: Promise<Params>;
+  searchParams: Promise<{ from?: string }>;
+}): Promise<Metadata> {
+  const [{ locale, havayolu }, sp] = await Promise.all([params, searchParams]);
   const spec = airlineHubBySlug(havayolu);
   if (!spec) return {};
   const title = pick(spec.metaTitle, locale);
   const description = pick(spec.metaDescription, locale);
   const href = { pathname: "/havayollari/[havayolu]" as const, params: { havayolu } };
+  const hasFromFilter = Boolean(sp.from?.trim());
   return {
     title,
     description,
     alternates: alternatesFor(href, locale),
+    ...(hasFromFilter ? { robots: { index: false, follow: true } } : {}),
     ...socialMeta({ href, locale, title, description }),
   };
 }
@@ -343,6 +352,8 @@ export default async function AirlineHubPage({
             ))}
           </div>
         </section>
+
+        <CompensationBanner locale={locale} airlineName={spec.name} placement="airline_hub" />
 
         <TripExtras
           city={cityByCode(leadDestCode, locale)}

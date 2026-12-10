@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TelegramCta } from "@/components/TelegramCta";
 import { Bulut } from "@/components/characters";
 import { DealNormalPrice, DealPrice } from "@/components/deals/DealPrice";
+import { TravelServicesStrip } from "@/components/home/TravelServicesStrip";
 import { Link } from "@/i18n/navigation";
 import { cityByCode } from "@/data/airports";
 import { popularDestinations } from "@/data/mock/home";
@@ -14,7 +16,7 @@ import { listPublishedDeals, type DealRow } from "@/lib/deal-store";
 import { formatDayWithWeekday, formatRange } from "@/lib/dates";
 import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
-import { airlineName } from "@/lib/providers/travelpayouts";
+import { knownAirlineName } from "@/lib/airlines";
 import { searchHref } from "@/lib/search";
 import { alternatesFor, socialMeta } from "@/lib/seo";
 
@@ -117,6 +119,8 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
           <Bulut aria-hidden width={140} height={104} className="flex-none" />
         </section>
 
+        <TravelServicesStrip locale={locale} compact />
+
         {groups.length === 0 && fallback.length === 0 ? (
           <section className="flex flex-col items-center gap-3 rounded-[32px] border-2 border-solid border-line bg-field px-6 py-12 text-center">
             <h2 className="m-0 font-display text-2xl font-bold text-ink">{t("emptyTitle")}</h2>
@@ -211,7 +215,7 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
 
                       <p className="m-0 text-sm font-bold text-muted">
                         {formatRange(best.depart, best.return_date ?? undefined, loc)}
-                        {best.airline && ` · ${airlineName(best.airline)}`}
+                        {best.airline && knownAirlineName(best.airline) ? ` · ${knownAirlineName(best.airline)}` : ""}
                         {stops && ` · ${stops}`}
                       </p>
                     </div>
@@ -241,6 +245,7 @@ export default async function DealsPage({ params }: { params: Promise<{ locale: 
           </ul>
         )}
 
+        <TelegramCta locale={locale} placement="deals" compact />
         <p className="m-0 rounded-[20px] bg-field px-5 py-4 text-sm font-semibold text-muted">{t("priceNote")}</p>
       </main>
       <SiteFooter />

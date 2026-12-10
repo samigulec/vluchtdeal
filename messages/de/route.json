@@ -32,7 +32,7 @@
     "noData": "Für diesen Monat kein gespeicherter Preis",
     "searchMonth": "In diesem Monat suchen",
     "note": "Beispielpreise. Echte Preise werden bei der Suche aktualisiert.",
-    "noteLive": "Niedrigste Hin- und Rückflugpreise aus dem Aviasales-Cache der letzten Tage. Live-Preise siehst du in der Suche."
+    "noteLive": "Niedrigste Hin- und Rückflugpreise, die kürzlich auf vluchtdeal.nl gesehen wurden. Live-Preise siehst du in der Suche."
   },
   "deals": {
     "title": "Günstigste Termine demnächst",

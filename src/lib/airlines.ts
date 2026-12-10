@@ -79,9 +79,34 @@ export const AIRLINES: Record<string, string> = {
   WK: "Edelweiss",
   "2L": "Helvetic",
   "6E": "IndiGo",
+  QS: "Smartwings",
+  DL: "Delta",
+  UA: "United",
+  AA: "American Airlines",
+  AC: "Air Canada",
+  TS: "Air Transat",
+  FI: "Icelandair",
 };
 
 export const airlineName = (code: string): string => AIRLINES[code.toUpperCase()] ?? code;
 
 /** Bilinen havayolu adı (bilinmiyorsa undefined — ham IATA kodu gösterilmez). */
 export const knownAirlineName = (code: string): string | undefined => AIRLINES[code.toUpperCase()];
+
+const NAME_TO_CODE: Record<string, string> = Object.fromEntries(
+  Object.entries(AIRLINES).map(([code, name]) => [name.toLowerCase(), code]),
+);
+
+/** IATA kodu veya havayolu adından 2 harfli IATA kodunu bulur (ör. "Ryanair" → "FR", "Corendon" → "XC"). */
+export function airlineCodeFrom(value?: string | null): string | undefined {
+  const raw = (value ?? "").trim();
+  if (!raw) return undefined;
+  const upper = raw.toUpperCase();
+  if (upper.length === 2 && AIRLINES[upper]) return upper;
+  const lower = raw.toLowerCase();
+  if (NAME_TO_CODE[lower]) return NAME_TO_CODE[lower];
+  for (const [name, code] of Object.entries(NAME_TO_CODE)) {
+    if (name.startsWith(lower) || lower.startsWith(name)) return code;
+  }
+  return undefined;
+}

@@ -62,11 +62,12 @@ export function findAirport(code: string): Airport | undefined {
   return byCode.get(code.toUpperCase());
 }
 
-/** Kod (havalimanı ya da city:XXX) → yerel şehir adı. */
+/** Kod (havalimanı, city:XXX ya da çıplak metro kodu ör. ROM/LON/PAR) → yerel şehir adı. */
 export function cityByCode(code: string, lang: string = "tr", fallback?: string): string {
-  const m = metroOf(code);
+  const trimmed = code.trim();
+  const m = metroOf(trimmed) ?? metroOf(`city:${trimmed.toUpperCase()}`);
   if (m) return cityName(m, lang);
-  const a = findAirport(code);
+  const a = findAirport(trimmed);
   return a ? cityName(a, lang) : (fallback ?? code);
 }
 

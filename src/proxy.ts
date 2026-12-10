@@ -18,6 +18,8 @@ const NL_CANONICAL_SEGMENTS = new Set([
   "vanaf",
   "bestemmingen",
   "vliegtickets",
+  "auto-huren",
+  "gids",
   "boeking",
   "inloggen",
   "mijn-reizen",
@@ -60,6 +62,8 @@ const LEGACY_CITY_SLUGS: Record<string, string> = {
   cenevre: "geneve",
   varsova: "warschau",
   krakov: "krakau",
+  "palma-de-mallorca": "mallorca",
+  palma: "mallorca",
 };
 
 const ROUTE_SEGMENTS = new Set(["vluchten", "ucuslar", "flights", "fluege", "vols", "vuelos", "voli"]);

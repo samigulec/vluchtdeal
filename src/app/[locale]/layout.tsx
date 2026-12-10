@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Analytics } from "@vercel/analytics/next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
@@ -37,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       images: [{ url: `/og/home-${locale}.png`, width: 1200, height: 630, alt: `${brand.name} — ${t("hero.title")}` }],
     },
     twitter: { card: "summary_large_image", images: [`/og/home-${locale}.png`] },
+    other: { "p:domain_verify": "c3d63d5ba150e94b96bef6b892dee93d" },
   };
 }
 
@@ -69,7 +69,6 @@ export default async function LocaleLayout({
             <LoginModalProvider>{children}</LoginModalProvider>
           </CurrencyProvider>
         </NextIntlClientProvider>
-        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );

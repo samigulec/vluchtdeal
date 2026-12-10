@@ -16,7 +16,8 @@ import { paxTotal, searchHref, todayIso, type MultiQuery } from "@/lib/search";
 import { ResultsSearchBar } from "@/components/results/ResultsSearchBar";
 import { cheapestWithBags } from "@/lib/extras";
 import { Pirpir } from "@/components/characters";
-import { TripExtras } from "@/components/route/TripExtras";
+import { PostClickCrossSell } from "@/components/route/PostClickCrossSell";
+import { TripExtras, TripExtrasBar } from "@/components/route/TripExtras";
 import { flexQueries, parseSearch, validateSearchServer } from "@/lib/search-server";
 import type { Offer } from "@/lib/providers/types";
 
@@ -131,6 +132,16 @@ export default async function ResultsPage({
                 </div>
               </section>
             )}
+            {/* Uçuş listesinin hemen üstünde tek satırlık hızlı hizmet şeridi (araç, AB dışı eSIM, turlar) */}
+            {q.to.length === 1 && (
+              <TripExtrasBar
+                city={toCity}
+                iata={q.to[0].replace(/^city:/i, "").toUpperCase()}
+                checkin={q.date}
+                checkout={q.returnDate || undefined}
+                locale={locale}
+              />
+            )}
             {/* Arama her değiştiğinde (ör. tarih şeridinden) yükleme ekranı görünsün diye anahtarlı */}
             <Suspense key={JSON.stringify(q)} fallback={isLiveList ? null : <ResultsLoading />}>
               <Results q={q} locale={locale} widgetId={widgetId} />
@@ -140,14 +151,23 @@ export default async function ResultsPage({
             {isLiveList && <LiveWidget q={q} widgetId={widgetId} />}
             {/* İsteğe bağlı otel & araç kiralama ortaklık kartları (yalnızca TP_HOTEL_URL / TP_CAR_URL tanımlıysa çizilir) */}
             {q.to.length === 1 && (
-              <TripExtras
-                city={toCity}
-                iata={q.to[0].replace(/^city:/i, "").toUpperCase()}
-                checkin={q.date}
-                checkout={q.returnDate || undefined}
-                locale={locale}
-                compact
-              />
+              <>
+                <TripExtras
+                  city={toCity}
+                  iata={q.to[0].replace(/^city:/i, "").toUpperCase()}
+                  checkin={q.date}
+                  checkout={q.returnDate || undefined}
+                  locale={locale}
+                  compact
+                />
+                <PostClickCrossSell
+                  city={toCity}
+                  iata={q.to[0].replace(/^city:/i, "").toUpperCase()}
+                  checkin={q.date}
+                  checkout={q.returnDate || undefined}
+                  locale={locale}
+                />
+              </>
             )}
           </>
         )}

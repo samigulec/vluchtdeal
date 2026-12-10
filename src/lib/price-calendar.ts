@@ -8,7 +8,7 @@ import { supabaseAdmin } from "./auth/supabase-server";
 import { toTry } from "./currency";
 import { getRates } from "./currency-server";
 import { dataMode, priceSource, searchFlights } from "./flights";
-import { groupedPrices, returnMonthPrices, seenOn } from "./providers/travelpayouts";
+import { groupedPrices, monthMatrix, returnMonthPrices, seenOn } from "./providers/travelpayouts";
 import { addDays, todayIso, type MultiQuery } from "./search";
 import type { Offer } from "./providers/types";
 
@@ -171,7 +171,7 @@ async function loadGroupedMonth(
   nights: number,
   cabin: string,
 ): Promise<Record<string, GroupedDayEntry>> {
-  const [data, rates] = await Promise.all([
+  const [data, matrix, rates] = await Promise.all([
     groupedPrices({
       origin,
       destination,
@@ -182,12 +182,17 @@ async function loadGroupedMonth(
       maxTripDuration: nights >= 0 ? nights : undefined,
       cabin: cabin as MultiQuery["cabin"],
     }),
+    cabin === "economy"
+      ? monthMatrix({ origin, destination, month: depMonth, oneWay: nights < 0 })
+      : Promise.resolve([]),
     getRates(),
   ]);
   const out: Record<string, GroupedDayEntry> = {};
+  const nearFallback: Record<string, { price: number; seenAt: string | null; diff: number }> = {};
   const cutoff = Date.now() + TP_SOON_MS;
   for (const [key, item] of Object.entries(data)) {
     if (!item || typeof item.price !== "number" || !item.departure_at) continue;
+    if (item.airline?.trim().toUpperCase() === "MW") continue;
     if (Date.parse(item.departure_at) <= cutoff) continue;
     const depDate = item.departure_at.slice(0, 10) || key;
     if (nights >= 0) {
@@ -203,10 +208,44 @@ async function loadGroupedMonth(
       out[depDate] = { price, seenAt };
     }
   }
+
+  // v2/prices/month-matrix ile eksik günleri doldur (önce birebir gece sayısı, yoksa ±2 gece yakın süre)
+  for (const m of matrix) {
+    if (!m || typeof m.value !== "number" || m.value <= 0 || !m.depart_date) continue;
+    const depDate = m.depart_date.slice(0, 10);
+    if (Date.parse(`${depDate}T12:00:00Z`) <= cutoff) continue;
+    const price = toTry(m.value, "EUR", rates);
+    const seenAt = m.found_at && /^\d{4}-\d{2}-\d{2}/.test(m.found_at) ? m.found_at.slice(0, 10) : null;
+    if (nights < 0) {
+      if (out[depDate] === undefined || price < out[depDate].price) {
+        out[depDate] = { price, seenAt };
+      }
+      continue;
+    }
+    if (!m.return_date) continue;
+    const actualNights = Math.round((Date.parse(m.return_date.slice(0, 10)) - Date.parse(depDate)) / 86_400_000);
+    const diff = Math.abs(actualNights - nights);
+    if (diff === 0) {
+      if (out[depDate] === undefined || price < out[depDate].price) {
+        out[depDate] = { price, seenAt };
+      }
+    } else if (diff <= 2 && actualNights >= 2) {
+      const prev = nearFallback[depDate];
+      if (!prev || diff < prev.diff || (diff === prev.diff && price < prev.price)) {
+        nearFallback[depDate] = { price, seenAt, diff };
+      }
+    }
+  }
+
+  for (const [depDate, fb] of Object.entries(nearFallback)) {
+    if (out[depDate] === undefined) {
+      out[depDate] = { price: fb.price, seenAt: fb.seenAt };
+    }
+  }
   return out;
 }
 
-const cachedGroupedMonth = unstable_cache(loadGroupedMonth.bind(null), ["tp-grouped-v2"], { revalidate: TP_MONTH_TTL });
+const cachedGroupedMonth = unstable_cache(loadGroupedMonth.bind(null), ["tp-grouped-v3"], { revalidate: TP_MONTH_TTL });
 const groupedInFlight = new Map<string, Promise<Record<string, GroupedDayEntry>>>();
 
 function getGroupedMonth(

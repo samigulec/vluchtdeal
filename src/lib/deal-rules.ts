@@ -6,8 +6,11 @@ import { addDays } from "./search";
 
 export const DEAL_MAX_RATIO = 0.75;
 export const DEAL_MIN_SAVE_EUR = 30;
-export const DEAL_MAX_SEEN_AGE_DAYS = 3;
+/** Yalnızca bugün veya dün görülmüş taze önbellek fiyatları (3 günlük eski fiyatlar canlıda tutmuyor) */
+export const DEAL_MAX_SEEN_AGE_DAYS = 1;
 export const DEAL_MAX_PER_ROUTE = 3;
+/** En fazla 1 aktarma (2+ aktarmalı ve MW çoklu-havayolu self-transfer hayalet fiyatları elenir) */
+export const DEAL_MAX_TRANSFERS = 1;
 /** Ortanca hesabının anlamlı olması için bir rotada en az bu kadar gün fiyatı olmalı */
 const MIN_DAYS_FOR_MEDIAN = 6;
 /** En az 3 gün sonrası, en fazla 90 gün sonrası taranır */
@@ -46,10 +49,11 @@ export function pickDealCandidates(
   const maxDate = addDays(today, MAX_LEAD_DAYS);
   const minSeen = addDays(today, -DEAL_MAX_SEEN_AGE_DAYS);
 
-  // Her gidiş günü için en ucuz kaydı al
+  // Her gidiş günü için en ucuz gerçek havayolu kaydını al (MW çoklu-havayolu self-transfer hayalet fiyatları ortancayı da bozmasın)
   const byDay = new Map<string, GroupedPriceItem>();
   for (const item of items) {
     if (!item || typeof item.price !== "number" || item.price <= 0 || !item.departure_at) continue;
+    if (item.airline?.toUpperCase() === "MW") continue;
     const dep = item.departure_at.slice(0, 10);
     if (dep < minDate || dep > maxDate) continue;
     const prev = byDay.get(dep);
@@ -84,7 +88,9 @@ export function pickDealCandidates(
         c.price_eur <= med * DEAL_MAX_RATIO &&
         med - c.price_eur >= DEAL_MIN_SAVE_EUR &&
         c.seen_at !== null &&
-        c.seen_at >= minSeen,
+        c.seen_at >= minSeen &&
+        c.airline?.toUpperCase() !== "MW" &&
+        (c.transfers === null || c.transfers <= DEAL_MAX_TRANSFERS),
     )
     .sort((a, b) => a.price_eur - b.price_eur || (a.transfers ?? 9) - (b.transfers ?? 9) || a.depart.localeCompare(b.depart));
 
