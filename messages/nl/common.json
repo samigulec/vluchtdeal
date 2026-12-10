@@ -85,5 +85,12 @@
     "favorites": "Mijn favorieten",
     "signInTextAff": "Log in voor prijsalerts en favorieten."
   },
-  "affiliateDisclosure": "{brand} kan een affiliatecommissie ontvangen op sommige boekingen via onze links. Dat verandert niets aan de prijs die je betaalt."
+  "affiliateDisclosure": "{brand} kan een affiliatecommissie ontvangen op sommige boekingen via onze links. Dat verandert niets aan de prijs die je betaalt.",
+  "consent": {
+    "label": "Cookietoestemming",
+    "text": "We willen cookies van Google Analytics en Google Ads gebruiken om de site te verbeteren en te meten of onze advertenties werken. Weiger je, dan werkt de site gewoon hetzelfde.",
+    "accept": "Accepteren",
+    "reject": "Weigeren",
+    "more": "Privacy"
+  }
 }

@@ -85,5 +85,12 @@
     "favorites": "My favourites",
     "signInTextAff": "Sign in for price alerts and favourites."
   },
-  "affiliateDisclosure": "{brand} may earn an affiliate commission on some bookings made through our links. It doesn't change the price you pay."
+  "affiliateDisclosure": "{brand} may earn an affiliate commission on some bookings made through our links. It doesn't change the price you pay.",
+  "consent": {
+    "label": "Cookie consent",
+    "text": "We'd like to use Google Analytics and Google Ads cookies to improve the site and measure whether our ads work. If you decline, the site works just the same.",
+    "accept": "Accept",
+    "reject": "Decline",
+    "more": "Privacy"
+  }
 }

@@ -85,5 +85,12 @@
     "favorites": "Mes favoris",
     "signInTextAff": "Connecte-toi pour les alertes de prix et les favoris."
   },
-  "affiliateDisclosure": "{brand} peut toucher une commission d'affiliation sur certaines réservations faites via nos liens. Cela ne change pas le prix que tu paies."
+  "affiliateDisclosure": "{brand} peut toucher une commission d'affiliation sur certaines réservations faites via nos liens. Cela ne change pas le prix que tu paies.",
+  "consent": {
+    "label": "Consentement aux cookies",
+    "text": "Nous aimerions utiliser les cookies de Google Analytics et Google Ads pour améliorer le site et mesurer l'efficacité de nos annonces. Si tu refuses, le site fonctionne exactement pareil.",
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "more": "Confidentialité"
+  }
 }

@@ -28,3 +28,22 @@ export function trackEvent(name: TrackEventName, params?: TrackParams) {
     // Analytics hatası kullanıcı akışını asla engellemez
   }
 }
+
+/**
+ * Google Ads dönüşümü: ziyaretçi bir satıcıya gitti ("Fırsata git" /git bağlantısı ya da canlı widget'ta satıcı seçimi).
+ * Ads kimliği (AW-…) ve dönüşüm etiketi derleme ayarlarından gelir; biri yoksa yalnızca GA4 olayı gönderilir.
+ * Sayfa yeni sekmeye/satıcıya geçerken kaybolmasın diye `beacon` taşıması kullanılır.
+ */
+export function trackOutboundConversion(params?: TrackParams) {
+  trackEvent("outbound_click", params);
+  const id = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim();
+  const label = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL?.trim();
+  if (!id || !/^AW-\d+$/.test(id) || !label) return;
+  const w = window as typeof window & { gtag?: (...args: unknown[]) => void };
+  if (typeof w.gtag !== "function") return;
+  try {
+    w.gtag("event", "conversion", { send_to: `${id}/${label}`, transport_type: "beacon" });
+  } catch {
+    // Ölçüm hatası yönlendirmeyi asla engellemez
+  }
+}

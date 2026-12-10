@@ -85,5 +85,12 @@
     "favorites": "Meine Favoriten",
     "signInTextAff": "Melde dich für Preisalarme und Favoriten an."
   },
-  "affiliateDisclosure": "{brand} erhält bei manchen Buchungen über unsere Links eine Partnerprovision. Am Preis, den du zahlst, ändert das nichts."
+  "affiliateDisclosure": "{brand} erhält bei manchen Buchungen über unsere Links eine Partnerprovision. Am Preis, den du zahlst, ändert das nichts.",
+  "consent": {
+    "label": "Cookie-Einwilligung",
+    "text": "Wir möchten Cookies von Google Analytics und Google Ads verwenden, um die Website zu verbessern und zu messen, ob unsere Anzeigen wirken. Lehnst du ab, funktioniert die Website genauso.",
+    "accept": "Akzeptieren",
+    "reject": "Ablehnen",
+    "more": "Datenschutz"
+  }
 }
