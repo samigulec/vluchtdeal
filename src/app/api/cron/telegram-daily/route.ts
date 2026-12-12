@@ -49,7 +49,7 @@ type Candidate = {
   date: string;
   returnDate: string;
   seenDate?: string;
-  stops: number;
+  stops: number | null;
   airline?: string;
   routeSlugs?: { nereden: string; nereye: string };
 };
@@ -97,7 +97,7 @@ export async function GET(req: NextRequest) {
         date: deal.date,
         returnDate: deal.returnDate,
         seenDate: deal.seenDate,
-        stops: deal.stops ?? 0,
+        stops: typeof deal.stops === "number" ? deal.stops : null,
         airline: firstAirline,
         routeSlugs: routeLinks[destId],
       });
@@ -128,7 +128,7 @@ export async function GET(req: NextRequest) {
     ? `${base}/vluchten/${picked.routeSlugs.nereden}/${picked.routeSlugs.nereye}`
     : `${base}/deals`;
 
-  const stopsText = picked.stops === 0 ? "Direct" : `${picked.stops} overstap`;
+  const stopsText = picked.stops === 0 ? "Direct" : picked.stops === null ? "Retour" : `${picked.stops} overstap`;
   const airlinePart = picked.airline ? ` · ${picked.airline}` : "";
   const datesText = formatRange(picked.date, picked.returnDate, "nl-NL");
   const seenText = picked.seenDate ? `Gezien op ${formatDayShort(picked.seenDate, "nl-NL")}` : "";
