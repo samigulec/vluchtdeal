@@ -281,6 +281,48 @@ export const COUNTRY_HUBS: CountryHubSpec[] = [
     faqs: [
       {
         q: l(
+          "Heb ik een visum nodig voor Turkije?",
+          "Hollanda pasaportuyla Türkiye'ye vize gerekiyor mu?",
+          "Do I need a visa for Turkey with a Dutch passport?",
+          "Brauche ich ein Visum für die Türkei?",
+        ),
+        a: l(
+          "Met een Nederlands paspoort of ID-kaart heb je geen visum nodig voor een verblijf van maximaal 90 dagen binnen 180 dagen. Let op: je paspoort of ID-kaart moet bij aankomst in Turkije nog minimaal 150 dagen geldig zijn. Controleer vóór vertrek altijd de actuele regels op nederlandwereldwijd.nl.",
+          "Hollanda pasaportu veya kimlik kartıyla 180 gün içinde en fazla 90 günlük kalış için vize gerekmez. Belgenin Türkiye'ye girişte en az 150 gün daha geçerli olması gerekir. Yola çıkmadan önce güncel kuralları nederlandwereldwijd.nl'den kontrol edin.",
+          "With a Dutch passport or ID card you need no visa for stays of up to 90 days within 180 days. Your document must still be valid for at least 150 days when you arrive in Turkey. Always check the current rules on nederlandwereldwijd.nl before you travel.",
+          "Mit einem niederländischen Reisepass oder Personalausweis brauchst du für bis zu 90 Tage innerhalb von 180 Tagen kein Visum. Das Dokument muss bei der Einreise noch mindestens 150 Tage gültig sein.",
+        ),
+      },
+      {
+        q: l(
+          "Hoe lang duurt een vlucht van Nederland naar Turkije?",
+          "Hollanda'dan Türkiye'ye uçuş ne kadar sürer?",
+          "How long is a flight from the Netherlands to Turkey?",
+          "Wie lange dauert ein Flug in die Türkei?",
+        ),
+        a: l(
+          "Een directe vlucht naar Istanbul duurt vanaf Amsterdam of Düsseldorf ongeveer 3 tot 3,5 uur. Naar Antalya, Izmir en Dalaman ben je direct ongeveer 3,5 tot 4 uur onderweg. Met een overstap reken je al snel op 6 uur of meer.",
+          "Amsterdam veya Düsseldorf'tan İstanbul'a direkt uçuş yaklaşık 3–3,5 saat, Antalya, İzmir ve Dalaman'a yaklaşık 3,5–4 saat sürer. Aktarmalı uçuşlarda süre genellikle 6 saati geçer.",
+          "A direct flight to Istanbul from Amsterdam or Düsseldorf takes about 3 to 3.5 hours; Antalya, Izmir and Dalaman take about 3.5 to 4 hours. With a stopover expect 6 hours or more.",
+          "Ein Direktflug nach Istanbul ab Amsterdam oder Düsseldorf dauert etwa 3 bis 3,5 Stunden, nach Antalya, Izmir und Dalaman etwa 3,5 bis 4 Stunden.",
+        ),
+      },
+      {
+        q: l(
+          "Zit bagage bij de goedkoopste tickets naar Turkije inbegrepen?",
+          "En ucuz Türkiye biletlerinde bagaj dahil mi?",
+          "Is luggage included in the cheapest flights to Turkey?",
+          "Ist Gepäck in den günstigsten Türkei-Flügen enthalten?",
+        ),
+        a: l(
+          "Vaak niet. De laagste tarieven (bijvoorbeeld basic-tarieven van Pegasus en AJet) bevatten meestal alleen een klein persoonlijk item; een koffer betaal je apart. Stel bij het zoeken op vluchtdeal.nl het aantal koffers in, dan zie je meteen de prijs inclusief bagage.",
+          "Çoğu zaman hayır. En düşük tarifeler (ör. Pegasus ve AJet basic) genellikle yalnızca küçük bir kişisel eşya içerir; valiz ayrıca ücretlidir. vluchtdeal.nl'de ararken valiz sayısını seçerseniz bagaj dahil fiyatı hemen görürsünüz.",
+          "Often not. The lowest fares (for example Pegasus and AJet basic fares) usually include only a small personal item; a suitcase costs extra. Set the number of bags when searching on vluchtdeal.nl to see the price including luggage.",
+          "Oft nicht. Die günstigsten Tarife (z. B. Basic bei Pegasus und AJet) enthalten meist nur ein kleines persönliches Gepäckstück; ein Koffer kostet extra.",
+        ),
+      },
+      {
+        q: l(
           "Wat zijn de goedkoopste luchthavens om naar Turkije te vliegen?",
           "Türkiye'ye en ucuz hangi havalimanından uçulur?",
           "Which departure airports are cheapest for flights to Turkey?",
