@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { isIndexedLocale } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -29,6 +30,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       template: `%s | ${brand.name}`,
     },
     description: t(isAffiliate() ? "metaDescriptionAff" : "metaDescription"),
+    // fr/es/it dizine kapalı (bkz. INDEXED_LOCALES); sayfa kendi robots değerini verirse o geçerli olur.
+    ...(isIndexedLocale(locale) ? {} : { robots: { index: false, follow: true } }),
     // WhatsApp, iMessage, Telegram, X ve Facebook önizlemesi: dile göre görsel (public/og, scripts/og-images.py ile üretilir)
     openGraph: {
       type: "website",

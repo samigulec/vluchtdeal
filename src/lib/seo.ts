@@ -37,10 +37,18 @@ export function absoluteUrl(href: PublicHref, locale: string): string {
 }
 
 /** Tüm 7 dil (tr, en, nl, de, fr, es, it) + x-default hreflang ve mevcut dilin kanonik adresi. */
+/**
+ * Arama motorlarında dizine açık diller. nl ana pazar, tr ve en Hollanda'daki kitle, de sınır bölgesi (Düsseldorf).
+ * fr/es/it sitede çalışır ama `noindex, follow`: Search Console'da "tarandı, dizine eklenmedi" listesi bu dillerin
+ * Hollandaca sayfaların kopyası olan rota sayfalarıyla doluydu ve tarama bütçesini Hollanda'dan alıyordu.
+ */
+export const INDEXED_LOCALES = ["nl", "tr", "en", "de"] as const;
+export const isIndexedLocale = (l: string) => (INDEXED_LOCALES as readonly string[]).includes(l);
+
 export function alternatesFor(href: PublicHref, locale: string): NonNullable<Metadata["alternates"]> {
   const languages: Record<string, string> = {};
   for (const l of routing.locales) {
-    languages[l] = absoluteUrl(href, l);
+    if (isIndexedLocale(l)) languages[l] = absoluteUrl(href, l);
   }
   languages["x-default"] = absoluteUrl(href, routing.defaultLocale);
   return {
@@ -63,7 +71,7 @@ export function alternatesForContent(
   const translated = (l: string) => l === "en" || (typeof sample[l] === "string" && sample[l] !== sample.en);
   const languages: Record<string, string> = {};
   for (const l of routing.locales) {
-    if (translated(l)) languages[l] = absoluteUrl(href, l);
+    if (translated(l) && isIndexedLocale(l)) languages[l] = absoluteUrl(href, l);
   }
   languages["x-default"] = absoluteUrl(href, routing.defaultLocale);
   return {
