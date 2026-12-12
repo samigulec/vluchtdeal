@@ -80,18 +80,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (isDalamanNl) {
     title = minPriceStr
       ? `Vliegtickets ${n.from} – Dalaman Turkije vanaf ${minPriceStr} retour`
-      : `Vliegtickets ${n.from} – Dalaman Turkije | Goedkoop vliegen`;
+      : `Goedkope vliegtickets ${n.from} – Dalaman Turkije`;
     description = minPriceStr
       ? `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz) al vanaf ${minPriceStr} retour. Vergelijk directe vluchten en live prijzen zonder extra kosten.`
       : `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz). Vergelijk goedkoopste maanden en actuele ticketprijzen.`;
   } else if (minPriceStr && locale === "nl") {
-    title = `Vliegtickets ${n.from} – ${n.to} vanaf ${minPriceStr} retour | Vergelijk live`;
+    title = `Vliegtickets ${n.from} – ${n.to} vanaf ${minPriceStr} retour`;
     description = `Goedkope vliegtickets van ${n.from} naar ${n.to} al vanaf ${minPriceStr} retour. Vergelijk goedkoopste maanden, directe vluchten en live prijzen zonder extra kosten.`;
   } else if (minPriceStr && locale === "tr") {
     title = `${n.from} – ${n.to} Uçak Bileti ${minPriceStr} başlangıçla`;
     description = `${n.from} – ${n.to} gidiş-dönüş uçak biletleri ${minPriceStr} başlangıç fiyatlarıyla. En ucuz ayları, direkt uçuşları ve canlı fiyatları ek ücret olmadan karşılaştır.`;
   } else if (minPriceStr && locale === "en") {
-    title = `Flights ${n.from} – ${n.to} from ${minPriceStr} return | Compare live`;
+    title = `Flights ${n.from} – ${n.to} from ${minPriceStr} return`;
     description = `Compare cheap return flights from ${n.from} to ${n.to} starting from ${minPriceStr}. See cheapest months, direct flights and live prices with no extra fees.`;
   } else {
     title = t("metaTitle", n);

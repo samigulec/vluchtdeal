@@ -50,6 +50,29 @@ export function alternatesFor(href: PublicHref, locale: string): NonNullable<Met
 }
 
 /**
+ * Metni dile göre `L` nesnesinden gelen sayfalar (rehber, ülke/havayolu/havalimanı/tatil sayfaları) için alternates.
+ * Çevirisi olmayan diller İngilizce metne düşer; bu dillerin sayfaları İngilizce sayfanın kopyası olur.
+ * Kopya içerik Google'da ayrı sayfa gibi yarışmasın diye: hreflang yalnızca gerçekten çevrilmiş dillere verilir,
+ * çevrilmemiş bir dildeki sayfanın kanonik adresi İngilizce sayfa olur.
+ */
+export function alternatesForContent(
+  href: PublicHref,
+  locale: string,
+  sample: Record<string, string>,
+): NonNullable<Metadata["alternates"]> {
+  const translated = (l: string) => l === "en" || (typeof sample[l] === "string" && sample[l] !== sample.en);
+  const languages: Record<string, string> = {};
+  for (const l of routing.locales) {
+    if (translated(l)) languages[l] = absoluteUrl(href, l);
+  }
+  languages["x-default"] = absoluteUrl(href, routing.defaultLocale);
+  return {
+    canonical: absoluteUrl(href, translated(locale) ? locale : "en"),
+    languages,
+  };
+}
+
+/**
  * Alt sayfalarda `openGraph: { title, description }` yazmak layout.tsx'teki `images`, `siteName` ve `locale`
  * alanlarını ezdiği için tüm sosyal paylaşım (WhatsApp/iMessage/Telegram/X) meta alanlarını eksiksiz döner.
  * Kendi dinamik `opengraph-image.tsx` dosyası olan sayfalarda `includeDefaultImage: false` verilir.

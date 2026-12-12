@@ -18,7 +18,7 @@ import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
+import { absoluteUrl, alternatesForContent, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; sezon: string };
 
@@ -63,7 +63,7 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: alternatesFor(href, locale),
+    alternates: alternatesForContent(href, locale, spec.metaTitle),
     ...(hasFromFilter ? { robots: { index: false, follow: true } } : {}),
     ...socialMeta({ href, locale, title, description }),
   };

@@ -22,10 +22,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "home" });
   return {
     metadataBase: new URL(siteUrl()),
-    // Hollandaca ana sayfada yüksek hacimli "Goedkope vliegtickets vergelijken" başlığı, diğer dillerde hero başlığı
+    // Hollandaca ana sayfada yüksek hacimli "Goedkope vliegtickets vergelijken" başlığı, diğer dillerde hero başlığı.
+    // Marka sonda: arama sonucunda ilk görünen kelimeler sorguyla eşleşsin (TO/CTR için), "vluchtdeal.nl" kesilirse sorun olmaz.
     title: {
-      default: `${brand.name} — ${locale === "nl" ? t("metaTitle") : t("hero.title")}`,
-      template: `${brand.name} — %s`,
+      default: `${locale === "nl" ? t("metaTitle") : t("hero.title")} | ${brand.name}`,
+      template: `%s | ${brand.name}`,
     },
     description: t(isAffiliate() ? "metaDescriptionAff" : "metaDescription"),
     // WhatsApp, iMessage, Telegram, X ve Facebook önizlemesi: dile göre görsel (public/og, scripts/og-images.py ile üretilir)

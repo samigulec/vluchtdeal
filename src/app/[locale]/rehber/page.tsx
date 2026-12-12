@@ -9,7 +9,7 @@ import { BRAND_SAME_AS, brand } from "@/config/brand";
 import { GUIDE_IMAGES, GUIDES } from "@/data/guides";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
-import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
+import { absoluteUrl, alternatesForContent, safeJsonLd, socialMeta } from "@/lib/seo";
 
 export const revalidate = 86400; // 24 saat ISR
 
@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title,
     description,
-    alternates: alternatesFor("/rehber", locale),
+    alternates: alternatesForContent("/rehber", locale, COPY.metaTitle),
     ...socialMeta({ href: "/rehber", locale, title, description }),
   };
 }
