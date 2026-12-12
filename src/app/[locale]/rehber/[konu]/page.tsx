@@ -14,7 +14,7 @@ import { COUNTRY_HUBS } from "@/data/country-hubs";
 import { GUIDE_IMAGES, GUIDES, getAllGuideSlugs, guideBySlug } from "@/data/guides";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
-import { absoluteUrl, alternatesForContent, safeJsonLd, socialMeta } from "@/lib/seo";
+import { absoluteUrl, alternatesForContent, fitTitle, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; konu: string };
 
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const description = pick(spec.metaDescription, locale);
   const href = { pathname: "/rehber/[konu]" as const, params: { konu } };
   return {
-    title,
+    title: fitTitle(title),
     description,
     alternates: alternatesForContent(href, locale, spec.metaTitle),
     ...socialMeta({ href, locale, title, description }),

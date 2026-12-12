@@ -309,6 +309,16 @@ function toMonthlyEntry(item: GroupedPriceItem): Omit<MonthlyRouteEntry, "fresh"
   };
 }
 
+/**
+ * Uzak ayların matrisi yavaş değişir: 12 saat önbellek. Rota önbelleği 2 saatte yenilenirken eksik ayların
+ * her seferinde yeniden sorulup Travelpayouts istek sınırını zorlamaması için.
+ */
+const cachedMonthMatrix = unstable_cache(
+  (origin: string, destination: string, ym: string) => monthMatrix({ origin, destination, month: ym, oneWay: false }),
+  ["month-matrix-rt-v1"],
+  { revalidate: 12 * 60 * 60, tags: ["route-monthly"] },
+);
+
 async function fetchRouteMonthly(origin: string, destination: string): Promise<Record<string, MonthlyRouteEntry>> {
   const [groupedRes, datesRes] = await Promise.allSettled([
     groupedPrices({
@@ -370,15 +380,14 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
     monthlyByYm[ym] = next;
   }
 
-  // Eksik kalan yaz/sonbahar aylarını v2/prices/month-matrix ile paralel doldur (en fazla 6 eksik ay)
-  const missingYms = upcomingYearMonths(today)
-    .filter((ym) => !monthlyByYm[ym])
-    .slice(0, 6);
+  // Eksik kalan ayları v2/prices/month-matrix ile paralel doldur. Önceden en fazla 6 ay soruluyordu; uzak rotalarda
+  // (ör. DUS-IST nisan-kasım) 8 ay boş kalıp grafiğin yarısı "?" görünüyordu. Yanıtlar 24 saat önbellekte.
+  const missingYms = upcomingYearMonths(today).filter((ym) => !monthlyByYm[ym]);
   if (missingYms.length > 0) {
     const matrixResults = await Promise.all(
       missingYms.map(async (ym) => ({
         ym,
-        items: await monthMatrix({ origin, destination, month: ym, oneWay: false }).catch(() => []),
+        items: await cachedMonthMatrix(origin, destination, ym).catch(() => []),
       })),
     );
     for (const { ym, items } of matrixResults) {
@@ -419,7 +428,7 @@ async function fetchRouteMonthly(origin: string, destination: string): Promise<R
  * Rota sayfaları (/ucuslar/...) ve ana sayfa popüler uçuş kartlarının paylaştığı 12 aylık Travelpayouts önbelleği.
  * Aynı (kalkış, varış) çifti için `grouped_prices` + `prices_for_dates` + `month-matrix` birleşir.
  */
-export const cachedRouteMonthly = unstable_cache(fetchRouteMonthly.bind(null), ["route-monthly-v4"], {
+export const cachedRouteMonthly = unstable_cache(fetchRouteMonthly.bind(null), ["route-monthly-v5"], {
   revalidate: ROUTE_CACHE_TTL,
   tags: ["route-monthly"],
 });

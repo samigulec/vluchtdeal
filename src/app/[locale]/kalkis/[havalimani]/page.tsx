@@ -19,7 +19,7 @@ import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesForContent, safeJsonLd, socialMeta } from "@/lib/seo";
+import { absoluteUrl, alternatesForContent, fitTitle, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; havalimani: string };
 
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const description = pick(spec.metaDescription, locale);
   const href = { pathname: "/kalkis/[havalimani]" as const, params: { havalimani } };
   return {
-    title,
+    title: fitTitle(title),
     description,
     alternates: alternatesForContent(href, locale, spec.metaTitle),
     ...socialMeta({ href, locale, title, description }),

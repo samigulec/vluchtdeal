@@ -18,7 +18,7 @@ import { priceSource } from "@/lib/flights";
 import { intlLocale } from "@/lib/intl";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesForContent, safeJsonLd, socialMeta } from "@/lib/seo";
+import { absoluteUrl, alternatesForContent, fitTitle, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; sezon: string };
 
@@ -61,7 +61,7 @@ export async function generateMetadata({
   const href = { pathname: "/tatiller/[sezon]" as const, params: { sezon } };
   const hasFromFilter = Boolean(sp.from?.trim());
   return {
-    title,
+    title: fitTitle(title),
     description,
     alternates: alternatesForContent(href, locale, spec.metaTitle),
     ...(hasFromFilter ? { robots: { index: false, follow: true } } : {}),

@@ -38,6 +38,14 @@ export function absoluteUrl(href: PublicHref, locale: string): string {
 
 /** Tüm 7 dil (tr, en, nl, de, fr, es, it) + x-default hreflang ve mevcut dilin kanonik adresi. */
 /**
+ * Uzun başlıklarda " | vluchtdeal.nl" eki eklenmez: Google ~60 karakterde keser ve marka zaten URL'de görünür.
+ * Kısa başlıklar layout şablonuyla markalı kalır.
+ */
+export function fitTitle(title: string): NonNullable<Metadata["title"]> {
+  return title.length + ` | ${brand.name}`.length > 70 ? { absolute: title } : title;
+}
+
+/**
  * Arama motorlarında dizine açık diller. nl ana pazar, tr ve en Hollanda'daki kitle, de sınır bölgesi (Düsseldorf).
  * fr/es/it sitede çalışır ama `noindex, follow`: Search Console'da "tarandı, dizine eklenmedi" listesi bu dillerin
  * Hollandaca sayfaların kopyası olan rota sayfalarıyla doluydu ve tarama bütçesini Hollanda'dan alıyordu.

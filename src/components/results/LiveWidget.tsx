@@ -703,6 +703,7 @@ type WidgetL10n = {
     onlyDirect: string;
     cheapBag: string;
     cheapLayover: string;
+    cheapDirect: string;
     cheap: string;
     fast: string;
     optimal: string;
@@ -717,6 +718,10 @@ function classifyBadge(raw: string): { kind: "cheap" | "fast"; key?: keyof Widge
     return { kind: "cheap", key: "cheapBag" };
   }
   if (/convenient layover|rahat aktarma|korte overstap|gutem umstieg|kurzem stopp/i.test(s)) return { kind: "cheap", key: "cheapLayover" };
+  // "Cheapest direct": en ucuz DİREKT uçuş. Düz "Goedkoopst" yazılırsa daha ucuz aktarmalı teklif varken yanıltır.
+  if (/(cheapest|en ucuz|goedkoopst|günstigst|moins cher|más barato|più economico).*(direct|direkt|diretto|directo)|direkt.*en ucuz/i.test(s)) {
+    return { kind: "cheap", key: "cheapDirect" };
+  }
   if (/cheapest|en ucuz|goedkoopst|günstigst|moins cher|más barato|più economico/i.test(s)) return { kind: "cheap", key: "cheap" };
   if (/fastest|en hızlı|snelst|schnellst|plus rapide|más rápido|più veloce/i.test(s)) return { kind: "fast", key: "fast" };
   if (/optimal|en uygun|beste keuze|beste wahl/i.test(s)) return { kind: "fast", key: "optimal" };
@@ -1470,6 +1475,10 @@ function LiveDateStrip({
                     <span className="max-w-full truncate font-display text-[12px] font-semibold leading-tight text-ink">
                       {rangeLabel}
                     </span>
+                    {/* Bu gün için taze (≤ 3 gün) fiyat yok: boş kutu yerine tıklanabilir olduğunu söyle */}
+                    <span data-testid="live-date-check" className="text-[10px] font-extrabold leading-none text-primary">
+                      {t("liveDateCheck")}
+                    </span>
                   </>
                 )}
               </Link>
@@ -1540,6 +1549,7 @@ function LiveWidgetInner({ q, widgetId }: { q: MultiQuery; widgetId?: string | n
         onlyDirect: t("liveBadge.onlyDirect"),
         cheapBag: t("liveBadge.cheapBag"),
         cheapLayover: t("liveBadge.cheapLayover"),
+        cheapDirect: t("liveBadge.cheapDirect"),
         cheap: t("liveBadge.cheap"),
         fast: t("liveBadge.fast"),
         optimal: t("liveBadge.optimal"),
