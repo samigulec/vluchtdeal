@@ -53,5 +53,22 @@
     "titleOrigin": "Weitere Strecken ab {from}"
   },
   "metaDescription": "Günstigste Monate, kommende Termine und aktuelle Preise für Flüge von {from} nach {to}. Vergleiche Daten und finde Live-Tickets.",
-  "ogFromPrice": "ab {price}"
+  "ogFromPrice": "ab {price}",
+  "faq": {
+    "title": "Häufige Fragen: {from} – {to}",
+    "qPrice": "Was kostet ein Flug von {from} nach {to}?",
+    "aPrice": "Der niedrigste Hin- und Rückflugpreis, den wir zuletzt von {from} nach {to} gesehen haben, liegt bei <price></price>. Preise ändern sich täglich: Suche mit deinen Daten nach dem aktuellen Preis.",
+    "aPriceSeen": "Der niedrigste Hin- und Rückflugpreis, den wir zuletzt von {from} nach {to} gesehen haben, liegt bei <price></price> (gesehen am {date}). Preise ändern sich täglich: Suche mit deinen Daten nach dem aktuellen Preis.",
+    "qMonth": "In welchem Monat fliegt man am günstigsten nach {to}?",
+    "aMonth": "Aktuell ist {month} am günstigsten: Hin und zurück ab <price></price>. Am teuersten ist {dearMonth}, ab <dearPrice></dearPrice>.",
+    "qDuration": "Wie lange dauert der Flug von {from} nach {to}?",
+    "aDurationDirect": "Ein Direktflug von {from} nach {to} dauert etwa {h} Std. {m} Min.",
+    "aDurationEst": "Nach Entfernung dauert der Flug etwa {h} Std. {m} Min. Die echte Reisezeit hängt vom Flug und einem möglichen Umstieg ab.",
+    "qAirlines": "Welche Airlines fliegen von {from} nach {to}?",
+    "aAirlines": "In aktuellen Preisen auf dieser Strecke haben wir unter anderem gesehen: {airlines}.",
+    "qAirports": "Welche Flughäfen hat {to}?",
+    "aAirports": "Die wichtigsten Flughäfen von {to} sind {airports}. Welchen Flughafen dein Flug nutzt, siehst du bei der Suche.",
+    "qTimeDiff": "Gibt es einen Zeitunterschied zwischen {from} und {to}?",
+    "aTimeDiff": "{diff} (in {to} im Vergleich zu {from})."
+  }
 }

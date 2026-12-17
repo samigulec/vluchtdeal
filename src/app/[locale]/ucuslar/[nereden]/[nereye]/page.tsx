@@ -32,6 +32,7 @@ import {
 import { MonthlyPrices } from "@/components/route/MonthlyPrices";
 import { AirlineBaggageTable } from "@/components/route/AirlineBaggageTable";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
+import { RouteFaq } from "@/components/route/RouteFaq";
 import { PostClickCrossSell } from "@/components/route/PostClickCrossSell";
 import { TripExtras } from "@/components/route/TripExtras";
 import { TelegramCta } from "@/components/TelegramCta";
@@ -237,6 +238,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
           <AirlineBaggageTable locale={locale} corridor={toCountry === "TR" ? "TR" : toCountry === "MA" ? "MA" : "EU"} />
         )}
         <RouteTips route={route} />
+        <RouteFaq route={route} locale={locale} />
         <TelegramCta locale={locale} placement="route" compact />
         <OtherCities route={route} />
         <PostClickCrossSell city={n.to} iata={route.to.tpCode} locale={locale} />

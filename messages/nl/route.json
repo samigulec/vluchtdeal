@@ -53,5 +53,22 @@
     "titleOrigin": "Meer routes vanaf {from}"
   },
   "metaDescription": "Goedkope vliegtickets van {from} naar {to} vergelijken. Bekijk goedkoopste maanden, actuele vliegticket prijzen en directe vluchten.",
-  "ogFromPrice": "vanaf {price}"
+  "ogFromPrice": "vanaf {price}",
+  "faq": {
+    "title": "Veelgestelde vragen: {from} – {to}",
+    "qPrice": "Wat kost een vliegticket van {from} naar {to}?",
+    "aPrice": "De laagste retourprijs die we recent zagen van {from} naar {to} is <price></price>. Prijzen veranderen elke dag: zoek met je eigen data voor de actuele prijs.",
+    "aPriceSeen": "De laagste retourprijs die we recent zagen van {from} naar {to} is <price></price> (gezien op {date}). Prijzen veranderen elke dag: zoek met je eigen data voor de actuele prijs.",
+    "qMonth": "Wat is de goedkoopste maand om naar {to} te vliegen?",
+    "aMonth": "Op dit moment is {month} het goedkoopst: retour vanaf <price></price>. De duurste maand is {dearMonth}, vanaf <dearPrice></dearPrice>.",
+    "qDuration": "Hoe lang duurt de vlucht van {from} naar {to}?",
+    "aDurationDirect": "Een directe vlucht van {from} naar {to} duurt ongeveer {h} u {m} min.",
+    "aDurationEst": "Op basis van de afstand duurt de vlucht ongeveer {h} u {m} min. De echte reistijd hangt af van de vlucht en een eventuele overstap.",
+    "qAirlines": "Welke maatschappijen vliegen van {from} naar {to}?",
+    "aAirlines": "In recente prijzen op deze route zagen we onder meer: {airlines}.",
+    "qAirports": "Welke luchthavens heeft {to}?",
+    "aAirports": "De belangrijkste luchthavens van {to} zijn {airports}. Welke luchthaven je vlucht gebruikt, zie je bij het zoeken.",
+    "qTimeDiff": "Is er tijdsverschil tussen {from} en {to}?",
+    "aTimeDiff": "{diff} (in {to} ten opzichte van {from})."
+  }
 }
