@@ -62,7 +62,7 @@ export default async function LocaleLayout({
         {process.env.NODE_ENV === "production" && (
           <script
             dangerouslySetInnerHTML={{
-              __html: `(function(){var h=location.hostname;if(h!=="www.vluchtdeal.nl"&&h!=="vluchtdeal.nl")return;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','G-DWSDH6GMSF');var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF';document.head.appendChild(s);})();`,
+              __html: `(function(){var h=location.hostname;if(h!=="www.vluchtdeal.nl"&&h!=="vluchtdeal.nl")return;window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());var i=false;try{var q=new URLSearchParams(location.search).get('internal');if(q==='1'){localStorage.setItem('vd_internal','1');document.cookie='vd_internal=1;path=/;max-age=31536000;samesite=lax;secure';}else if(q==='0'){localStorage.removeItem('vd_internal');document.cookie='vd_internal=;path=/;max-age=0';}i=localStorage.getItem('vd_internal')==='1';}catch(e){}if(i)gtag('set',{traffic_type:'internal'});gtag('config','G-DWSDH6GMSF',i?{traffic_type:'internal'}:{});var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-DWSDH6GMSF';document.head.appendChild(s);})();`,
             }}
           />
         )}
