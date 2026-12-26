@@ -33,7 +33,7 @@ import { MonthlyPrices } from "@/components/route/MonthlyPrices";
 import { AirlineBaggageTable } from "@/components/route/AirlineBaggageTable";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
 import { PostClickCrossSell } from "@/components/route/PostClickCrossSell";
-import { TripExtras } from "@/components/route/TripExtras";
+import { TripExtras, TripExtrasBar } from "@/components/route/TripExtras";
 import { TelegramCta } from "@/components/TelegramCta";
 import { marketById, resolveMarket } from "@/config/markets";
 import { cityByCode, countryName, findAirport } from "@/data/airports";
@@ -222,6 +222,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
         </div>
 
         <QuickFacts route={route} />
+        <TripExtrasBar city={n.to} iata={route.to.tpCode} locale={locale} placement="route_top_bar" />
         <MonthlyPrices
           months={route.months}
           defaultMonth={route.defaultMonth}

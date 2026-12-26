@@ -104,7 +104,17 @@ const NL_REGIONAL_EU_DESTS = ["BCN", "LIS", "city:ROM", "city:LON", "MAD", "ATH"
 /** Hollanda Google Keyword Planner verisine göre en yüksek hacimli / en düşük rekabetli destinasyonlar */
 const NL_ALL_HUBS = ["AMS", "EIN", "RTM", "DUS", "city:BRU"] as const;
 const NL_HIGH_VOLUME_DESTS = ["CUR", "PMI", "AGP", "ALC", "VLC", "SVQ", "IBZ", "RAK", "NDR", "TNG", "CMN"] as const;
-const MAX_CATALOG_ROUTES = 520;
+/** ChatGPT / AI Search & expat verisinde öne çıkan uzun mesafe + Avrupa şehir rotaları (AMS, sınır hub'ları ve bölgesel) */
+const AMS_LONGHAUL_EXPAT_DESTS = [
+  "city:BKK", "DPS", "city:TYO", "MIA", "LAX", "YYZ", "SIN", "CPT", "DOH", "AUH",
+  "DUB", "EDI", "MAN", "OPO", "NCE", "FAO", "VCE", "NAP", "HER", "RHO", "FNC",
+  "PRG", "VIE", "CPH", "WAW", "KRK", "MAD", "ATH", "city:PAR", "city:MIL",
+] as const;
+const BORDER_LONGHAUL_ORIGINS = ["DUS", "city:BRU"] as const;
+const BORDER_LONGHAUL_DESTS = ["DXB", "city:NYC", "city:BKK", "DPS", "DOH", "AUH", "MIA", "YYZ", "DUB", "EDI", "MAN", "OPO", "NCE"] as const;
+const NL_REGIONAL_EXPAT_ORIGINS = ["EIN", "RTM"] as const;
+const NL_REGIONAL_EXPAT_DESTS = ["DUB", "EDI", "MAN", "OPO", "NCE", "VCE", "NAP", "PRG", "VIE", "KRK", "WAW", "HER", "RHO"] as const;
+const MAX_CATALOG_ROUTES = 640;
 
 function placeMeta(rawCode: string): { slug: string; searchCode: string; tpCode: string; airportCode: string } | null {
   const airportCode = expandCode(rawCode, 1)[0];
@@ -160,6 +170,21 @@ function buildCatalog(): RouteEntry[] {
   for (const rawFrom of NL_ALL_HUBS) {
     for (const rawTo of NL_HIGH_VOLUME_DESTS) {
       add(rawFrom, rawTo, rawFrom === "AMS" && (rawTo === "CUR" || rawTo === "PMI" || rawTo === "AGP" || rawTo === "ALC"));
+    }
+  }
+
+  // 6. Uzun mesafe ve expat yüksek talep rotaları (AMS + DUS/BRU + EIN/RTM; çalışma zamanında canlı fiyatlı)
+  for (const rawTo of AMS_LONGHAUL_EXPAT_DESTS) {
+    add("AMS", rawTo, false);
+  }
+  for (const rawFrom of BORDER_LONGHAUL_ORIGINS) {
+    for (const rawTo of BORDER_LONGHAUL_DESTS) {
+      add(rawFrom, rawTo, false);
+    }
+  }
+  for (const rawFrom of NL_REGIONAL_EXPAT_ORIGINS) {
+    for (const rawTo of NL_REGIONAL_EXPAT_DESTS) {
+      add(rawFrom, rawTo, false);
     }
   }
 

@@ -103,6 +103,21 @@ export const coreAirports: Airport[] = [
   { code: "FAO", city: "Faro", name: "Algarve", country: "PT", slug: "faro", lat: 37.02, lon: -7.97, size: 3, aliases: ["Algarve"] },
   { code: "OPO", city: "Porto", name: "Francisco Sá Carneiro", country: "PT", slug: "porto", lat: 41.25, lon: -8.68, size: 3, aliases: ["Oporto"] },
   { code: "FNC", city: "Madeira", name: "Funchal", country: "PT", slug: "madeira", lat: 32.7, lon: -16.77, size: 2, aliases: ["Funchal"] },
+  // Uzun mesafe ve Hollanda/expat yüksek talep rotaları (ChatGPT / AI Search + organik)
+  { code: "BKK", city: "Bangkok", name: "Suvarnabhumi", country: "TH", slug: "bangkok", lat: 13.68, lon: 100.75, size: 3, aliases: ["Thailand", "Tayland"] },
+  { code: "DPS", city: "Bali", name: "Ngurah Rai (Denpasar)", country: "ID", slug: "bali", lat: -8.75, lon: 115.17, size: 3, aliases: ["Denpasar", "Ngurah Rai", "Indonesia", "Indonesië"] },
+  { code: "HND", city: "Tokyo", name: "Haneda", country: "JP", slug: "tokyo", lat: 35.55, lon: 139.79, size: 3, aliases: ["Tokio", "Japan"], i18n: { en: "Tokyo", nl: "Tokio", de: "Tokio", fr: "Tokyo", es: "Tokio", it: "Tokyo" } },
+  { code: "NRT", city: "Tokyo", name: "Narita", country: "JP", slug: "tokyo", lat: 35.77, lon: 140.39, size: 3, aliases: ["Tokio", "Narita"], i18n: { en: "Tokyo", nl: "Tokio", de: "Tokio", fr: "Tokyo", es: "Tokio", it: "Tokyo" } },
+  { code: "MIA", city: "Miami", name: "Miami International", country: "US", slug: "miami", lat: 25.8, lon: -80.29, size: 3, aliases: ["Florida"] },
+  { code: "LAX", city: "Los Angeles", name: "Los Angeles International", country: "US", slug: "los-angeles", lat: 33.94, lon: -118.41, size: 3, aliases: ["LA", "California"] },
+  { code: "YYZ", city: "Toronto", name: "Pearson International", country: "CA", slug: "toronto", lat: 43.68, lon: -79.63, size: 3, aliases: ["Canada"] },
+  { code: "SIN", city: "Singapur", name: "Changi", country: "SG", slug: "singapore", lat: 1.35, lon: 103.99, size: 3, aliases: ["Singapore", "Changi"], i18n: { en: "Singapore", nl: "Singapore", de: "Singapur", fr: "Singapour", es: "Singapur", it: "Singapore" } },
+  { code: "CPT", city: "Cape Town", name: "Cape Town International", country: "ZA", slug: "kaapstad", lat: -33.97, lon: 18.6, size: 3, aliases: ["Kaapstad", "Kapstadt", "Zuid-Afrika", "South Africa"], i18n: { en: "Cape Town", nl: "Kaapstad", de: "Kapstadt", fr: "Le Cap", es: "Ciudad del Cabo", it: "Città del Capo" } },
+  { code: "DOH", city: "Doha", name: "Hamad International", country: "QA", slug: "doha", lat: 25.27, lon: 51.61, size: 3, aliases: ["Qatar", "Katar"] },
+  { code: "AUH", city: "Abu Dabi", name: "Zayed International", country: "AE", slug: "abu-dhabi", lat: 24.44, lon: 54.65, size: 3, aliases: ["Abu Dhabi"], i18n: { en: "Abu Dhabi", nl: "Abu Dhabi", de: "Abu Dhabi", fr: "Abou Dabi", es: "Abu Dabi", it: "Abu Dhabi" } },
+  { code: "EDI", city: "Edinburgh", name: "Edinburgh", country: "GB", slug: "edinburgh", lat: 55.95, lon: -3.37, size: 3, aliases: ["Schotland", "Scotland"] },
+  { code: "MAN", city: "Manchester", name: "Manchester", country: "GB", slug: "manchester", lat: 53.35, lon: -2.28, size: 3 },
+  { code: "NCE", city: "Nice", name: "Côte d'Azur", country: "FR", slug: "nice", lat: 43.66, lon: 7.22, size: 3, aliases: ["Côte d'Azur", "Cote d'Azur", "Nizza"] },
 ];
 
 /** Birden çok havalimanı olan şehirler: "Tüm havalimanları" seçeneği. Anahtarlar havalimanı kodlarıyla çakışmasın diye "city:" önekiyle kullanılır. */

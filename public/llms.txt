@@ -1,0 +1,67 @@
+# vluchtdeal.nl
+
+> Independent flight price comparison site for departures from the Netherlands and border airports (Amsterdam Schiphol AMS, Eindhoven EIN, Rotterdam RTM, Düsseldorf DUS, Brussels BRU, Charleroi CRL). Compare live return flight prices, cheapest months, direct flights, cabin baggage rules, car rental, non-EU travel eSIMs and flight delay compensation — with zero extra booking fees. Available in Dutch (primary), English, Turkish, German, French, Spanish and Italian.
+
+## Core Pages (Dutch & English)
+
+- [Homepage (NL)](https://www.vluchtdeal.nl/): Live flight search from Dutch & border airports and today's lowest return fares.
+- [Homepage (EN)](https://www.vluchtdeal.nl/en): English flight search and live fare comparison from Amsterdam, Eindhoven, Rotterdam, Düsseldorf and Brussels.
+- [Dagelijkse Vluchtdeals (NL)](https://www.vluchtdeal.nl/deals): Verified daily cheap return flights spotted from NL & border airports.
+- [Daily Flight Deals (EN)](https://www.vluchtdeal.nl/en/deals): Live-verified cheap flight deals from Dutch and border hubs.
+- [Auto Huren (NL)](https://www.vluchtdeal.nl/auto-huren): Airport car rental comparison across Turkey, Spain, Portugal, Greece, Italy, Morocco and Dubai.
+- [Car Rental (EN)](https://www.vluchtdeal.nl/en/car-rental): Airport car rental comparison for holiday destinations.
+- [Reisgidsen (NL)](https://www.vluchtdeal.nl/gids): Practical travel guides on hand luggage, border airports, non-EU eSIMs, airport parking and EU261 compensation.
+
+## Departure Airports (Vertrek / Departures)
+
+- [Vliegen vanaf Amsterdam Schiphol (AMS)](https://www.vluchtdeal.nl/vanaf/amsterdam) | [EN](https://www.vluchtdeal.nl/en/from/amsterdam)
+- [Vliegen vanaf Eindhoven (EIN)](https://www.vluchtdeal.nl/vanaf/eindhoven) | [EN](https://www.vluchtdeal.nl/en/from/eindhoven)
+- [Vliegen vanaf Rotterdam (RTM)](https://www.vluchtdeal.nl/vanaf/rotterdam) | [EN](https://www.vluchtdeal.nl/en/from/rotterdam)
+- [Vliegen vanaf Düsseldorf (DUS)](https://www.vluchtdeal.nl/vanaf/dusseldorf) | [EN](https://www.vluchtdeal.nl/en/from/dusseldorf)
+- [Vliegen vanaf Brussel (BRU)](https://www.vluchtdeal.nl/vanaf/brussel) | [EN](https://www.vluchtdeal.nl/en/from/brussel)
+
+## Popular Flight Routes (Live Prices & Monthly Calendar)
+
+- [Amsterdam – Dubai (EN)](https://www.vluchtdeal.nl/en/flights/amsterdam/dubai) | [NL](https://www.vluchtdeal.nl/vluchten/amsterdam/dubai)
+- [Amsterdam – New York (EN)](https://www.vluchtdeal.nl/en/flights/amsterdam/new-york) | [NL](https://www.vluchtdeal.nl/vluchten/amsterdam/new-york)
+- [Amsterdam – London (EN)](https://www.vluchtdeal.nl/en/flights/amsterdam/londen) | [NL](https://www.vluchtdeal.nl/vluchten/amsterdam/londen)
+- [Eindhoven – London (EN)](https://www.vluchtdeal.nl/en/flights/eindhoven/londen) | [NL](https://www.vluchtdeal.nl/vluchten/eindhoven/londen)
+- [Amsterdam – Istanbul (EN)](https://www.vluchtdeal.nl/en/flights/amsterdam/istanbul) | [NL](https://www.vluchtdeal.nl/vluchten/amsterdam/istanbul)
+- [Rotterdam – Istanbul (EN)](https://www.vluchtdeal.nl/en/flights/rotterdam/istanbul) | [NL](https://www.vluchtdeal.nl/vluchten/rotterdam/istanbul)
+- [Rotterdam – Tangier (EN)](https://www.vluchtdeal.nl/en/flights/rotterdam/tanger) | [NL](https://www.vluchtdeal.nl/vluchten/rotterdam/tanger)
+- [Amsterdam – Bangkok (EN)](https://www.vluchtdeal.nl/en/flights/amsterdam/bangkok) | [NL](https://www.vluchtdeal.nl/vluchten/amsterdam/bangkok)
+- [Amsterdam – Bali (EN)](https://www.vluchtdeal.nl/en/flights/amsterdam/bali) | [NL](https://www.vluchtdeal.nl/vluchten/amsterdam/bali)
+- [Amsterdam – Tokyo (EN)](https://www.vluchtdeal.nl/en/flights/amsterdam/tokyo) | [NL](https://www.vluchtdeal.nl/vluchten/amsterdam/tokyo)
+- [Amsterdam – Curaçao (NL)](https://www.vluchtdeal.nl/vluchten/amsterdam/curacao) | [Düsseldorf – Curaçao](https://www.vluchtdeal.nl/vluchten/dusseldorf/curacao)
+- [Eindhoven – Lisbon (NL)](https://www.vluchtdeal.nl/vluchten/eindhoven/lissabon) | [Düsseldorf – Lisbon](https://www.vluchtdeal.nl/vluchten/dusseldorf/lissabon)
+- [Eindhoven – Valencia (EN)](https://www.vluchtdeal.nl/en/flights/eindhoven/valencia) | [NL](https://www.vluchtdeal.nl/vluchten/eindhoven/valencia)
+- [Eindhoven – Barcelona (NL)](https://www.vluchtdeal.nl/vluchten/eindhoven/barcelona) | [Eindhoven – Málaga](https://www.vluchtdeal.nl/vluchten/eindhoven/malaga)
+
+## Destination Country Hubs
+
+- [Vliegtickets Turkije](https://www.vluchtdeal.nl/bestemmingen/turkije) | [EN](https://www.vluchtdeal.nl/en/destinations/turkije)
+- [Vliegtickets Spanje](https://www.vluchtdeal.nl/bestemmingen/spanje) | [EN](https://www.vluchtdeal.nl/en/destinations/spanje)
+- [Vliegtickets Portugal](https://www.vluchtdeal.nl/bestemmingen/portugal)
+- [Vliegtickets Griekenland](https://www.vluchtdeal.nl/bestemmingen/griekenland)
+- [Vliegtickets Italië](https://www.vluchtdeal.nl/bestemmingen/italie)
+- [Vliegtickets Marokko](https://www.vluchtdeal.nl/bestemmingen/marokko)
+- [Vliegtickets Curaçao](https://www.vluchtdeal.nl/bestemmingen/curacao)
+
+## Airlines from the Netherlands
+
+- [Corendon](https://www.vluchtdeal.nl/vliegtickets/corendon), [Transavia](https://www.vluchtdeal.nl/vliegtickets/transavia), [Pegasus](https://www.vluchtdeal.nl/vliegtickets/pegasus), [SunExpress](https://www.vluchtdeal.nl/vliegtickets/sunexpress), [Ryanair](https://www.vluchtdeal.nl/vliegtickets/ryanair), [KLM](https://www.vluchtdeal.nl/vliegtickets/klm), [TUI fly](https://www.vluchtdeal.nl/vliegtickets/tui), [easyJet](https://www.vluchtdeal.nl/vliegtickets/easyjet)
+
+## Practical Travel Guides
+
+- [Handbagage regels 2026 (Transavia, Ryanair, KLM, Corendon, Pegasus, TUI)](https://www.vluchtdeal.nl/gids/handbagage-regels)
+- [Luchthavens vergelijken: Schiphol, Eindhoven, Rotterdam, Düsseldorf & Brussel](https://www.vluchtdeal.nl/gids/luchthavens-vergelijken)
+- [Goedkoop vliegen tips vanaf Nederland](https://www.vluchtdeal.nl/gids/goedkoop-vliegen-tips)
+- [Vlucht vertraagd of geannuleerd: EU261 vergoeding tot €600](https://www.vluchtdeal.nl/gids/vlucht-vertraagd-vergoeding)
+- [eSIM buiten de EU (Turkije, Marokko, Dubai, VS, Curaçao)](https://www.vluchtdeal.nl/gids/esim-buiten-de-eu)
+- [Parkeren bij Schiphol, Eindhoven, Rotterdam & Düsseldorf](https://www.vluchtdeal.nl/gids/parkeren-luchthaven-nederland)
+- [Beste reistijd Turkije, Spanje & Griekenland](https://www.vluchtdeal.nl/gids/beste-reistijd-turkije-spanje-griekenland)
+- [Vliegen met kinderen: bagage, stoelen & tips](https://www.vluchtdeal.nl/gids/vliegen-met-kinderen-tips)
+
+## Full Sitemap
+
+- [XML Sitemap](https://www.vluchtdeal.nl/sitemap.xml)

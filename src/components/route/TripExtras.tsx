@@ -269,19 +269,21 @@ function HotelIcon() {
   );
 }
 
-/** Arama sonuçları sayfasının EN ÜSTÜNDE (uçuş listesinin hemen üstünde) görünen tek satırlık hızlı hizmet şeridi. */
+/** Arama sonuçları veya rota sayfasının üst bölümünde görünen tek satırlık hızlı hizmet şeridi. */
 export function TripExtrasBar({
   city,
   iata,
   locale,
   checkin,
   checkout,
+  placement = "search_top_bar",
 }: {
   city: string;
   iata: string;
   locale: string;
   checkin?: string;
   checkout?: string;
+  placement?: string;
 }) {
   const extras = resolveExtras({ city, iata, locale, checkin, checkout });
   if (!extras) return null;
@@ -302,7 +304,7 @@ export function TripExtrasBar({
           target="_blank"
           rel="sponsored noopener noreferrer"
           eventName="car_rental_click"
-          eventParams={{ destination: iata, city, placement: "search_top_bar", partner: /localrent/i.test(carUrl) ? "localrent" : "partner", locale }}
+          eventParams={{ destination: iata, city, placement, partner: /localrent/i.test(carUrl) ? "localrent" : "partner", locale }}
           className={pillCls}
         >
           <span className="text-primary"><CarIcon /></span>
@@ -316,7 +318,7 @@ export function TripExtrasBar({
           target="_blank"
           rel="sponsored noopener noreferrer"
           eventName="esim_click"
-          eventParams={{ destination: iata, city, placement: "search_top_bar", locale }}
+          eventParams={{ destination: iata, city, placement, locale }}
           className={pillCls}
         >
           <span className="text-emerald-600"><EsimIcon /></span>
@@ -330,7 +332,7 @@ export function TripExtrasBar({
           target="_blank"
           rel="sponsored noopener noreferrer"
           eventName="activities_click"
-          eventParams={{ destination: iata, city, placement: "search_top_bar", locale }}
+          eventParams={{ destination: iata, city, placement, locale }}
           className={pillCls}
         >
           <span className="text-amber-600"><TicketIcon /></span>
@@ -344,7 +346,7 @@ export function TripExtrasBar({
           target="_blank"
           rel="sponsored noopener noreferrer"
           eventName="hotel_click"
-          eventParams={{ destination: iata, city, placement: "search_top_bar", locale }}
+          eventParams={{ destination: iata, city, placement, locale }}
           className={pillCls}
         >
           <span className="text-primary"><HotelIcon /></span>

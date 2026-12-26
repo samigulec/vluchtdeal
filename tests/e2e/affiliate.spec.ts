@@ -507,6 +507,11 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
       ["/vluchten/bruksel/atina", "/vluchten/brussel/athene"],
       ["/tr/ucuslar/viyana/istanbul", "/tr/ucuslar/wenen/istanbul"],
       ["/de/fluege/eindhoven/palma-de-mallorca", "/de/fluege/eindhoven/mallorca"],
+      ["/en/flights/amsterdam/london", "/en/flights/amsterdam/londen"],
+      ["/en/flights/rotterdam/tangier", "/en/flights/rotterdam/tanger"],
+      ["/en/flights/amsterdam/lisbon", "/en/flights/amsterdam/lissabon"],
+      ["/en/flights/amsterdam/cape-town", "/en/flights/amsterdam/kaapstad"],
+      ["/en/flights/amsterdam/denpasar", "/en/flights/amsterdam/bali"],
     ] as const) {
       const redir = await request.get(oldPath, { maxRedirects: 0 });
       expect(redir.status(), `${oldPath} 301`).toBe(301);
@@ -600,6 +605,23 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "nl");
     await expect(page.locator("h1")).toContainText(/Lissabon/i);
 
+    // Yeni uzun mesafe & expat rotaları (EN & NL) + /llms.txt
+    await page.goto("/en/flights/amsterdam/bangkok", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("h1")).toContainText(/Bangkok/i);
+
+    await page.goto("/en/flights/amsterdam/bali", { waitUntil: "networkidle" });
+    await expect(page.locator("h1")).toContainText(/Bali/i);
+
+    const dusDxb = await request.get("/en/flights/dusseldorf/dubai");
+    expect(dusDxb.status()).toBe(200);
+    const amsTyo = await request.get("/vluchten/amsterdam/tokyo");
+    expect(amsTyo.status()).toBe(200);
+
+    const llms = await request.get("/llms.txt");
+    expect(llms.status()).toBe(200);
+    expect(await llms.text()).toContain("vluchtdeal.nl");
+
     await page.goto("/deals", { waitUntil: "networkidle" });
     await expect(page.getByTestId("travel-services-compact")).toBeVisible();
 
@@ -629,6 +651,9 @@ test.describe("Ortaklık modu (sahte Travelpayouts sunucusu)", () => {
     expect(sm).toContain("/gids/parkeren-luchthaven-nederland");
     expect(sm).toContain("/gids/beste-reistijd-turkije-spanje-griekenland");
     expect(sm).toContain("/gids/vliegen-met-kinderen-tips");
+    expect(sm).toContain("/en/flights/amsterdam/bangkok");
+    expect(sm).toContain("/en/flights/amsterdam/bali");
+    expect(sm).toContain("/en/flights/dusseldorf/dubai");
 
     expect(errors).toEqual([]);
   });
