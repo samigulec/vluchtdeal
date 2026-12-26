@@ -37,14 +37,53 @@ export function absoluteUrl(href: PublicHref, locale: string): string {
 }
 
 /** Tüm 7 dil (tr, en, nl, de, fr, es, it) + x-default hreflang ve mevcut dilin kanonik adresi. */
+/**
+ * Uzun başlıklarda " | vluchtdeal.nl" eki eklenmez: Google ~60 karakterde keser ve marka zaten URL'de görünür.
+ * Kısa başlıklar layout şablonuyla markalı kalır.
+ */
+export function fitTitle(title: string): NonNullable<Metadata["title"]> {
+  return title.length + ` | ${brand.name}`.length > 70 ? { absolute: title } : title;
+}
+
+/**
+ * Arama motorlarında dizine açık diller. nl ana pazar, tr ve en Hollanda'daki kitle, de sınır bölgesi (Düsseldorf).
+ * fr/es/it sitede çalışır ama `noindex, follow`: Search Console'da "tarandı, dizine eklenmedi" listesi bu dillerin
+ * Hollandaca sayfaların kopyası olan rota sayfalarıyla doluydu ve tarama bütçesini Hollanda'dan alıyordu.
+ */
+export const INDEXED_LOCALES = ["nl", "tr", "en", "de"] as const;
+export const isIndexedLocale = (l: string) => (INDEXED_LOCALES as readonly string[]).includes(l);
+
 export function alternatesFor(href: PublicHref, locale: string): NonNullable<Metadata["alternates"]> {
   const languages: Record<string, string> = {};
   for (const l of routing.locales) {
-    languages[l] = absoluteUrl(href, l);
+    if (isIndexedLocale(l)) languages[l] = absoluteUrl(href, l);
   }
   languages["x-default"] = absoluteUrl(href, routing.defaultLocale);
   return {
     canonical: absoluteUrl(href, locale),
+    languages,
+  };
+}
+
+/**
+ * Metni dile göre `L` nesnesinden gelen sayfalar (rehber, ülke/havayolu/havalimanı/tatil sayfaları) için alternates.
+ * Çevirisi olmayan diller İngilizce metne düşer; bu dillerin sayfaları İngilizce sayfanın kopyası olur.
+ * Kopya içerik Google'da ayrı sayfa gibi yarışmasın diye: hreflang yalnızca gerçekten çevrilmiş dillere verilir,
+ * çevrilmemiş bir dildeki sayfanın kanonik adresi İngilizce sayfa olur.
+ */
+export function alternatesForContent(
+  href: PublicHref,
+  locale: string,
+  sample: Record<string, string>,
+): NonNullable<Metadata["alternates"]> {
+  const translated = (l: string) => l === "en" || (typeof sample[l] === "string" && sample[l] !== sample.en);
+  const languages: Record<string, string> = {};
+  for (const l of routing.locales) {
+    if (translated(l) && isIndexedLocale(l)) languages[l] = absoluteUrl(href, l);
+  }
+  languages["x-default"] = absoluteUrl(href, routing.defaultLocale);
+  return {
+    canonical: absoluteUrl(href, translated(locale) ? locale : "en"),
     languages,
   };
 }

@@ -53,5 +53,22 @@
     "titleOrigin": "More routes from {from}"
   },
   "metaDescription": "Cheapest months, upcoming dates and recent fares for flights from {from} to {to}. Compare dates and check live tickets.",
-  "ogFromPrice": "from {price}"
+  "ogFromPrice": "from {price}",
+  "faq": {
+    "title": "FAQ: {from} – {to}",
+    "qPrice": "How much is a flight from {from} to {to}?",
+    "aPrice": "The lowest return fare we saw recently from {from} to {to} is <price></price>. Prices change daily: search with your own dates for the current price.",
+    "aPriceSeen": "The lowest return fare we saw recently from {from} to {to} is <price></price> (seen on {date}). Prices change daily: search with your own dates for the current price.",
+    "qMonth": "What is the cheapest month to fly to {to}?",
+    "aMonth": "Right now {month} is the cheapest: return from <price></price>. The most expensive month is {dearMonth}, from <dearPrice></dearPrice>.",
+    "qDuration": "How long is the flight from {from} to {to}?",
+    "aDurationDirect": "A direct flight from {from} to {to} takes about {h} h {m} min.",
+    "aDurationEst": "Based on distance, the flight takes about {h} h {m} min. Actual travel time depends on the flight and any stopover.",
+    "qAirlines": "Which airlines fly from {from} to {to}?",
+    "aAirlines": "In recent fares on this route we saw, among others: {airlines}.",
+    "qAirports": "Which airports serve {to}?",
+    "aAirports": "The main airports of {to} are {airports}. You'll see which airport your flight uses when you search.",
+    "qTimeDiff": "Is there a time difference between {from} and {to}?",
+    "aTimeDiff": "{diff} (in {to} compared to {from})."
+  }
 }

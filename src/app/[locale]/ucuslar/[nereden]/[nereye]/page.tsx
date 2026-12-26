@@ -32,6 +32,7 @@ import {
 import { MonthlyPrices } from "@/components/route/MonthlyPrices";
 import { AirlineBaggageTable } from "@/components/route/AirlineBaggageTable";
 import { Airports, CheapestDates, OtherCities, QuickFacts, RouteTips } from "@/components/route/RouteSections";
+import { RouteFaq } from "@/components/route/RouteFaq";
 import { PostClickCrossSell } from "@/components/route/PostClickCrossSell";
 import { TripExtras, TripExtrasBar } from "@/components/route/TripExtras";
 import { TelegramCta } from "@/components/TelegramCta";
@@ -80,18 +81,18 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (isDalamanNl) {
     title = minPriceStr
       ? `Vliegtickets ${n.from} – Dalaman Turkije vanaf ${minPriceStr} retour`
-      : `Vliegtickets ${n.from} – Dalaman Turkije | Goedkoop vliegen`;
+      : `Goedkope vliegtickets ${n.from} – Dalaman Turkije`;
     description = minPriceStr
       ? `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz) al vanaf ${minPriceStr} retour. Vergelijk directe vluchten en live prijzen zonder extra kosten.`
       : `Goedkope vliegtickets van ${n.from} naar Dalaman Turkije (Marmaris, Fethiye & Ölüdeniz). Vergelijk goedkoopste maanden en actuele ticketprijzen.`;
   } else if (minPriceStr && locale === "nl") {
-    title = `Vliegtickets ${n.from} – ${n.to} vanaf ${minPriceStr} retour | Vergelijk live`;
+    title = `Vliegtickets ${n.from} – ${n.to} vanaf ${minPriceStr} retour`;
     description = `Goedkope vliegtickets van ${n.from} naar ${n.to} al vanaf ${minPriceStr} retour. Vergelijk goedkoopste maanden, directe vluchten en live prijzen zonder extra kosten.`;
   } else if (minPriceStr && locale === "tr") {
     title = `${n.from} – ${n.to} Uçak Bileti ${minPriceStr} başlangıçla`;
     description = `${n.from} – ${n.to} gidiş-dönüş uçak biletleri ${minPriceStr} başlangıç fiyatlarıyla. En ucuz ayları, direkt uçuşları ve canlı fiyatları ek ücret olmadan karşılaştır.`;
   } else if (minPriceStr && locale === "en") {
-    title = `Flights ${n.from} – ${n.to} from ${minPriceStr} return | Compare live`;
+    title = `Flights ${n.from} – ${n.to} from ${minPriceStr} return`;
     description = `Compare cheap return flights from ${n.from} to ${n.to} starting from ${minPriceStr}. See cheapest months, direct flights and live prices with no extra fees.`;
   } else {
     title = t("metaTitle", n);
@@ -238,6 +239,7 @@ export default async function RoutePage({ params }: { params: Promise<Params> })
           <AirlineBaggageTable locale={locale} corridor={toCountry === "TR" ? "TR" : toCountry === "MA" ? "MA" : "EU"} />
         )}
         <RouteTips route={route} />
+        <RouteFaq route={route} locale={locale} />
         <TelegramCta locale={locale} placement="route" compact />
         <OtherCities route={route} />
         <PostClickCrossSell city={n.to} iata={route.to.tpCode} locale={locale} />

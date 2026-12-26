@@ -26,8 +26,8 @@ export type Deal = {
   price: number;
   date: string;
   returnDate: string;
-  /** En ucuz teklifin gidiş bacağı */
-  stops: number;
+  /** En ucuz teklifin gidiş bacağı. Bilinmiyorsa (ör. canlı widget fiyatı) yok: "Direct" tahmin edilmez. */
+  stops?: number;
   mins: number;
   /** Bulunan havayolları, ucuzdan pahalıya (en fazla 3) */
   airlines: string[];
@@ -301,14 +301,21 @@ async function tpMonthlyFor(
     }
     const k = `${raw.date}|${raw.returnDate}`;
     const liveHit = liveByPair.get(k);
-    const e: CandidateEntry = liveHit
-      ? {
-          ...raw,
-          priceEur: Math.round(convert(liveHit.priceTry, "EUR", rates)),
-          seenAt: liveHit.seenAt.slice(0, 10),
-          liveVerified: true,
-        }
-      : raw;
+    let e: CandidateEntry = raw;
+    if (liveHit) {
+      const liveEur = Math.round(convert(liveHit.priceTry, "EUR", rates));
+      // Canlı widget yalnızca en ucuz fiyatı verir, aktarma/havayolu vermez. Fiyat önbellekteki uçuşla
+      // (±%3) aynı değilse canlıdaki en ucuz bilet başka bir uçuştur (ör. aktarmalı): önbelleğin
+      // "direkt" ve havayolu bilgisi bu fiyata taşınmaz, yoksa €130 aktarmalı bilet "Direct" görünür.
+      const sameFlight = raw.priceEur > 0 && Math.abs(liveEur - raw.priceEur) <= raw.priceEur * 0.03;
+      e = {
+        ...raw,
+        priceEur: liveEur,
+        seenAt: liveHit.seenAt.slice(0, 10),
+        liveVerified: true,
+        ...(sameFlight ? {} : { transfers: undefined, airline: undefined, durationTo: undefined }),
+      };
+    }
 
     if (!e.liveVerified) {
       if (!isFreshSeenDate(e.seenAt, today)) continue;
@@ -336,8 +343,9 @@ async function tpMonthlyFor(
       date: liveHit.depart,
       returnDate: liveHit.returnDate,
       seenAt: liveHit.seenAt.slice(0, 10),
-      transfers: fact?.stops,
-      durationTo: fact?.mins,
+      // Canlı widget satırında aktarma/süre bilgisi yok; rota genelindeki bilgi bu bilete ait değildir.
+      transfers: undefined,
+      durationTo: undefined,
       destinationAirport: liveHit.dest,
       liveVerified: true,
     });
@@ -371,13 +379,16 @@ async function tpMonthlyFor(
   }
 
   const airlinePool = best.transfers === 0 ? eligible.filter((x) => x.transfers === 0) : eligible;
-  const airlines = [
-    ...new Set(
-      [best, ...airlinePool.slice(0, 8)]
-        .map((x) => (x.airline ? airlineName(x.airline) : ""))
-        .filter(Boolean),
-    ),
-  ].slice(0, 3);
+  // Seçilen biletin havayolu bilinmiyorsa başka tarihlerin havayolları bu bilete yazılmaz.
+  const airlines = best.airline
+    ? [
+        ...new Set(
+          [best, ...airlinePool.slice(0, 8)]
+            .map((x) => (x.airline ? airlineName(x.airline) : ""))
+            .filter(Boolean),
+        ),
+      ].slice(0, 3)
+    : [];
 
   const airports = [
     ...new Set(
@@ -387,16 +398,18 @@ async function tpMonthlyFor(
     ),
   ].slice(0, 3);
 
-  const bestMins = typeof best.durationTo === "number" && best.durationTo >= 35 ? best.durationTo : (fact?.mins ?? 0);
+  const bestKnown = typeof best.transfers === "number";
+  const bestMins =
+    typeof best.durationTo === "number" && best.durationTo >= 35 ? best.durationTo : bestKnown ? (fact?.mins ?? 0) : 0;
 
   return {
     deal: {
       price: toTry(best.priceEur, "EUR", rates),
       date: best.date,
       returnDate: best.returnDate!,
-      stops: typeof best.transfers === "number" ? best.transfers : (fact?.stops ?? 0),
+      ...(bestKnown ? { stops: best.transfers } : {}),
       mins: bestMins,
-      airlines: airlines.length ? airlines : (fact?.airlines ?? []),
+      airlines: airlines.length ? airlines : bestKnown ? (fact?.airlines ?? []) : [],
       airports: airports.length ? airports : [fallbackAirport],
       seenDate: best.seenAt!,
       monthPrice: true,
@@ -451,7 +464,7 @@ export async function getDestinationDealsWithMeta(
           price: toTry(match.price_eur, "EUR", rates),
           date: match.depart,
           returnDate: match.return_date,
-          stops: match.transfers ?? ed?.stops ?? 0,
+          ...(typeof match.transfers === "number" ? { stops: match.transfers } : {}),
           mins: ed?.mins ?? 0,
           airlines: match.airline ? [airlineName(match.airline)] : (ed?.airlines ?? []),
           airports: [match.destination],

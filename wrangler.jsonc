@@ -11,9 +11,9 @@
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "vluchtdeal" }
   ],
-  // Sayfa önbelleği (KV: vluchtdeal-cache)
+  // Sayfa önbelleği (KV: vluchtdeal-cache-v2)
   "kv_namespaces": [
-    { "binding": "NEXT_INC_CACHE_KV", "id": "a92f463464f14cfa9b16321bdb67e6aa" }
+    { "binding": "NEXT_INC_CACHE_KV", "id": "e3d70adc234e4c7481920e6d3aea4974" }
   ],
   // Zamanlanmış görevler (UTC): 05:00 fiyat alarmları, 06:00 fırsat taraması, 16:30 (17:30 CET) günlük Telegram fırsatı
   "triggers": {

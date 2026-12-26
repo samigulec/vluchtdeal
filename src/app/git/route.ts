@@ -18,12 +18,14 @@ export async function GET(req: NextRequest) {
   const cur = req.cookies.get(CURRENCY_COOKIE)?.value;
   const currency = isCurrency(cur) ? cur : marketById(marketId).currency;
   const partner = outboundPartner();
-  const srcTag = t.src.split(":")[0] || undefined;
+  // Kendi tarayıcılarımız (?internal=1 ile işaretli): Travelpayouts'ta "internal" alt kimliğiyle ayrışır, tıklama sayılmaz
+  const internal = req.cookies.get("vd_internal")?.value === "1";
+  const srcTag = internal ? "internal" : t.src.split(":")[0] || undefined;
   const url = partner === "skyscanner" ? skyscannerUrl(t, { market: marketId, locale, currency, utmTerm: srcTag }) : aviasalesUrl(t, { currency, locale, subId: srcTag });
 
   // Tıklama kaydı (Supabase varsa); yönlendirmeyi bekletmez, hata siteyi etkilemez
   const admin = supabaseAdmin();
-  if (admin) {
+  if (admin && !internal) {
     void admin
       .from("clicks")
       .insert({ src: t.src || null, origin: t.from, destination: t.to, depart: t.date, return_date: t.returnDate ?? null, market: marketId, partner })

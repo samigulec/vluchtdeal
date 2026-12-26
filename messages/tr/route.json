@@ -53,5 +53,22 @@
   "heroFrom": "{fromAbl}",
   "metaTitle": "{fromAbl} {toDat} uçuşlar",
   "metaDescription": "{fromAbl} {toDat} en ucuz uçuş ayları, yaklaşan tarihler ve güncel fiyatlar. Karşılaştır, tarih seç, canlı bilet bul.",
-  "ogFromPrice": "{price}’dan"
+  "ogFromPrice": "{price}’dan",
+  "faq": {
+    "title": "Sık sorulanlar: {from} – {to}",
+    "qPrice": "{fromAbl} {toDat} uçak bileti ne kadar?",
+    "aPrice": "{fromAbl} {toDat} son görülen en düşük gidiş-dönüş fiyat <price></price>. Fiyatlar her gün değişir: güncel fiyat için kendi tarihlerinle ara.",
+    "aPriceSeen": "{fromAbl} {toDat} son görülen en düşük gidiş-dönüş fiyat <price></price> ({date} tarihinde görüldü). Fiyatlar her gün değişir: güncel fiyat için kendi tarihlerinle ara.",
+    "qMonth": "{toDat} uçmak için en ucuz ay hangisi?",
+    "aMonth": "Şu an en ucuz ay {month}: gidiş-dönüş <price></price>'dan başlıyor. En pahalı ay {dearMonth}, <dearPrice></dearPrice>'dan başlıyor.",
+    "qDuration": "{fromAbl} {toDat} uçuş ne kadar sürer?",
+    "aDurationDirect": "{fromAbl} {toDat} direkt uçuş yaklaşık {h} sa {m} dk sürer.",
+    "aDurationEst": "Mesafeye göre uçuş yaklaşık {h} sa {m} dk sürer. Gerçek süre uçuşa ve aktarma olup olmadığına göre değişir.",
+    "qAirlines": "{fromAbl} {toDat} hangi havayolları uçuyor?",
+    "aAirlines": "Bu rotadaki son fiyatlarda gördüğümüz havayollarından bazıları: {airlines}.",
+    "qAirports": "{to} için hangi havalimanları var?",
+    "aAirports": "{to} için başlıca havalimanları: {airports}. Uçuşunun hangi havalimanını kullandığını aramada görürsün.",
+    "qTimeDiff": "{from} ile {to} arasında saat farkı var mı?",
+    "aTimeDiff": "{diff} ({to}, {from} saatine göre)."
+  }
 }

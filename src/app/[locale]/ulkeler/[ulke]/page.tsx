@@ -10,15 +10,16 @@ import { AIRPORT_HUBS } from "@/data/airport-hubs";
 import { COUNTRY_HUBS, countryHubBySlug, getAllCountryHubSlugs } from "@/data/country-hubs";
 import { pick, type L } from "@/data/mock/routes";
 import { Link } from "@/i18n/navigation";
-import { toTry } from "@/lib/currency";
+import { marketById, resolveMarket } from "@/config/markets";
+import { formatPrice, toTry } from "@/lib/currency";
 import { getRates } from "@/lib/currency-server";
 import { formatDayShort, formatRangeShort } from "@/lib/dates";
 import { priceSource } from "@/lib/flights";
-import { intlLocale } from "@/lib/intl";
+import { asLocale, intlLocale } from "@/lib/intl";
 import { airlineName } from "@/lib/providers/travelpayouts";
 import { cachedRouteMonthly, routeSlugsForCodes } from "@/lib/route-data";
 import { addDays, searchHref, todayIso } from "@/lib/search";
-import { absoluteUrl, alternatesFor, safeJsonLd, socialMeta } from "@/lib/seo";
+import { absoluteUrl, alternatesForContent, fitTitle, safeJsonLd, socialMeta } from "@/lib/seo";
 
 type Params = { locale: string; ulke: string };
 
@@ -47,6 +48,64 @@ const UI = {
 const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
+type MonthlyFare = { priceEur: number; date: string; returnDate?: string | null; transfers?: number | null; seenAt?: string | null; airline?: string | null };
+
+/** Kartlarla aynı kural: en az 3 gün sonrası, gidiş-dönüş, en fazla 1 aktarma, son 14 günde görülmüş; son 3 günde görülen önce. */
+function pickFare(monthly: Record<string, (MonthlyFare & { fresh?: MonthlyFare | null }) | null | undefined>, minDate: string, today: string): MonthlyFare | null {
+  const pool = Object.values(monthly).flatMap((m) => (m ? (m.fresh ? [m, m.fresh] : [m]) : []));
+  const hits = pool
+    .filter((m) => {
+      if (!m || m.priceEur <= 0 || m.date < minDate || !m.returnDate || m.returnDate <= m.date) return false;
+      if (typeof m.transfers === "number" && m.transfers > 1) return false;
+      if (!m.seenAt || !/^\d{4}-\d{2}-\d{2}$/.test(m.seenAt)) return false;
+      const age = daysBetween(m.seenAt, today);
+      return age >= -1 && age <= 14;
+    })
+    .sort((a, b) => a.priceEur - b.priceEur);
+  const freshHits = hits.filter((m) => m.seenAt && daysBetween(m.seenAt, today) <= 3);
+  return freshHits[0] ?? hits[0] ?? null;
+}
+
+type Hub = (typeof COMPARE_HUBS)[number];
+
+/**
+ * Varsayılan kalkış havalimanı ve o görünümdeki en düşük fiyat (EUR).
+ * "cities" sayfalarında 5 havalimanından hangisi en ucuz bileti veriyorsa varsayılan odur
+ * (ör. Türkiye için çoğu zaman Düsseldorf); veri yoksa Amsterdam. "hubs" sayfalarında 5 havalimanının en düşüğü.
+ */
+async function defaultView(spec: NonNullable<ReturnType<typeof countryHubBySlug>>): Promise<{ hub: Hub; minEur: number | null }> {
+  if (priceSource() !== "travelpayouts") return { hub: "AMS", minEur: null };
+  const today = todayIso();
+  const minDate = addDays(today, 3);
+  const fareEur = async (originTp: string, destCode: string) => {
+    const monthly = await cachedRouteMonthly(originTp, destCode.replace(/^city:/, "")).catch(() => null);
+    const p = monthly ? (pickFare(monthly, minDate, today)?.priceEur ?? null) : null;
+    return typeof p === "number" && p > 0 ? p : null;
+  };
+  const minOf = (xs: (number | null)[]) => {
+    const v = xs.filter((p): p is number => p !== null);
+    return v.length ? Math.min(...v) : null;
+  };
+  if (spec.mode === "hubs") {
+    return { hub: "AMS", minEur: minOf(await Promise.all(COMPARE_HUBS.map((h) => fareEur(h, spec.destinations[0])))) };
+  }
+  const perHub = await Promise.all(
+    COMPARE_HUBS.map(async (hub) => ({ hub, minEur: minOf(await Promise.all(spec.destinations.map((d) => fareEur(hub, d)))) })),
+  );
+  const best = perHub
+    .filter((x): x is { hub: Hub; minEur: number } => x.minEur !== null)
+    .sort((a, b) => a.minEur - b.minEur)[0];
+  return best ?? { hub: "AMS", minEur: null };
+}
+
+/** "Vliegtickets Turkije — Goedkoop vliegen naar …" → "Vliegtickets Turkije vanaf €98 retour — Goedkoop vliegen naar …" */
+function withPrice(title: string, locale: string, price: string): string {
+  const phrase = locale === "nl" ? `vanaf ${price} retour` : locale === "en" ? `from ${price} return` : null;
+  if (!phrase) return title;
+  const i = title.indexOf(" — ");
+  return i > 0 ? `${title.slice(0, i)} ${phrase}${title.slice(i)}` : `${title} ${phrase}`;
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -57,14 +116,23 @@ export async function generateMetadata({
   const [{ locale, ulke }, sp] = await Promise.all([params, searchParams]);
   const spec = countryHubBySlug(ulke);
   if (!spec) return {};
-  const title = pick(spec.metaTitle, locale);
+  const hasFromFilter = Boolean(sp.from?.trim());
+  // nl/en başlığında canlı "vanaf €X retour": rota sayfalarında olduğu gibi arama sonucunda tıklanma oranını artırır.
+  let title = pick(spec.metaTitle, locale);
+  if (!hasFromFilter && (locale === "nl" || locale === "en")) {
+    const [view, rates] = await Promise.all([defaultView(spec).catch(() => ({ minEur: null })), getRates()]);
+    const minEur = view.minEur;
+    if (minEur) {
+      const cur = marketById(resolveMarket(null, null, asLocale(locale))).currency;
+      title = withPrice(title, locale, formatPrice(toTry(minEur, "EUR", rates), cur, intlLocale(locale), rates));
+    }
+  }
   const description = pick(spec.metaDescription, locale);
   const href = { pathname: "/ulkeler/[ulke]" as const, params: { ulke } };
-  const hasFromFilter = Boolean(sp.from?.trim());
   return {
-    title,
+    title: fitTitle(title),
     description,
-    alternates: alternatesFor(href, locale),
+    alternates: alternatesForContent(href, locale, spec.metaTitle),
     ...(hasFromFilter ? { robots: { index: false, follow: true } } : {}),
     ...socialMeta({ href, locale, title, description }),
   };
@@ -83,9 +151,9 @@ export default async function CountryHubPage({
   setRequestLocale(locale);
 
   const rawFrom = (sp.from ?? "").trim().toUpperCase();
-  const selectedHub: (typeof COMPARE_HUBS)[number] = (COMPARE_HUBS as readonly string[]).includes(rawFrom)
-    ? (rawFrom as (typeof COMPARE_HUBS)[number])
-    : "AMS";
+  // Parametre yoksa en ucuz bileti veren havalimanı varsayılan (başlıktaki "vanaf €X" ile aynı görünüm).
+  const defaultHub: Hub = (await defaultView(spec).catch(() => null))?.hub ?? "AMS";
+  const selectedHub: Hub = (COMPARE_HUBS as readonly string[]).includes(rawFrom) ? (rawFrom as Hub) : defaultHub;
   const selectedFromCode = selectedHub === "BRU" ? "city:BRU" : selectedHub;
   const selectedHubCity = cityByCode(selectedFromCode, locale);
 
@@ -126,23 +194,12 @@ export default async function CountryHubPage({
       if (isLiveTp && rates) {
         const monthly = await cachedRouteMonthly(originTp, destTp).catch(() => null);
         if (monthly) {
-          const pool = Object.values(monthly).flatMap((m) => (m.fresh ? [m, m.fresh] : [m]));
-          const hits = pool
-            .filter((m) => {
-              if (!m || m.priceEur <= 0 || m.date < minDate || !m.returnDate || m.returnDate <= m.date) return false;
-              if (typeof m.transfers === "number" && m.transfers > 1) return false;
-              if (!m.seenAt || !/^\d{4}-\d{2}-\d{2}$/.test(m.seenAt)) return false;
-              const age = daysBetween(m.seenAt, today);
-              return age >= -1 && age <= 14;
-            })
-            .sort((a, b) => a.priceEur - b.priceEur);
-          const freshHits = hits.filter((m) => m.seenAt && daysBetween(m.seenAt, today) <= 3);
-          const chosen = freshHits[0] ?? hits[0];
+          const chosen = pickFare(monthly, minDate, today);
           if (chosen) {
             priceTry = toTry(chosen.priceEur, "EUR", rates);
             date = chosen.date;
             returnDate = chosen.returnDate!;
-            seenDate = chosen.seenAt;
+            seenDate = chosen.seenAt ?? null;
             airline = chosen.airline ? airlineName(chosen.airline) : null;
           }
         }
@@ -240,9 +297,9 @@ export default async function CountryHubPage({
                     href={{
                       pathname: "/ulkeler/[ulke]",
                       params: { ulke },
-                      ...(hub !== "AMS" ? { query: { from: hub } } : {}),
+                      ...(hub !== defaultHub ? { query: { from: hub } } : {}),
                     }}
-                    rel={hub !== "AMS" ? "nofollow" : undefined}
+                    rel={hub !== defaultHub ? "nofollow" : undefined}
                     aria-current={active ? "page" : undefined}
                     className={`inline-flex min-h-[40px] items-center rounded-pill border-2 border-solid px-4 py-1.5 text-sm font-extrabold no-underline transition-colors ${
                       active
