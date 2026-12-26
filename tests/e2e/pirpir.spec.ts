@@ -279,8 +279,11 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
 
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /.+/);
-    for (const lang of ["tr", "en", "nl", "de", "fr", "es", "it", "x-default"]) {
+    for (const lang of ["tr", "en", "nl", "de", "x-default"]) {
       await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`), `home hreflang ${lang}`).toHaveCount(1);
+    }
+    for (const lang of ["fr", "es", "it"]) {
+      await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`), `home hreflang excluded ${lang}`).toHaveCount(0);
     }
     const homeLd = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(homeLd.length).toBeGreaterThanOrEqual(1);
@@ -292,8 +295,11 @@ test.describe("İçerik, yönlendirme ve güvenlik kontrolleri", () => {
     // 2. Rota sayfası: canonical, 7 dil + x-default, özgün meta description, BreadcrumbList (Offer yok)
     await page.goto("/tr/ucuslar/amsterdam/istanbul", { waitUntil: "networkidle" });
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tr\/ucuslar\/amsterdam\/istanbul$/);
-    for (const lang of ["tr", "en", "nl", "de", "fr", "es", "it", "x-default"]) {
+    for (const lang of ["tr", "en", "nl", "de", "x-default"]) {
       await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`), `route hreflang ${lang}`).toHaveCount(1);
+    }
+    for (const lang of ["fr", "es", "it"]) {
+      await expect(page.locator(`link[rel="alternate"][hreflang="${lang}"]`), `route hreflang excluded ${lang}`).toHaveCount(0);
     }
     const desc = (await page.locator('meta[name="description"]').getAttribute("content")) ?? "";
     expect(desc).toContain("Amsterdam");
